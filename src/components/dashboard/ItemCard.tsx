@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { Pin, Star } from "lucide-react";
 
+import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
 import type { DashboardItem } from "@/types/items";
@@ -14,9 +15,10 @@ export function ItemCard({ item }: ItemCardProps) {
 
   return (
     <article
-      className="flex items-start gap-4 rounded-xl border border-l-2 bg-card p-4"
+      className="relative flex items-start gap-4 rounded-xl border border-l-2 bg-card p-4 transition-colors hover:bg-muted/40"
       style={{ borderLeftColor: color }}
     >
+      <OpenItemButton item={item} />
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
         {createElement(getItemTypeIcon(item.type.icon), {
           className: "size-4",

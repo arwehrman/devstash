@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type {
   DashboardItem,
   DashboardItemType,
+  ItemDetail,
   ItemStats,
   ItemTypeWithCount,
 } from "@/types/items";
@@ -72,6 +73,39 @@ export async function getItemsByType(
   });
 
   return items.map(toDashboardItem);
+}
+
+// Full item for the detail drawer. Null when the item doesn't exist or belongs to someone else.
+export async function getItemDetail(
+  userId: string,
+  itemId: string
+): Promise<ItemDetail | null> {
+  const item = await prisma.item.findFirst({
+    where: { id: itemId, userId },
+    select: {
+      ...DASHBOARD_ITEM_SELECT,
+      contentType: true,
+      content: true,
+      url: true,
+      fileUrl: true,
+      fileName: true,
+      fileSize: true,
+      language: true,
+      updatedAt: true,
+      collections: {
+        orderBy: { collection: { name: "asc" } },
+        select: { collection: { select: { id: true, name: true } } },
+      },
+    },
+  });
+  if (!item) return null;
+
+  const { tags, collections, ...rest } = item;
+  return {
+    ...rest,
+    tags: tags.map(({ tag }) => tag.name),
+    collections: collections.map(({ collection }) => collection),
+  };
 }
 
 export async function getSystemItemTypeByName(

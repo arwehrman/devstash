@@ -20,6 +20,25 @@ export interface DashboardItem {
   tags: string[];
 }
 
+export interface ItemCollectionSummary {
+  id: string;
+  name: string;
+}
+
+export interface ItemDetail extends DashboardItem {
+  contentType: "TEXT" | "FILE" | "URL";
+  content: string | null;
+  url: string | null;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileSize: number | null;
+  language: string | null;
+  updatedAt: Date;
+  collections: ItemCollectionSummary[];
+}
+
+export type ItemDrawerStatus = "loading" | "ready" | "error";
+
 export interface ItemStats {
   total: number;
   favorites: number;
