@@ -11,6 +11,7 @@ import type { DashboardItem, ItemDetail } from "@/types/items";
 interface ItemActionBarProps {
   item: DashboardItem;
   detail: ItemDetail | null;
+  onEdit: () => void;
 }
 
 function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) {
@@ -18,8 +19,8 @@ function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) 
   ref.current = null;
 }
 
-// Favorite, Pin, Edit and Delete show the item's state but aren't wired up yet.
-export function ItemActionBar({ item, detail }: ItemActionBarProps) {
+// Favorite, Pin and Delete show the item's state but aren't wired up yet.
+export function ItemActionBar({ item, detail, onEdit }: ItemActionBarProps) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyText = detail ? getItemCopyText(detail) : null;
@@ -67,7 +68,8 @@ export function ItemActionBar({ item, detail }: ItemActionBarProps) {
       </Button>
 
       <div className="ml-auto flex items-center gap-1">
-        <Button variant="ghost" size="sm" disabled>
+        {/* Editing needs the full item, so it waits for the detail fetch. */}
+        <Button variant="ghost" size="sm" disabled={!detail} onClick={onEdit}>
           <Pencil />
           Edit
         </Button>

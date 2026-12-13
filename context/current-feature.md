@@ -1,12 +1,31 @@
-# Current Feature
+# Current Feature: Item Drawer Edit Mode
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Edit button (pencil) in the item drawer action bar switches the same drawer to inline edit mode
+- In edit mode the action bar is replaced by Save and Cancel; Cancel discards changes and returns to view mode
+- Save persists via a server action, returns to view mode, refreshes the drawer with the returned item and calls `router.refresh()` so the card lists update
+- Toast notification on save success or error
+- Editable for all types: Title (required text input), Description (optional textarea), Tags (comma-separated input converted to an array on save)
+- Type-specific fields: Content textarea (snippet, prompt, command, note), Language text input (snippet, command), URL text input (link)
+- Display only in edit mode: item type, collections, created/updated dates
+- Zod schema for the update payload: `title` trimmed non-empty, `description`/`content`/`language` string or null (optional), `url` valid URL or null (optional), `tags` array of trimmed non-empty strings; Zod errors returned in `{ success: false, error }` and shown in the drawer
+- `updateItem(itemId, data)` server action in `src/actions/items.ts`: Zod validation, session via `auth()`, ownership check, `{ success, data, error }` return
+- `updateItem` query in `src/lib/db/items.ts`: disconnects all existing tags, connect-or-creates the new ones, returns the updated `ItemDetail`
+- Unit tests for the server action and Zod schema
+
 ## Notes
+
+- Spec: `context/features/item-drawer-edit-spec.md`
+- Keep it simple: no form library, controlled inputs with local state
+- Client: disable Save when the title is empty. Server: Zod is the source of truth
+- The content textarea is a plain textarea; a code editor comes later
+- Toasts use shadcn Sonner (added for this feature), with the theme fixed to dark and no `next-themes`
+- The system type for links is named `link` in the database, matching the spec
 
 ## History
 

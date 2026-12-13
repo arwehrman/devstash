@@ -24,6 +24,35 @@ export function isSafeHttpUrl(url: string): boolean {
   }
 }
 
+export interface EditableItemFields {
+  content: boolean;
+  language: boolean;
+  url: boolean;
+}
+
+const CONTENT_TYPE_NAMES = new Set(["snippet", "prompt", "command", "note"]);
+const LANGUAGE_TYPE_NAMES = new Set(["snippet", "command"]);
+const URL_TYPE_NAMES = new Set(["link"]);
+
+// Which type-specific fields the edit form shows and updateItem saves for a type.
+// Title, description and tags are editable for every type.
+export function getEditableItemFields(typeName: string): EditableItemFields {
+  return {
+    content: CONTENT_TYPE_NAMES.has(typeName),
+    language: LANGUAGE_TYPE_NAMES.has(typeName),
+    url: URL_TYPE_NAMES.has(typeName),
+  };
+}
+
+// Turns the comma-separated tags input into a list, dropping blanks and exact duplicates.
+export function parseTagInput(value: string): string[] {
+  const tags = value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  return [...new Set(tags)];
+}
+
 // What the drawer's Copy button copies: the text content, the URL, or nothing for files.
 export function getItemCopyText(
   item: Pick<ItemDetail, "contentType" | "content" | "url">

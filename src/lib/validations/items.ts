@@ -1,0 +1,38 @@
+import { z } from "zod";
+
+// Optional text: missing, null or whitespace-only all become null.
+function optionalText(max: number, message: string, { trim = true } = {}) {
+  return z
+    .string()
+    .max(max, message)
+    .nullish()
+    .transform((value) => {
+      if (!value?.trim()) return null;
+      return trim ? value.trim() : value;
+    });
+}
+
+export const UPDATE_ITEM_SCHEMA = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200, "Title is too long"),
+  description: optionalText(2000, "Description is too long"),
+  // Content isn't trimmed: leading indentation matters in code.
+  content: optionalText(100_000, "Content is too long", { trim: false }),
+  language: optionalText(50, "Language is too long"),
+  url: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value) => value || null)
+    .pipe(
+      z
+        .url({ protocol: /^https?$/, message: "Enter a valid http(s) URL" })
+        .max(2000, "URL is too long")
+        .nullable()
+    ),
+  tags: z
+    .array(z.string().trim().min(1, "Tags can't be empty").max(50, "Tags must be 50 characters or less"))
+    .max(20, "Use 20 tags or fewer")
+    .transform((tags) => [...new Set(tags)]),
+});
+
+export type UpdateItemData = z.output<typeof UPDATE_ITEM_SCHEMA>;

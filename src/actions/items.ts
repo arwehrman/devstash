@@ -1,0 +1,38 @@
+"use server";
+
+import { auth } from "@/auth";
+import { updateItem as updateItemQuery } from "@/lib/db/items";
+import { UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
+import type { ActionResult } from "@/types/actions";
+import type { ItemDetail } from "@/types/items";
+
+const GENERIC_ERROR = "Something went wrong. Please try again.";
+const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
+const NOT_FOUND_ERROR = "This item no longer exists.";
+
+export type UpdateItemResult = ActionResult<ItemDetail>;
+
+export async function updateItem(itemId: unknown, data: unknown): Promise<UpdateItemResult> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+
+  if (typeof itemId !== "string" || !itemId) {
+    return { success: false, data: null, error: NOT_FOUND_ERROR };
+  }
+
+  const parsed = UPDATE_ITEM_SCHEMA.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, data: null, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  try {
+    // Scoped to the user, so someone else's item comes back as null.
+    const item = await updateItemQuery(userId, itemId, parsed.data);
+    if (!item) return { success: false, data: null, error: NOT_FOUND_ERROR };
+    return { success: true, data: item, error: null };
+  } catch (error) {
+    console.error("Update item failed:", error);
+    return { success: false, data: null, error: GENERIC_ERROR };
+  }
+}

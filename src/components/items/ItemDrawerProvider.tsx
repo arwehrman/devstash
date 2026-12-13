@@ -25,17 +25,21 @@ export function ItemDrawerProvider({ children }: { children: React.ReactNode }) 
   const [summary, setSummary] = useState<DashboardItem | null>(null);
   const [detail, setDetail] = useState<ItemDetail | null>(null);
   const [status, setStatus] = useState<ItemDrawerStatus>("loading");
+  const [editing, setEditing] = useState(false);
   const requestRef = useRef<AbortController | null>(null);
+  const openItemIdRef = useRef<string | null>(null);
 
   const openItem = useCallback(async (item: DashboardItem) => {
     // A newer click wins over a request still in flight.
     requestRef.current?.abort();
     const controller = new AbortController();
     requestRef.current = controller;
+    openItemIdRef.current = item.id;
 
     setSummary(item);
     setDetail(null);
     setStatus("loading");
+    setEditing(false);
     setOpen(true);
 
     try {
@@ -59,6 +63,13 @@ export function ItemDrawerProvider({ children }: { children: React.ReactNode }) 
     if (!next) requestRef.current?.abort();
   }, []);
 
+  const handleItemSaved = useCallback((item: ItemDetail) => {
+    // A save that finishes after another item was opened mustn't overwrite that item.
+    if (openItemIdRef.current !== item.id) return;
+    setDetail(item);
+    setEditing(false);
+  }, []);
+
   const value = useMemo(() => ({ openItem }), [openItem]);
 
   return (
@@ -70,6 +81,9 @@ export function ItemDrawerProvider({ children }: { children: React.ReactNode }) 
         summary={summary}
         detail={detail}
         status={status}
+        editing={editing}
+        onEditingChange={setEditing}
+        onItemSaved={handleItemSaved}
       />
     </ItemDrawerContext.Provider>
   );

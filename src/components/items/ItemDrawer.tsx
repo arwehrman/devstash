@@ -1,9 +1,15 @@
 "use client";
 
 import { createElement } from "react";
-import { Calendar, Folder, Tag } from "lucide-react";
+import { Tag } from "lucide-react";
 
 import { ItemActionBar } from "@/components/items/ItemActionBar";
+import { ItemEditForm } from "@/components/items/ItemEditForm";
+import {
+  ItemCollectionsSection,
+  ItemDatesSection,
+  Section,
+} from "@/components/items/ItemSections";
 import { Badge } from "@/components/ui/badge";
 import {
   Sheet,
@@ -12,9 +18,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { formatLongDate, formatTypeName } from "@/lib/dashboard";
+import { formatTypeName } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
 import { isSafeHttpUrl } from "@/lib/items";
+import { cn } from "@/lib/utils";
 import type { DashboardItem, ItemDetail, ItemDrawerStatus } from "@/types/items";
 
 interface ItemDrawerProps {
@@ -23,9 +30,21 @@ interface ItemDrawerProps {
   summary: DashboardItem | null;
   detail: ItemDetail | null;
   status: ItemDrawerStatus;
+  editing: boolean;
+  onEditingChange: (editing: boolean) => void;
+  onItemSaved: (item: ItemDetail) => void;
 }
 
-export function ItemDrawer({ open, onOpenChange, summary, detail, status }: ItemDrawerProps) {
+export function ItemDrawer({
+  open,
+  onOpenChange,
+  summary,
+  detail,
+  status,
+  editing,
+  onEditingChange,
+  onItemSaved,
+}: ItemDrawerProps) {
   // The card's data shows right away; the full detail fills in when the fetch finishes.
   const item = detail ?? summary;
 
@@ -37,7 +56,7 @@ export function ItemDrawer({ open, onOpenChange, summary, detail, status }: Item
       >
         {item && (
           <>
-            <SheetHeader className="gap-4 border-b p-6 pr-12">
+            <SheetHeader className={cn("gap-4 p-6 pr-12", editing ? "pb-4" : "border-b")}>
               <div className="flex items-start gap-4">
                 <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted">
                   {createElement(getItemTypeIcon(item.type.icon), {
@@ -57,18 +76,34 @@ export function ItemDrawer({ open, onOpenChange, summary, detail, status }: Item
                   </div>
                 </div>
               </div>
-              <ItemActionBar key={item.id} item={item} detail={detail} />
+              {!editing && (
+                <ItemActionBar
+                  key={item.id}
+                  item={item}
+                  detail={detail}
+                  onEdit={() => onEditingChange(true)}
+                />
+              )}
             </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto p-6">
-              {status === "loading" && <ItemDrawerSkeleton />}
-              {status === "error" && (
-                <p className="text-sm text-destructive">
-                  Couldn&apos;t load this item. Close the drawer and try again.
-                </p>
-              )}
-              {status === "ready" && detail && <ItemDrawerBody item={detail} />}
-            </div>
+            {editing && detail ? (
+              <ItemEditForm
+                key={detail.id}
+                item={detail}
+                onCancel={() => onEditingChange(false)}
+                onSaved={onItemSaved}
+              />
+            ) : (
+              <div className="flex-1 overflow-y-auto p-6">
+                {status === "loading" && <ItemDrawerSkeleton />}
+                {status === "error" && (
+                  <p className="text-sm text-destructive">
+                    Couldn&apos;t load this item. Close the drawer and try again.
+                  </p>
+                )}
+                {status === "ready" && detail && <ItemDrawerBody item={detail} />}
+              </div>
+            )}
           </>
         )}
       </SheetContent>
@@ -101,28 +136,8 @@ function ItemDrawerBody({ item }: { item: ItemDetail }) {
         )}
       </Section>
 
-      <Section title="Collections" icon={Folder}>
-        {item.collections.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {item.collections.map((collection) => (
-              <Badge key={collection.id} variant="outline">
-                {collection.name}
-              </Badge>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">Not in any collection</p>
-        )}
-      </Section>
-
-      <Section title="Details" icon={Calendar}>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Created</dt>
-          <dd className="text-right">{formatLongDate(item.createdAt)}</dd>
-          <dt className="text-muted-foreground">Updated</dt>
-          <dd className="text-right">{formatLongDate(item.updatedAt)}</dd>
-        </dl>
-      </Section>
+      <ItemCollectionsSection item={item} />
+      <ItemDatesSection item={item} />
     </div>
   );
 }
@@ -171,24 +186,6 @@ function ItemContent({ item }: { item: ItemDetail }) {
   }
 
   return null;
-}
-
-interface SectionProps {
-  title: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  children: React.ReactNode;
-}
-
-function Section({ title, icon: Icon, children }: SectionProps) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h3 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        {Icon && <Icon className="size-4" />}
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
 }
 
 function ItemDrawerSkeleton() {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getEditableItemFields,
   getItemCopyText,
   isSafeHttpUrl,
   parseItemDetail,
+  parseTagInput,
   type ItemDetailJson,
 } from "@/lib/items";
 
@@ -79,5 +81,42 @@ describe("getItemCopyText", () => {
 
   it("returns null for empty content", () => {
     expect(getItemCopyText({ contentType: "TEXT", content: "", url: null })).toBeNull();
+  });
+});
+
+describe("getEditableItemFields", () => {
+  it("shows content and language for snippets and commands", () => {
+    expect(getEditableItemFields("snippet")).toEqual({ content: true, language: true, url: false });
+    expect(getEditableItemFields("command")).toEqual({ content: true, language: true, url: false });
+  });
+
+  it("shows only content for prompts and notes", () => {
+    expect(getEditableItemFields("prompt")).toEqual({ content: true, language: false, url: false });
+    expect(getEditableItemFields("note")).toEqual({ content: true, language: false, url: false });
+  });
+
+  it("shows only the URL for links", () => {
+    expect(getEditableItemFields("link")).toEqual({ content: false, language: false, url: true });
+  });
+
+  it("shows no type-specific fields for files, images and unknown types", () => {
+    const none = { content: false, language: false, url: false };
+    expect(getEditableItemFields("file")).toEqual(none);
+    expect(getEditableItemFields("image")).toEqual(none);
+    expect(getEditableItemFields("custom")).toEqual(none);
+  });
+});
+
+describe("parseTagInput", () => {
+  it("splits on commas and trims each tag", () => {
+    expect(parseTagInput(" react,hooks , typescript ")).toEqual(["react", "hooks", "typescript"]);
+  });
+
+  it("drops blanks and exact duplicates", () => {
+    expect(parseTagInput("react, , react,,React")).toEqual(["react", "React"]);
+  });
+
+  it("returns an empty list for an empty input", () => {
+    expect(parseTagInput("   ")).toEqual([]);
   });
 });
