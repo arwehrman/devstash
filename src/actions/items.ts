@@ -1,8 +1,8 @@
 "use server";
 
 import { auth } from "@/auth";
-import { updateItem as updateItemQuery } from "@/lib/db/items";
-import { UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
+import { deleteItem as deleteItemQuery, updateItem as updateItemQuery } from "@/lib/db/items";
+import { ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
 import type { ActionResult } from "@/types/actions";
 import type { ItemDetail } from "@/types/items";
 
@@ -33,6 +33,27 @@ export async function updateItem(itemId: unknown, data: unknown): Promise<Update
     return { success: true, data: item, error: null };
   } catch (error) {
     console.error("Update item failed:", error);
+    return { success: false, data: null, error: GENERIC_ERROR };
+  }
+}
+
+export type DeleteItemResult = ActionResult<{ id: string }>;
+
+export async function deleteItem(itemId: unknown): Promise<DeleteItemResult> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+
+  const parsed = ITEM_ID_SCHEMA.safeParse(itemId);
+  if (!parsed.success) return { success: false, data: null, error: NOT_FOUND_ERROR };
+
+  try {
+    // Scoped to the user, so someone else's item counts as not found.
+    const deleted = await deleteItemQuery(userId, parsed.data);
+    if (!deleted) return { success: false, data: null, error: NOT_FOUND_ERROR };
+    return { success: true, data: { id: parsed.data }, error: null };
+  } catch (error) {
+    console.error("Delete item failed:", error);
     return { success: false, data: null, error: GENERIC_ERROR };
   }
 }

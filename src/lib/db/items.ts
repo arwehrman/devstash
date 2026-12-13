@@ -152,6 +152,13 @@ export async function updateItem(
   return getItemDetail(userId, itemId);
 }
 
+// Deletes the user's item. False when the item doesn't exist or belongs to someone else.
+// Its collection and tag links cascade; the tags themselves stay.
+export async function deleteItem(userId: string, itemId: string): Promise<boolean> {
+  const { count } = await prisma.item.deleteMany({ where: { id: itemId, userId } });
+  return count > 0;
+}
+
 export async function getSystemItemTypeByName(
   name: string
 ): Promise<DashboardItemType | null> {

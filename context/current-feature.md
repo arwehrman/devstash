@@ -1,12 +1,26 @@
-# Current Feature
+# Current Feature: Delete Items
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- The Delete button in the item drawer's action bar (`ItemActionBar`) is enabled and opens a shadcn `AlertDialog` asking the user to confirm deleting the item (showing its title, noting it can't be undone)
+- Confirming calls a new `deleteItem` server action in `src/actions/items.ts`: session check, item ID validated with Zod, returns `{ success, data, error }`, wrapped in try/catch
+- A new `deleteItem` in `src/lib/db/items.ts` deletes only the signed-in user's own item (scoped by `userId`); a missing or someone else's item returns a "not found" error
+- On success: the dialog and drawer close, `router.refresh()` updates the dashboard/items lists, stats and sidebar counts, and a Sonner toast says the item was deleted
+- On failure: the dialog stays open (or the drawer stays open) and an error toast is shown
+- While deleting, the confirm button shows a pending state and can't be clicked twice
+- Unit tests for the `deleteItem` action (unauthenticated, invalid ID, not found, success, caught exception)
+
 ## Notes
+
+- Reuse the existing shadcn `alert-dialog` (already used for delete account on the profile page) and Sonner `<Toaster />` (already in the root layout); no new dependencies
+- `ItemCollection` and `ItemTag` rows cascade on item delete; `Tag` rows are left as-is (same known limitation as edit: unused tags stay in the user's tag list)
+- Delete is only available from the drawer, not from the cards
+- A delete that finishes after another item was opened should not close the newly opened item (follow the edit mode's stale-save guard)
+- No migration needed
 
 ## History
 

@@ -33,6 +33,7 @@ interface ItemDrawerProps {
   editing: boolean;
   onEditingChange: (editing: boolean) => void;
   onItemSaved: (item: ItemDetail) => void;
+  onItemDeleted: (itemId: string) => void;
 }
 
 export function ItemDrawer({
@@ -44,6 +45,7 @@ export function ItemDrawer({
   editing,
   onEditingChange,
   onItemSaved,
+  onItemDeleted,
 }: ItemDrawerProps) {
   // The card's data shows right away; the full detail fills in when the fetch finishes.
   const item = detail ?? summary;
@@ -82,6 +84,7 @@ export function ItemDrawer({
                   item={item}
                   detail={detail}
                   onEdit={() => onEditingChange(true)}
+                  onDeleted={onItemDeleted}
                 />
               )}
             </SheetHeader>

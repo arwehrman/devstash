@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { UPDATE_ITEM_SCHEMA } from "./items";
+import { ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "./items";
 
 const valid = { title: "useDebounce", tags: [] };
 
@@ -58,5 +58,16 @@ describe("UPDATE_ITEM_SCHEMA", () => {
   it("requires tags to be an array", () => {
     expect(UPDATE_ITEM_SCHEMA.safeParse({ title: "x" }).success).toBe(false);
     expect(UPDATE_ITEM_SCHEMA.safeParse({ title: "x", tags: "react" }).success).toBe(false);
+  });
+});
+
+describe("ITEM_ID_SCHEMA", () => {
+  it("trims the id", () => {
+    expect(ITEM_ID_SCHEMA.parse("  item-1 ")).toBe("item-1");
+  });
+
+  it("accepts up to 100 characters", () => {
+    expect(ITEM_ID_SCHEMA.safeParse("a".repeat(100)).success).toBe(true);
+    expect(ITEM_ID_SCHEMA.safeParse("a".repeat(101)).success).toBe(false);
   });
 });

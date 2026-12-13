@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Check, Copy, Pencil, Pin, Star, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Pin, Star } from "lucide-react";
 
+import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { Button } from "@/components/ui/button";
 import { getItemCopyText } from "@/lib/items";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ interface ItemActionBarProps {
   item: DashboardItem;
   detail: ItemDetail | null;
   onEdit: () => void;
+  onDeleted: (itemId: string) => void;
 }
 
 function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) {
@@ -19,8 +21,8 @@ function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) 
   ref.current = null;
 }
 
-// Favorite, Pin and Delete show the item's state but aren't wired up yet.
-export function ItemActionBar({ item, detail, onEdit }: ItemActionBarProps) {
+// Favorite and Pin show the item's state but aren't wired up yet.
+export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBarProps) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyText = detail ? getItemCopyText(detail) : null;
@@ -73,15 +75,7 @@ export function ItemActionBar({ item, detail, onEdit }: ItemActionBarProps) {
           <Pencil />
           Edit
         </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled
-          className="text-destructive hover:text-destructive"
-        >
-          <Trash2 />
-          <span className="sr-only">Delete</span>
-        </Button>
+        <DeleteItemDialog itemId={item.id} itemTitle={item.title} onDeleted={onDeleted} />
       </div>
     </div>
   );

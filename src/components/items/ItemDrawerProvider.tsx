@@ -70,6 +70,13 @@ export function ItemDrawerProvider({ children }: { children: React.ReactNode }) 
     setEditing(false);
   }, []);
 
+  const handleItemDeleted = useCallback((itemId: string) => {
+    // A delete that finishes after another item was opened mustn't close that item.
+    if (openItemIdRef.current !== itemId) return;
+    requestRef.current?.abort();
+    setOpen(false);
+  }, []);
+
   const value = useMemo(() => ({ openItem }), [openItem]);
 
   return (
@@ -84,6 +91,7 @@ export function ItemDrawerProvider({ children }: { children: React.ReactNode }) 
         editing={editing}
         onEditingChange={setEditing}
         onItemSaved={handleItemSaved}
+        onItemDeleted={handleItemDeleted}
       />
     </ItemDrawerContext.Provider>
   );
