@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CREATABLE_ITEM_TYPE_NAMES,
   getEditableItemFields,
+  getItemContentType,
   getItemCopyText,
   isSafeHttpUrl,
   parseItemDetail,
@@ -118,5 +120,22 @@ describe("parseTagInput", () => {
 
   it("returns an empty list for an empty input", () => {
     expect(parseTagInput("   ")).toEqual([]);
+  });
+});
+
+describe("getItemContentType", () => {
+  it("stores links as URL items", () => {
+    expect(getItemContentType("link")).toBe("URL");
+  });
+
+  it("stores the other creatable types as text", () => {
+    for (const name of CREATABLE_ITEM_TYPE_NAMES.filter((name) => name !== "link")) {
+      expect(getItemContentType(name), name).toBe("TEXT");
+    }
+  });
+
+  it("doesn't offer file or image types", () => {
+    expect(CREATABLE_ITEM_TYPE_NAMES).not.toContain("file");
+    expect(CREATABLE_ITEM_TYPE_NAMES).not.toContain("image");
   });
 });

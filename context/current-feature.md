@@ -1,12 +1,30 @@
-# Current Feature
+# Current Feature: Item Create
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- "New Item" button in the top bar opens a shadcn Dialog for creating an item
+- Type selector with snippet, prompt, command, note and link
+- Fields change with the selected type:
+  - All types: title (required), description, tags
+  - Snippet/command: content, language
+  - Prompt/note: content
+  - Link: URL (required)
+- `createItem` server action in `src/actions/items.ts` with Zod validation, returning `{ success, data, error }`
+- `createItem` query function in `src/lib/db/items.ts`, scoped to the signed-in user
+- On success: toast, close the modal and refresh the page data
+
 ## Notes
+
+- Spec: `context/features/item-create-spec.md`
+- File and image types are excluded (uploads come later with R2).
+- Reuse existing pieces from edit mode where they fit: `getEditableItemFields` and `parseTagInput` in `src/lib/items.ts`, the validation rules in `src/lib/validations/items.ts` (length limits, blank-to-null, http(s)-only URLs, tag trimming/dedupe), and the tag connect-or-create logic in `updateItem`.
+- Content type follows the item type: TEXT for snippet/prompt/command/note, URL for link.
+- Toasts use the existing Sonner setup; refresh with `router.refresh()` like edit and delete.
+- Add unit tests for the new action, schema and query function.
 
 ## History
 

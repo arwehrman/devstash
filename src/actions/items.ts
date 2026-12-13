@@ -1,14 +1,39 @@
 "use server";
 
 import { auth } from "@/auth";
-import { deleteItem as deleteItemQuery, updateItem as updateItemQuery } from "@/lib/db/items";
-import { ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
+import {
+  createItem as createItemQuery,
+  deleteItem as deleteItemQuery,
+  updateItem as updateItemQuery,
+} from "@/lib/db/items";
+import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
 import type { ActionResult } from "@/types/actions";
 import type { ItemDetail } from "@/types/items";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
 const NOT_FOUND_ERROR = "This item no longer exists.";
+
+export type CreateItemResult = ActionResult<{ id: string }>;
+
+export async function createItem(data: unknown): Promise<CreateItemResult> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+
+  const parsed = CREATE_ITEM_SCHEMA.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, data: null, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  try {
+    const item = await createItemQuery(userId, parsed.data);
+    return { success: true, data: item, error: null };
+  } catch (error) {
+    console.error("Create item failed:", error);
+    return { success: false, data: null, error: GENERIC_ERROR };
+  }
+}
 
 export type UpdateItemResult = ActionResult<ItemDetail>;
 

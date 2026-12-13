@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CREATABLE_ITEM_TYPE_NAMES } from "@/lib/items";
+
 // Optional text: missing, null or whitespace-only all become null.
 function optionalText(max: number, message: string, { trim = true } = {}) {
   return z
@@ -36,6 +38,15 @@ export const UPDATE_ITEM_SCHEMA = z.object({
 });
 
 export type UpdateItemData = z.output<typeof UPDATE_ITEM_SCHEMA>;
+
+export const CREATE_ITEM_SCHEMA = UPDATE_ITEM_SCHEMA.extend({
+  typeName: z.enum(CREATABLE_ITEM_TYPE_NAMES, { message: "Choose an item type" }),
+}).refine((data) => data.typeName !== "link" || data.url !== null, {
+  message: "URL is required",
+  path: ["url"],
+});
+
+export type CreateItemData = z.output<typeof CREATE_ITEM_SCHEMA>;
 
 // Item ids are cuids; this only rejects values that can't be one.
 export const ITEM_ID_SCHEMA = z.string().trim().min(1).max(100);

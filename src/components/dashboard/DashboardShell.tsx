@@ -44,6 +44,7 @@ export function DashboardShell({ sidebar, children }: DashboardShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
+          itemTypes={sidebar.itemTypes}
           onToggleSidebar={() => setCollapsed((prev) => !prev)}
           onOpenMobileSidebar={() => setMobileOpen(true)}
         />

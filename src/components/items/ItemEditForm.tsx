@@ -7,10 +7,10 @@ import { toast } from "sonner";
 
 import { updateItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
+import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemCollectionsSection, ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getEditableItemFields, parseTagInput } from "@/lib/items";
 import type { ItemDetail } from "@/types/items";
@@ -79,7 +79,7 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">
         {error && <FormMessage variant="error">{error}</FormMessage>}
 
-        <Field label="Title" htmlFor={`${id}-title`}>
+        <ItemFormField label="Title" htmlFor={`${id}-title`}>
           <Input
             id={`${id}-title`}
             value={title}
@@ -88,19 +88,19 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
             maxLength={200}
             aria-invalid={!title.trim() || undefined}
           />
-        </Field>
+        </ItemFormField>
 
-        <Field label="Description" htmlFor={`${id}-description`}>
+        <ItemFormField label="Description" htmlFor={`${id}-description`}>
           <Textarea
             id={`${id}-description`}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={3}
           />
-        </Field>
+        </ItemFormField>
 
         {editable.content && (
-          <Field label="Content" htmlFor={`${id}-content`}>
+          <ItemFormField label="Content" htmlFor={`${id}-content`}>
             <Textarea
               id={`${id}-content`}
               value={content}
@@ -109,22 +109,22 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
               spellCheck={false}
               className="max-h-96 font-mono text-xs md:text-xs"
             />
-          </Field>
+          </ItemFormField>
         )}
 
         {editable.language && (
-          <Field label="Language" htmlFor={`${id}-language`}>
+          <ItemFormField label="Language" htmlFor={`${id}-language`}>
             <Input
               id={`${id}-language`}
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
               placeholder="e.g. typescript"
             />
-          </Field>
+          </ItemFormField>
         )}
 
         {editable.url && (
-          <Field label="URL" htmlFor={`${id}-url`}>
+          <ItemFormField label="URL" htmlFor={`${id}-url`}>
             <Input
               id={`${id}-url`}
               type="url"
@@ -132,38 +132,21 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
               onChange={(event) => setUrl(event.target.value)}
               placeholder="https://"
             />
-          </Field>
+          </ItemFormField>
         )}
 
-        <Field label="Tags" htmlFor={`${id}-tags`} hint="Separate tags with commas">
+        <ItemFormField label="Tags" htmlFor={`${id}-tags`} hint="Separate tags with commas">
           <Input
             id={`${id}-tags`}
             value={tags}
             onChange={(event) => setTags(event.target.value)}
             placeholder="react, hooks"
           />
-        </Field>
+        </ItemFormField>
 
         <ItemCollectionsSection item={item} />
         <ItemDatesSection item={item} />
       </div>
     </form>
-  );
-}
-
-interface FieldProps {
-  label: string;
-  htmlFor: string;
-  hint?: string;
-  children: React.ReactNode;
-}
-
-function Field({ label, htmlFor, hint, children }: FieldProps) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
   );
 }

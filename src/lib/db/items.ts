@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { getEditableItemFields } from "@/lib/items";
+import { getEditableItemFields, getItemContentType } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
-import type { UpdateItemData } from "@/lib/validations/items";
+import type { CreateItemData, UpdateItemData } from "@/lib/validations/items";
 import type {
   DashboardItem,
   DashboardItemType,
@@ -110,6 +110,42 @@ export async function getItemDetail(
   };
 }
 
+// Links an item to each named tag, creating the user's tag when it doesn't exist yet.
+function toTagLinks(userId: string, tags: string[]) {
+  return tags.map((name) => ({
+    tag: {
+      connectOrCreate: {
+        where: { userId_name: { userId, name } },
+        create: { userId, name },
+      },
+    },
+  }));
+}
+
+// Creates an item of a system type for the user. Type-specific fields that don't apply
+// to the type are saved as null.
+export async function createItem(userId: string, data: CreateItemData): Promise<{ id: string }> {
+  const type = await getSystemItemTypeByName(data.typeName);
+  if (!type) throw new Error(`System item type "${data.typeName}" is missing`);
+
+  const editable = getEditableItemFields(data.typeName);
+
+  return prisma.item.create({
+    data: {
+      title: data.title,
+      description: data.description,
+      contentType: getItemContentType(data.typeName),
+      content: editable.content ? data.content : null,
+      language: editable.language ? data.language : null,
+      url: editable.url ? data.url : null,
+      userId,
+      typeId: type.id,
+      tags: { create: toTagLinks(userId, data.tags) },
+    },
+    select: { id: true },
+  });
+}
+
 // Updates the user's item and returns the refreshed detail. Null when the item doesn't
 // exist or belongs to someone else. Type-specific fields that don't apply to the
 // item's type are left unchanged.
@@ -137,14 +173,7 @@ export async function updateItem(
       tags: {
         // Replace the item's tags: drop the old links, then link (or create) each new tag.
         deleteMany: {},
-        create: data.tags.map((name) => ({
-          tag: {
-            connectOrCreate: {
-              where: { userId_name: { userId, name } },
-              create: { userId, name },
-            },
-          },
-        })),
+        create: toTagLinks(userId, data.tags),
       },
     },
   });

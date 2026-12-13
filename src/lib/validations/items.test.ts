@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "./items";
+import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "./items";
 
 const valid = { title: "useDebounce", tags: [] };
 
@@ -69,5 +69,38 @@ describe("ITEM_ID_SCHEMA", () => {
   it("accepts up to 100 characters", () => {
     expect(ITEM_ID_SCHEMA.safeParse("a".repeat(100)).success).toBe(true);
     expect(ITEM_ID_SCHEMA.safeParse("a".repeat(101)).success).toBe(false);
+  });
+});
+
+describe("CREATE_ITEM_SCHEMA", () => {
+  it("accepts a creatable type with the shared item rules", () => {
+    const data = CREATE_ITEM_SCHEMA.parse({ ...valid, typeName: "snippet", title: " Hook ", description: " " });
+    expect(data).toMatchObject({ typeName: "snippet", title: "Hook", description: null });
+  });
+
+  it.each([["file"], ["image"], ["unknown"], [undefined]])("rejects the %s type", (typeName) => {
+    const result = CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Choose an item type");
+  });
+
+  it("requires a URL for links", () => {
+    for (const url of [undefined, "", "   "]) {
+      const result = CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName: "link", url });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]).toMatchObject({ message: "URL is required", path: ["url"] });
+    }
+    expect(
+      CREATE_ITEM_SCHEMA.parse({ ...valid, typeName: "link", url: "https://nextjs.org" }).url
+    ).toBe("https://nextjs.org");
+  });
+
+  it("rejects non-http(s) URLs for links", () => {
+    const result = CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName: "link", url: "javascript:alert(1)" });
+    expect(result.error?.issues[0]?.message).toBe("Enter a valid http(s) URL");
+  });
+
+  it("doesn't require a URL for other types", () => {
+    expect(CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName: "note" }).success).toBe(true);
   });
 });

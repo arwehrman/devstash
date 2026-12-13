@@ -1,15 +1,18 @@
-import { FolderPlus, PanelLeft, Plus, Search } from "lucide-react";
+import { FolderPlus, PanelLeft, Search } from "lucide-react";
 
+import { CreateItemDialog } from "@/components/items/CreateItemDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
+import type { DashboardItemType } from "@/types/items";
 
 interface TopBarProps {
+  itemTypes: DashboardItemType[];
   onToggleSidebar: () => void;
   onOpenMobileSidebar: () => void;
 }
 
-export function TopBar({ onToggleSidebar, onOpenMobileSidebar }: TopBarProps) {
+export function TopBar({ itemTypes, onToggleSidebar, onOpenMobileSidebar }: TopBarProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 border-b px-4">
       <Button
@@ -45,10 +48,7 @@ export function TopBar({ onToggleSidebar, onOpenMobileSidebar }: TopBarProps) {
           <FolderPlus />
           <span className="hidden sm:inline">New Collection</span>
         </Button>
-        <Button>
-          <Plus />
-          <span className="hidden sm:inline">New Item</span>
-        </Button>
+        <CreateItemDialog itemTypes={itemTypes} />
       </div>
     </header>
   );

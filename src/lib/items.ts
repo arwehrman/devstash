@@ -44,6 +44,16 @@ export function getEditableItemFields(typeName: string): EditableItemFields {
   };
 }
 
+// Types that can be created from the New Item dialog. File and image need uploads, which come later.
+export const CREATABLE_ITEM_TYPE_NAMES = ["snippet", "prompt", "command", "note", "link"] as const;
+
+export type CreatableItemTypeName = (typeof CREATABLE_ITEM_TYPE_NAMES)[number];
+
+// The stored content type for a creatable item type: links hold a URL, the rest hold text.
+export function getItemContentType(typeName: CreatableItemTypeName): "TEXT" | "URL" {
+  return URL_TYPE_NAMES.has(typeName) ? "URL" : "TEXT";
+}
+
 // Turns the comma-separated tags input into a list, dropping blanks and exact duplicates.
 export function parseTagInput(value: string): string[] {
   const tags = value
