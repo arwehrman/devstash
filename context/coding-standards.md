@@ -90,6 +90,16 @@ Example v4 configuration:
 - Return `{ success, data, error }` pattern from actions
 - Display user-friendly error messages via toast
 
+## Testing
+
+- Vitest (`vitest.config.mts`) runs in the Node environment
+- Unit test server actions (`src/actions`) and utilities (`src/lib`) only. Don't test components or pages
+- Colocate tests next to the file they cover: `src/lib/dashboard.ts` → `src/lib/dashboard.test.ts`
+- Import `describe`, `it`, `expect` and `vi` from `vitest` (no globals)
+- Mock external boundaries with `vi.mock`: `@/auth`, `@/lib/prisma`, email, rate limiting and `next/headers`. Tests must not touch the database, Redis or Resend
+- Test behavior through the public function (inputs, returned `{ success, data, error }`, calls to mocks), including auth failures, validation errors and caught exceptions
+- Add or update tests when adding or changing an action or utility
+
 ## Code Quality
 
 - No commented-out code unless specified

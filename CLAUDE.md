@@ -20,7 +20,10 @@ Read the following to get the full context of the project:
 - `npm run start`: serve the production build
 - `npm run lint`: ESLint (flat config using `eslint-config-next` core-web-vitals + typescript)
 
-No test framework is configured yet.
+- `npm run test`: Vitest in watch mode
+- `npm run test:run`: run the unit tests once
+
+Unit tests cover server actions and utilities only, not components (see Testing in coding-standards.md).
 
 ## Neon Database (MCP)
 

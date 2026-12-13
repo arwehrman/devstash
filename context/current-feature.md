@@ -1,12 +1,22 @@
-# Current Feature
+# Current Feature: Vitest Unit Testing Setup
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Set up Vitest for unit testing server actions and utilities (no component tests)
+- Add `test` (watch) and `test:run` scripts
+- Add starter tests that show the patterns for utilities and for server actions with mocked auth/Prisma
+- Add testing to the workflow and docs
+
 ## Notes
+
+- Node environment, no jsdom or React Testing Library, since components aren't tested.
+- The `@/` alias is set in `vitest.config.mts` instead of adding `vite-tsconfig-paths`.
+- Vitest 5 needs `@types/node` 22+, so it was bumped from `^20` to `^22` (matches local Node 22).
+- Tests are colocated as `*.test.ts` under `src/`. `next build` type-checks them too.
 
 ## History
 
