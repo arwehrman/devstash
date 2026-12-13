@@ -1,24 +1,12 @@
-# Current Feature: Item Drawer
+# Current Feature
 
 ## Status
 
-In Progress
+Completed
 
 ## Goals
 
-- Clicking an `ItemCard` opens a right-side shadcn Sheet drawer with that item's full details (the item detail view; there's no separate item page)
-- Works on both the dashboard and `/items/[type]` pages
-- A client wrapper component manages drawer state, since the pages are server components
-- Action bar with Favorite (star, yellow when active), Pin, Copy, Edit (pencil) and Delete (trash, right-aligned), matching the screenshot layout
-- Full item detail (content, collections, language, etc.) is fetched on click from `GET /api/items/[id]`, which checks auth and calls a query function in `src/lib/db/items.ts`
-- The drawer shows a skeleton while loading and feels snappy: fetch on click, no page navigation
-
 ## Notes
-
-- Card data (title, description, tags, etc.) is still fetched by the server components as before
-- Scope is the details display only. The code editor and type-specific extras come later (see `context/features/item-drawer-edit-spec.md` for editing)
-- Visual reference: `context/screenshots/dashboard-ui-drawer.png`
-- The API route must only return items owned by the signed-in user
 
 ## History
 
@@ -43,3 +31,4 @@ In Progress
 - 2026-11-22: Rate limiting for auth completed. Installed `@upstash/redis` and `@upstash/ratelimit` and added `src/lib/rate-limit.ts` (sliding window, named rules, `checkRateLimit` returning `{ success, remaining, reset }`, `getClientIp` from `x-forwarded-for` then `x-real-ip`, and a shared `rateLimitResponse` 429 with `Retry-After`). It fails open when `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are missing, Redis is unreachable or a check takes over 2 seconds. Limits: sign-in 5 per 15 min by IP + email, checked in `signInWithCredentials` (with a retry time) and again in `authorize` under a separate key so direct POSTs to `/api/auth/callback/credentials` are limited (`RATE_LIMITED_CODE`); register 3 per hour by IP; forgot password 3 per hour by IP; reset password 5 per 15 min by IP. Server actions return the message inline instead of a 429, and there's no toast library. Added `POST /api/auth/resend-verification` (3 per 15 min by IP + email, `RESEND_VERIFICATION_SCHEMA`), which always returns the same success message and only sends a new link (replacing the old one) to unverified email/password accounts while verification is on, plus a `ResendVerificationButton` on the sign-in form when sign-in fails for an unverified email (remounted on each attempt so old messages clear). Verified register, the direct callback, the sign-in, forgot password and resend forms, and fail-open; reset password was only checked through its limiter, since the form needs a real link. Upstash env vars still need setting on Vercel. Not done yet: successful sign-ins count toward the limit, `x-forwarded-for` can be spoofed off Vercel (clients without it share an `unknown` key), and there's no per-email cap on resend across IPs.
 - 2026-12-13: Items list view completed. Added `/items/[type]` (`src/app/items/[type]/page.tsx`) listing the signed-in user's items of one system type, newest first, in a grid of `ItemCard`s (one column on mobile, two from `md`) with the type-colored left border, an item count and an `EmptyState` when there are none. URLs use the plural type name to match the sidebar labels (`/items/snippets`): `getItemTypeHref` builds the sidebar links and `getTypeNameFromSlug` maps the slug back (both in `src/lib/dashboard.ts`); singular or unknown slugs return 404. Added `getItemsByType` and `getSystemItemTypeByName` to `src/lib/db/items.ts`, an `items` layout with the dashboard shell and user check, and `/items/:path*` to the proxy matcher. Renamed `ItemRow` to `ItemCard` (also used on the dashboard). Verified in the browser: signed-out redirect with `callbackUrl`, the sidebar link and active state, a populated type, an empty type, 404s, and the mobile layout (fixed overflow with `grid-cols-1`). Not done yet: no pagination, the plural rule only adds an "s" (custom types will need real plurals or a stored slug), and the 404 page is the default one without the sidebar.
 - 2026-12-13: Vitest unit testing setup completed. Installed Vitest 5 with `vitest.config.mts` (Node environment, `src/**/*.test.ts`, `@/` alias, mocks cleared and restored between tests) and added `npm run test` (watch) and `npm run test:run`. Bumped `@types/node` to `^22`, which Vitest 5 requires. Unit tests cover server actions and utilities only, colocated next to the code they test. Added starter tests for `auth-redirect`, `dashboard` and the auth Zod schemas, and for `changePassword` with `@/auth`, Prisma and password hashing mocked (26 tests). Added a Testing section to `coding-standards.md`, test commands to `CLAUDE.md`, tests in the workflow's Test and Commit steps in `ai-interaction.md`, and a `test` action to the feature skill.
+- 2026-12-13: Item drawer completed. Clicking an `ItemCard` on the dashboard or `/items/[type]` opens a right-side Sheet with the item's details (the item detail view; there's no separate item page). `ItemDrawerProvider` (inside `DashboardShell`) holds the drawer state, and each card has a full-size `OpenItemButton` overlay so the card stays valid HTML. The header shows the card's data right away while the full item loads from `GET /api/items/[id]` (auth check, 401/404/500 with `{ success, data, error }`), which calls the new `getItemDetail` in `src/lib/db/items.ts`, scoped to the user. A newer click cancels an in-flight request. The drawer shows type and language badges, description, content (plain code block), URL or file name and size, tags, collections and created/updated dates, with a skeleton while loading. In the action bar, Copy copies the content or URL; Favorite and Pin show state, and they, Edit and Delete are disabled until specified. Link URLs are only clickable for `http:`/`https:` (`isSafeHttpUrl`). Added `ItemDetail` and `ItemDrawerStatus` types and `src/lib/items.ts` (`parseItemDetail`, `getItemCopyText`, `isSafeHttpUrl`) with tests. Verified in the browser: dashboard and items pages, a command and a link, Copy, and the 401/404 responses. Not done yet: syntax highlighting, wiring up Favorite/Pin/Delete, and editing (`context/features/item-drawer-edit-spec.md`).
