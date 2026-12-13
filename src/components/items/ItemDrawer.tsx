@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement } from "react";
+import { createElement, useRef } from "react";
 import { Tag } from "lucide-react";
 
 import { ItemActionBar } from "@/components/items/ItemActionBar";
@@ -49,10 +49,17 @@ export function ItemDrawer({
 }: ItemDrawerProps) {
   // The card's data shows right away; the full detail fills in when the fetch finishes.
   const item = detail ?? summary;
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Focus Close on open instead of the first enabled action, which can be Delete.
+  const focusCloseButton = () =>
+    contentRef.current?.querySelector<HTMLElement>('[data-slot="sheet-close"]') ?? true;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        ref={contentRef}
+        initialFocus={focusCloseButton}
         side="right"
         className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
       >
