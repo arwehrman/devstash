@@ -1,31 +1,12 @@
-# Current Feature: Item Drawer Edit Mode
+# Current Feature
 
 ## Status
 
-In Progress
+Completed
 
 ## Goals
 
-- Edit button (pencil) in the item drawer action bar switches the same drawer to inline edit mode
-- In edit mode the action bar is replaced by Save and Cancel; Cancel discards changes and returns to view mode
-- Save persists via a server action, returns to view mode, refreshes the drawer with the returned item and calls `router.refresh()` so the card lists update
-- Toast notification on save success or error
-- Editable for all types: Title (required text input), Description (optional textarea), Tags (comma-separated input converted to an array on save)
-- Type-specific fields: Content textarea (snippet, prompt, command, note), Language text input (snippet, command), URL text input (link)
-- Display only in edit mode: item type, collections, created/updated dates
-- Zod schema for the update payload: `title` trimmed non-empty, `description`/`content`/`language` string or null (optional), `url` valid URL or null (optional), `tags` array of trimmed non-empty strings; Zod errors returned in `{ success: false, error }` and shown in the drawer
-- `updateItem(itemId, data)` server action in `src/actions/items.ts`: Zod validation, session via `auth()`, ownership check, `{ success, data, error }` return
-- `updateItem` query in `src/lib/db/items.ts`: disconnects all existing tags, connect-or-creates the new ones, returns the updated `ItemDetail`
-- Unit tests for the server action and Zod schema
-
 ## Notes
-
-- Spec: `context/features/item-drawer-edit-spec.md`
-- Keep it simple: no form library, controlled inputs with local state
-- Client: disable Save when the title is empty. Server: Zod is the source of truth
-- The content textarea is a plain textarea; a code editor comes later
-- Toasts use shadcn Sonner (added for this feature), with the theme fixed to dark and no `next-themes`
-- The system type for links is named `link` in the database, matching the spec
 
 ## History
 
@@ -51,3 +32,4 @@ In Progress
 - 2026-12-13: Items list view completed. Added `/items/[type]` (`src/app/items/[type]/page.tsx`) listing the signed-in user's items of one system type, newest first, in a grid of `ItemCard`s (one column on mobile, two from `md`) with the type-colored left border, an item count and an `EmptyState` when there are none. URLs use the plural type name to match the sidebar labels (`/items/snippets`): `getItemTypeHref` builds the sidebar links and `getTypeNameFromSlug` maps the slug back (both in `src/lib/dashboard.ts`); singular or unknown slugs return 404. Added `getItemsByType` and `getSystemItemTypeByName` to `src/lib/db/items.ts`, an `items` layout with the dashboard shell and user check, and `/items/:path*` to the proxy matcher. Renamed `ItemRow` to `ItemCard` (also used on the dashboard). Verified in the browser: signed-out redirect with `callbackUrl`, the sidebar link and active state, a populated type, an empty type, 404s, and the mobile layout (fixed overflow with `grid-cols-1`). Not done yet: no pagination, the plural rule only adds an "s" (custom types will need real plurals or a stored slug), and the 404 page is the default one without the sidebar.
 - 2026-12-13: Vitest unit testing setup completed. Installed Vitest 5 with `vitest.config.mts` (Node environment, `src/**/*.test.ts`, `@/` alias, mocks cleared and restored between tests) and added `npm run test` (watch) and `npm run test:run`. Bumped `@types/node` to `^22`, which Vitest 5 requires. Unit tests cover server actions and utilities only, colocated next to the code they test. Added starter tests for `auth-redirect`, `dashboard` and the auth Zod schemas, and for `changePassword` with `@/auth`, Prisma and password hashing mocked (26 tests). Added a Testing section to `coding-standards.md`, test commands to `CLAUDE.md`, tests in the workflow's Test and Commit steps in `ai-interaction.md`, and a `test` action to the feature skill.
 - 2026-12-13: Item drawer completed. Clicking an `ItemCard` on the dashboard or `/items/[type]` opens a right-side Sheet with the item's details (the item detail view; there's no separate item page). `ItemDrawerProvider` (inside `DashboardShell`) holds the drawer state, and each card has a full-size `OpenItemButton` overlay so the card stays valid HTML. The header shows the card's data right away while the full item loads from `GET /api/items/[id]` (auth check, 401/404/500 with `{ success, data, error }`), which calls the new `getItemDetail` in `src/lib/db/items.ts`, scoped to the user. A newer click cancels an in-flight request. The drawer shows type and language badges, description, content (plain code block), URL or file name and size, tags, collections and created/updated dates, with a skeleton while loading. In the action bar, Copy copies the content or URL; Favorite and Pin show state, and they, Edit and Delete are disabled until specified. Link URLs are only clickable for `http:`/`https:` (`isSafeHttpUrl`). Added `ItemDetail` and `ItemDrawerStatus` types and `src/lib/items.ts` (`parseItemDetail`, `getItemCopyText`, `isSafeHttpUrl`) with tests. Verified in the browser: dashboard and items pages, a command and a link, Copy, and the 401/404 responses. Not done yet: syntax highlighting, wiring up Favorite/Pin/Delete, and editing (`context/features/item-drawer-edit-spec.md`).
+- 2026-12-13: Item drawer edit mode completed. The Edit button in the item drawer switches it to inline edit mode (`ItemEditForm`, controlled inputs, no form library), with Save and Cancel replacing the action bar; Save is disabled while the title is empty. Title, description and tags (comma-separated, parsed by `parseTagInput`) are editable for every type, plus content (snippet, prompt, command, note), language (snippet, command) and URL (link), decided by `getEditableItemFields` in `src/lib/items.ts`, which the form and the database update share. Type, collections and dates stay read-only (collections and dates sections moved to `ItemSections.tsx`). Added the `updateItem` server action in `src/actions/items.ts` (session check, `UPDATE_ITEM_SCHEMA` in `src/lib/validations/items.ts`, first Zod error returned in `{ success, data, error }`) and `updateItem` in `src/lib/db/items.ts`, which only updates the user's own item, leaves fields that don't apply to its type unchanged, replaces its tags with connect-or-create and returns the updated `ItemDetail`. The schema turns blank optional fields into null, keeps content indentation, only accepts http(s) URLs, trims and dedupes tags, and adds length limits (title 200, description 2,000, content 100,000, URL 2,000, up to 20 tags of 50 characters). After a save the drawer shows the returned item, `router.refresh()` updates the card lists, and a toast reports the result; a save that finishes after another item was opened is ignored. Added shadcn Sonner (`<Toaster />` in the root layout, theme fixed to dark, `next-themes` removed) and Textarea. Tests cover the action, schema and helpers (54 total). Verified in the browser: editing a snippet's title and tags, rejecting a `javascript:` URL on a link, Cancel, and the disabled Save. Not done yet: tags removed from every item stay in the user's tag list, closing the drawer discards unsaved edits without asking, and seeded items with the same creation time can change order after a save.
