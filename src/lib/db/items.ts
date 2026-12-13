@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type {
   DashboardItem,
+  DashboardItemType,
   ItemStats,
   ItemTypeWithCount,
 } from "@/types/items";
@@ -58,6 +59,28 @@ export async function getRecentItems(
   });
 
   return items.map(toDashboardItem);
+}
+
+export async function getItemsByType(
+  userId: string,
+  typeId: string
+): Promise<DashboardItem[]> {
+  const items = await prisma.item.findMany({
+    where: { userId, typeId },
+    orderBy: { createdAt: "desc" },
+    select: DASHBOARD_ITEM_SELECT,
+  });
+
+  return items.map(toDashboardItem);
+}
+
+export async function getSystemItemTypeByName(
+  name: string
+): Promise<DashboardItemType | null> {
+  return prisma.itemType.findFirst({
+    where: { isSystem: true, name },
+    select: { id: true, name: true, icon: true, color: true },
+  });
 }
 
 export async function getItemStats(userId: string): Promise<ItemStats> {

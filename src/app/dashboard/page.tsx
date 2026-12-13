@@ -5,7 +5,7 @@ import { Clock, Folder, FolderHeart, Layers, Pin, Star } from "lucide-react";
 
 import { CollectionCard } from "@/components/dashboard/CollectionCard";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { ItemRow } from "@/components/dashboard/ItemRow";
+import { ItemCard } from "@/components/dashboard/ItemCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getCollectionStats, getRecentCollections } from "@/lib/db/collections";
@@ -83,7 +83,7 @@ export default async function DashboardPage() {
           </h2>
           <div className="flex flex-col gap-3">
             {pinnedItems.map((item) => (
-              <ItemRow key={item.id} item={item} />
+              <ItemCard key={item.id} item={item} />
             ))}
           </div>
         </section>
@@ -97,7 +97,7 @@ export default async function DashboardPage() {
         {recentItems.length > 0 ? (
           <div className="flex flex-col gap-3">
             {recentItems.map((item) => (
-              <ItemRow key={item.id} item={item} />
+              <ItemCard key={item.id} item={item} />
             ))}
           </div>
         ) : (

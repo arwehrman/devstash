@@ -5,11 +5,11 @@ import { formatShortDate } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
 import type { DashboardItem } from "@/types/items";
 
-interface ItemRowProps {
+interface ItemCardProps {
   item: DashboardItem;
 }
 
-export function ItemRow({ item }: ItemRowProps) {
+export function ItemCard({ item }: ItemCardProps) {
   const color = item.type.color ?? undefined;
 
   return (

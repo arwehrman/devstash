@@ -8,7 +8,7 @@ import { ChevronDown, Folder, Layers, Settings, Star } from "lucide-react";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatTypeName } from "@/lib/dashboard";
+import { formatTypeName, getItemTypeHref } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
 import { cn } from "@/lib/utils";
 import type { SidebarCollections } from "@/types/collections";
@@ -101,7 +101,7 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
         <SidebarSection title="Types">
           {itemTypes.map((type) => {
             const Icon = getItemTypeIcon(type.icon);
-            const href = `/items/${type.name}`;
+            const href = getItemTypeHref(type.name);
             return (
               <SidebarLink
                 key={type.id}

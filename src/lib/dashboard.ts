@@ -19,3 +19,13 @@ export function formatLongDate(date: Date) {
 export function formatTypeName(name: string) {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}s`;
 }
+
+// "snippet" → "/items/snippets"
+export function getItemTypeHref(name: string) {
+  return `/items/${name}s`;
+}
+
+// "snippets" → "snippet"; null when the slug isn't plural
+export function getTypeNameFromSlug(slug: string) {
+  return slug.endsWith("s") ? slug.slice(0, -1) : null;
+}

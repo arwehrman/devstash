@@ -1,12 +1,24 @@
-# Current Feature
+# Current Feature: Items List View
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Dynamic route `/items/[type]` that lists the signed-in user's items of that type
+- Items fetched with Prisma, filtered by type
+- Responsive grid of `ItemCard` components, two columns on medium screens and up
+- Each card has a left border colored by its item type
+- Follows existing codebase patterns (server components, `getCurrentUser()`, `src/lib/db/items.ts`, dashboard shell)
+
 ## Notes
+
+- Spec: `context/features/item-list-view-spec.md`
+- URLs use the plural type name to match the sidebar labels (`/items/snippets`), via `getItemTypeHref`/`getTypeNameFromSlug` in `src/lib/dashboard.ts`. Singular URLs like `/items/snippet` return 404.
+- Renamed `ItemRow` to `ItemCard` (`src/components/dashboard/ItemCard.tsx`), used by both the dashboard and the items list.
+- The route needs to be protected like `/dashboard` and `/profile` (proxy matcher plus layout/page checks) and render inside the dashboard shell with the sidebar.
+- Unknown type slugs should 404.
 
 ## History
 
