@@ -1,22 +1,12 @@
-# Current Feature: Vitest Unit Testing Setup
+# Current Feature
 
 ## Status
 
-In Progress
+Completed
 
 ## Goals
 
-- Set up Vitest for unit testing server actions and utilities (no component tests)
-- Add `test` (watch) and `test:run` scripts
-- Add starter tests that show the patterns for utilities and for server actions with mocked auth/Prisma
-- Add testing to the workflow and docs
-
 ## Notes
-
-- Node environment, no jsdom or React Testing Library, since components aren't tested.
-- The `@/` alias is set in `vitest.config.mts` instead of adding `vite-tsconfig-paths`.
-- Vitest 5 needs `@types/node` 22+, so it was bumped from `^20` to `^22` (matches local Node 22).
-- Tests are colocated as `*.test.ts` under `src/`. `next build` type-checks them too.
 
 ## History
 
@@ -40,3 +30,4 @@ In Progress
 - 2026-11-22: User-scoped data completed. Replaced the temporary demo user with the signed-in user. Added a cached `getCurrentUser()` in `src/lib/db/users.ts` that reads the session and loads the user (id, name, email, image, `createdAt`, `hasPassword`) from the database, returning `null` when signed out or when the account no longer exists. The dashboard and profile layouts and pages use it and redirect to sign-in on `null` (pages check too, since they render alongside their layout). `getSidebarData` loads the passed-in user's item types and collections and only sends name, email and image to the client. Removed `getDemoUser`, `getProfileUser` (`ProfileUser` is now `CurrentUser`), `DEMO_USER_EMAIL` and the demo account delete guard; the demo account is now a normal test account. Added an `EmptyState` component for the dashboard's collections grid and recent items. Also fixed a redirect loop: the `(auth)` layout now checks the account exists (`getCurrentUser()`) rather than just the session, so a session for a deleted account lands on sign-in instead of bouncing between `/dashboard` and `/sign-in`. Verified in the browser: demo account data, an empty new account, a deleted account that was still signed in, the profile page and account deletion. Not done yet: the sidebar shows empty "Favorites" and "Recent" headings for new users, and a deleted account's stale cookie stays until the next sign-in.
 - 2026-11-22: Rate limiting for auth completed. Installed `@upstash/redis` and `@upstash/ratelimit` and added `src/lib/rate-limit.ts` (sliding window, named rules, `checkRateLimit` returning `{ success, remaining, reset }`, `getClientIp` from `x-forwarded-for` then `x-real-ip`, and a shared `rateLimitResponse` 429 with `Retry-After`). It fails open when `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are missing, Redis is unreachable or a check takes over 2 seconds. Limits: sign-in 5 per 15 min by IP + email, checked in `signInWithCredentials` (with a retry time) and again in `authorize` under a separate key so direct POSTs to `/api/auth/callback/credentials` are limited (`RATE_LIMITED_CODE`); register 3 per hour by IP; forgot password 3 per hour by IP; reset password 5 per 15 min by IP. Server actions return the message inline instead of a 429, and there's no toast library. Added `POST /api/auth/resend-verification` (3 per 15 min by IP + email, `RESEND_VERIFICATION_SCHEMA`), which always returns the same success message and only sends a new link (replacing the old one) to unverified email/password accounts while verification is on, plus a `ResendVerificationButton` on the sign-in form when sign-in fails for an unverified email (remounted on each attempt so old messages clear). Verified register, the direct callback, the sign-in, forgot password and resend forms, and fail-open; reset password was only checked through its limiter, since the form needs a real link. Upstash env vars still need setting on Vercel. Not done yet: successful sign-ins count toward the limit, `x-forwarded-for` can be spoofed off Vercel (clients without it share an `unknown` key), and there's no per-email cap on resend across IPs.
 - 2026-12-13: Items list view completed. Added `/items/[type]` (`src/app/items/[type]/page.tsx`) listing the signed-in user's items of one system type, newest first, in a grid of `ItemCard`s (one column on mobile, two from `md`) with the type-colored left border, an item count and an `EmptyState` when there are none. URLs use the plural type name to match the sidebar labels (`/items/snippets`): `getItemTypeHref` builds the sidebar links and `getTypeNameFromSlug` maps the slug back (both in `src/lib/dashboard.ts`); singular or unknown slugs return 404. Added `getItemsByType` and `getSystemItemTypeByName` to `src/lib/db/items.ts`, an `items` layout with the dashboard shell and user check, and `/items/:path*` to the proxy matcher. Renamed `ItemRow` to `ItemCard` (also used on the dashboard). Verified in the browser: signed-out redirect with `callbackUrl`, the sidebar link and active state, a populated type, an empty type, 404s, and the mobile layout (fixed overflow with `grid-cols-1`). Not done yet: no pagination, the plural rule only adds an "s" (custom types will need real plurals or a stored slug), and the 404 page is the default one without the sidebar.
+- 2026-12-13: Vitest unit testing setup completed. Installed Vitest 5 with `vitest.config.mts` (Node environment, `src/**/*.test.ts`, `@/` alias, mocks cleared and restored between tests) and added `npm run test` (watch) and `npm run test:run`. Bumped `@types/node` to `^22`, which Vitest 5 requires. Unit tests cover server actions and utilities only, colocated next to the code they test. Added starter tests for `auth-redirect`, `dashboard` and the auth Zod schemas, and for `changePassword` with `@/auth`, Prisma and password hashing mocked (26 tests). Added a Testing section to `coding-standards.md`, test commands to `CLAUDE.md`, tests in the workflow's Test and Commit steps in `ai-interaction.md`, and a `test` action to the feature skill.
