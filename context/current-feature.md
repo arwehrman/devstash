@@ -4,16 +4,9 @@
 
 Completed
 
-Fix: Item drawer initial focus
-
 ## Goals
 
-- When the item drawer opens, keyboard focus lands on the Close button instead of the first enabled action (which can be the destructive Delete button)
-
 ## Notes
-
-- Found during the Playwright CRUD test: opening an item focused Delete
-- The drawer is a Base UI Dialog; use the popup's `initialFocus` prop in `ItemDrawer.tsx` rather than changing the shared shadcn `sheet.tsx`
 
 ## History
 
