@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { createItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { CodeEditor } from "@/components/editor/CodeEditor";
+import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";
 import { Button } from "@/components/ui/button";
@@ -157,14 +158,7 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
               ariaLabel="Content"
             />
           ) : (
-            <Textarea
-              id={`${id}-content`}
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              rows={8}
-              spellCheck={false}
-              className="max-h-80 font-mono text-xs md:text-xs"
-            />
+            <MarkdownEditor id={`${id}-content`} value={content} onChange={setContent} />
           )}
         </ItemFormField>
       )}

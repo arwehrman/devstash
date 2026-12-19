@@ -1,12 +1,27 @@
-# Current Feature
+# Current Feature: Markdown Editor
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Add a `MarkdownEditor` component with Write/Preview tabs for note and prompt content
+- Replace the Textarea with `MarkdownEditor` for notes and prompts only; snippets and commands keep `CodeEditor` unchanged
+- Render Markdown with `react-markdown` and `remark-gfm` (GitHub Flavored Markdown)
+- Header with a copy button in the same style as `CodeEditor`
+- Readonly (display) mode shows only the Preview tab; edit mode defaults to Write with Preview available
+- Preview styling via a custom `.markdown-preview` class: distinct h1–h6, dark monospace code blocks, highlighted inline code, indented lists with bullets/numbers, blockquotes with a left border accent, blue links with a hover state, tables with borders and a header background
+- Fluid height up to 400px, matching `CodeEditor`
+- Used in the New Item dialog (note/prompt content), the item drawer edit form and the item drawer view (readonly)
+
 ## Notes
+
+- Spec: `context/features/markdown-editor-spec.md`
+- The spec names `NewItemDialog`; the component in the codebase is `CreateItemDialog`.
+- Colors match `CodeEditor` (`bg-card`, `#171717`) instead of the spec's `#1e1e1e`/`#2d2d2d`, so both editors look the same (decided 2026-12-19).
+- Fields still come from `getEditableItemFields`; the content field picks `CodeEditor` via `isCodeItemType`, so notes and prompts are the remaining text content types.
+- Define the `.markdown-preview` styles in `src/app/globals.css` (Tailwind v4, no config file). Inline styles are not allowed.
 
 ## History
 

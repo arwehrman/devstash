@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { updateItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { CodeEditor } from "@/components/editor/CodeEditor";
+import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemCollectionsSection, ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
@@ -119,14 +120,7 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
                 ariaLabel="Content"
               />
             ) : (
-              <Textarea
-                id={`${id}-content`}
-                value={content}
-                onChange={(event) => setContent(event.target.value)}
-                rows={10}
-                spellCheck={false}
-                className="max-h-96 font-mono text-xs md:text-xs"
-              />
+              <MarkdownEditor id={`${id}-content`} value={content} onChange={setContent} />
             )}
           </ItemFormField>
         )}

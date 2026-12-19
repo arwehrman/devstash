@@ -128,3 +128,97 @@
     @apply font-sans;
     }
 }
+/* Rendered Markdown in MarkdownEditor's preview. Explicit styles, since Tailwind's preflight resets headings, lists and tables. */
+@layer components {
+  .markdown-preview {
+    @apply leading-relaxed text-foreground break-words;
+  }
+  .markdown-preview > :first-child {
+    @apply mt-0;
+  }
+  .markdown-preview > :last-child {
+    @apply mb-0;
+  }
+  .markdown-preview :is(h1, h2, h3, h4, h5, h6) {
+    @apply mt-5 mb-2 font-semibold leading-tight text-foreground;
+  }
+  .markdown-preview h1 {
+    @apply border-b pb-1.5 text-2xl font-bold;
+  }
+  .markdown-preview h2 {
+    @apply border-b pb-1 text-xl;
+  }
+  .markdown-preview h3 {
+    @apply text-lg;
+  }
+  .markdown-preview h4 {
+    @apply text-base;
+  }
+  .markdown-preview h5 {
+    @apply text-sm;
+  }
+  .markdown-preview h6 {
+    @apply text-sm text-muted-foreground;
+  }
+  .markdown-preview :is(p, ul, ol, blockquote, pre, table) {
+    @apply my-3;
+  }
+  .markdown-preview ul {
+    @apply list-disc pl-6;
+  }
+  .markdown-preview ol {
+    @apply list-decimal pl-6;
+  }
+  .markdown-preview li {
+    @apply my-1;
+  }
+  .markdown-preview li > :is(ul, ol) {
+    @apply my-1;
+  }
+  .markdown-preview li::marker {
+    @apply text-muted-foreground;
+  }
+  /* GFM task lists: the checkbox replaces the bullet. */
+  .markdown-preview li:has(> input[type="checkbox"]) {
+    @apply list-none;
+  }
+  .markdown-preview input[type="checkbox"] {
+    @apply mr-1.5 -ml-5 align-middle;
+  }
+  .markdown-preview blockquote {
+    @apply border-l-4 border-blue-500/60 pl-4 text-muted-foreground;
+  }
+  .markdown-preview a {
+    @apply text-blue-400 underline underline-offset-2 hover:text-blue-300;
+  }
+  .markdown-preview code {
+    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+  }
+  .markdown-preview pre {
+    @apply overflow-x-auto rounded-lg border bg-background p-3 font-mono text-xs leading-relaxed;
+  }
+  .markdown-preview pre code {
+    @apply bg-transparent p-0 text-[1em];
+  }
+  .markdown-preview hr {
+    @apply my-5 border-border;
+  }
+  .markdown-preview table {
+    @apply block w-max max-w-full overflow-x-auto border-collapse text-sm;
+  }
+  .markdown-preview :is(th, td) {
+    @apply border px-3 py-1.5 text-left;
+  }
+  .markdown-preview th {
+    @apply bg-muted font-semibold;
+  }
+  .markdown-preview img {
+    @apply max-w-full rounded;
+  }
+  .markdown-preview :is(strong, b) {
+    @apply font-semibold text-foreground;
+  }
+  .markdown-preview del {
+    @apply text-muted-foreground;
+  }
+}

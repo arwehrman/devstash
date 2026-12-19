@@ -4,6 +4,7 @@ import { createElement, useRef } from "react";
 import { Tag } from "lucide-react";
 
 import { CodeEditor } from "@/components/editor/CodeEditor";
+import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
 import { ItemActionBar } from "@/components/items/ItemActionBar";
 import { ItemEditForm } from "@/components/items/ItemEditForm";
 import {
@@ -203,9 +204,7 @@ function ItemContent({ item }: { item: ItemDetail }) {
 
     return (
       <Section title="Content">
-        <pre className="max-h-96 overflow-auto rounded-lg border bg-muted/50 p-4 font-mono text-xs leading-relaxed">
-          <code>{item.content}</code>
-        </pre>
+        <MarkdownEditor value={item.content} readOnly ariaLabel={`${item.title} content`} />
       </Section>
     );
   }
