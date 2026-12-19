@@ -3,6 +3,7 @@
 import { createElement, useRef } from "react";
 import { Tag } from "lucide-react";
 
+import { CodeEditor } from "@/components/editor/CodeEditor";
 import { ItemActionBar } from "@/components/items/ItemActionBar";
 import { ItemEditForm } from "@/components/items/ItemEditForm";
 import {
@@ -20,7 +21,7 @@ import {
 } from "@/components/ui/sheet";
 import { formatTypeName } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
-import { isSafeHttpUrl } from "@/lib/items";
+import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
 import { cn } from "@/lib/utils";
 import type { DashboardItem, ItemDetail, ItemDrawerStatus } from "@/types/items";
 
@@ -186,6 +187,20 @@ function ItemContent({ item }: { item: ItemDetail }) {
   }
 
   if (item.contentType === "TEXT" && item.content) {
+    if (isCodeItemType(item.type.name)) {
+      return (
+        <Section title="Content">
+          <CodeEditor
+            value={item.content}
+            language={item.language}
+            fallbackLanguage={getCodeFallbackLanguage(item.type.name)}
+            readOnly
+            ariaLabel={`${item.title} content`}
+          />
+        </Section>
+      );
+    }
+
     return (
       <Section title="Content">
         <pre className="max-h-96 overflow-auto rounded-lg border bg-muted/50 p-4 font-mono text-xs leading-relaxed">

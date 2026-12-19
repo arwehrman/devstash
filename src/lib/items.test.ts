@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   CREATABLE_ITEM_TYPE_NAMES,
+  getCodeFallbackLanguage,
   getEditableItemFields,
   getItemContentType,
   getItemCopyText,
+  isCodeItemType,
   isSafeHttpUrl,
   parseItemDetail,
   parseTagInput,
@@ -137,5 +139,22 @@ describe("getItemContentType", () => {
   it("doesn't offer file or image types", () => {
     expect(CREATABLE_ITEM_TYPE_NAMES).not.toContain("file");
     expect(CREATABLE_ITEM_TYPE_NAMES).not.toContain("image");
+  });
+});
+
+describe("isCodeItemType", () => {
+  it("is true only for snippets and commands", () => {
+    expect(isCodeItemType("snippet")).toBe(true);
+    expect(isCodeItemType("command")).toBe(true);
+    expect(isCodeItemType("note")).toBe(false);
+    expect(isCodeItemType("prompt")).toBe(false);
+    expect(isCodeItemType("link")).toBe(false);
+  });
+});
+
+describe("getCodeFallbackLanguage", () => {
+  it("uses shell for commands and plain text otherwise", () => {
+    expect(getCodeFallbackLanguage("command")).toBe("shell");
+    expect(getCodeFallbackLanguage("snippet")).toBe("plaintext");
   });
 });

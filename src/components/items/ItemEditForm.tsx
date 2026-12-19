@@ -7,12 +7,18 @@ import { toast } from "sonner";
 
 import { updateItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
+import { CodeEditor } from "@/components/editor/CodeEditor";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemCollectionsSection, ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { getEditableItemFields, parseTagInput } from "@/lib/items";
+import {
+  getCodeFallbackLanguage,
+  getEditableItemFields,
+  isCodeItemType,
+  parseTagInput,
+} from "@/lib/items";
 import type { ItemDetail } from "@/types/items";
 
 interface ItemEditFormProps {
@@ -100,15 +106,28 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
         </ItemFormField>
 
         {editable.content && (
-          <ItemFormField label="Content" htmlFor={`${id}-content`}>
-            <Textarea
-              id={`${id}-content`}
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              rows={10}
-              spellCheck={false}
-              className="max-h-96 font-mono text-xs md:text-xs"
-            />
+          <ItemFormField
+            label="Content"
+            htmlFor={isCodeItemType(item.type.name) ? undefined : `${id}-content`}
+          >
+            {isCodeItemType(item.type.name) ? (
+              <CodeEditor
+                value={content}
+                onChange={setContent}
+                language={language}
+                fallbackLanguage={getCodeFallbackLanguage(item.type.name)}
+                ariaLabel="Content"
+              />
+            ) : (
+              <Textarea
+                id={`${id}-content`}
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                rows={10}
+                spellCheck={false}
+                className="max-h-96 font-mono text-xs md:text-xs"
+              />
+            )}
           </ItemFormField>
         )}
 

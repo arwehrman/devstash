@@ -2,7 +2,8 @@ import { Label } from "@/components/ui/label";
 
 interface ItemFormFieldProps {
   label: string;
-  htmlFor: string;
+  // Leave out for controls a <label> can't point at, such as the code editor (it names itself).
+  htmlFor?: string;
   hint?: string;
   children: React.ReactNode;
 }

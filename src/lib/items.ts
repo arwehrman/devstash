@@ -44,6 +44,16 @@ export function getEditableItemFields(typeName: string): EditableItemFields {
   };
 }
 
+// Types whose content is code, shown and edited in the code editor instead of a textarea.
+export function isCodeItemType(typeName: string): boolean {
+  return LANGUAGE_TYPE_NAMES.has(typeName);
+}
+
+// The code editor's language when an item has none: shell for commands, plain text otherwise.
+export function getCodeFallbackLanguage(typeName: string): string {
+  return typeName === "command" ? "shell" : "plaintext";
+}
+
 // Types that can be created from the New Item dialog. File and image need uploads, which come later.
 export const CREATABLE_ITEM_TYPE_NAMES = ["snippet", "prompt", "command", "note", "link"] as const;
 

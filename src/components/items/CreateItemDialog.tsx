@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { createItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
+import { CodeEditor } from "@/components/editor/CodeEditor";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   CREATABLE_ITEM_TYPE_NAMES,
+  getCodeFallbackLanguage,
   getEditableItemFields,
+  isCodeItemType,
   parseTagInput,
   type CreatableItemTypeName,
 } from "@/lib/items";
@@ -141,15 +144,28 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
       </ItemFormField>
 
       {fields.content && (
-        <ItemFormField label="Content" htmlFor={`${id}-content`}>
-          <Textarea
-            id={`${id}-content`}
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            rows={8}
-            spellCheck={false}
-            className="max-h-80 font-mono text-xs md:text-xs"
-          />
+        <ItemFormField
+          label="Content"
+          htmlFor={isCodeItemType(typeName) ? undefined : `${id}-content`}
+        >
+          {isCodeItemType(typeName) ? (
+            <CodeEditor
+              value={content}
+              onChange={setContent}
+              language={language}
+              fallbackLanguage={getCodeFallbackLanguage(typeName)}
+              ariaLabel="Content"
+            />
+          ) : (
+            <Textarea
+              id={`${id}-content`}
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              rows={8}
+              spellCheck={false}
+              className="max-h-80 font-mono text-xs md:text-xs"
+            />
+          )}
         </ItemFormField>
       )}
 

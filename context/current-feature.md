@@ -1,12 +1,25 @@
-# Current Feature
+# Current Feature: Code Editor
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Create a `CodeEditor` component using Monaco Editor with a dark theme
+- Use `CodeEditor` instead of `Textarea` for snippet and command content only
+- Keep `Textarea` for notes, prompts and other non-code types
+- Add macOS-style window dots (red/yellow/green) at the top of the editor
+- Add a quick copy button in the editor header
+- Show the item's language in the editor header next to the copy button
+- Support both display (read-only) and edit modes
+- Fluid editor height with a max of 400px, and a themed scrollbar
+
 ## Notes
+
+- Spec: `context/features/code-editor-spec.md`
+- Applies to the item drawer's content view (read-only), the drawer's edit form and the create item dialog (edit mode).
+- Monaco runs in the browser only, so the component needs `'use client'` and likely a client-only load.
 
 ## History
 
