@@ -10,6 +10,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "db:seed": "prisma db seed",
+    "db:test": "tsx scripts/test-db.ts",
     "db:cleanup-users": "tsx scripts/delete-non-demo-users.ts",
     "postinstall": "prisma generate"
   },

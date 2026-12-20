@@ -5,7 +5,7 @@
 
 |            |                                                                         |
 | ---------- | ----------------------------------------------------------------------- |
-| **Status** | 🟡 Phase 1 in progress: database, dashboard UI and auth done, items next |
+| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth and items CRUD done (with code/Markdown editors and file uploads), collections next |
 | **Type**   | SaaS (Free + Pro subscription)                                          |
 | **Stack**  | Next.js · TypeScript · Prisma · Neon Postgres · Tailwind v4 · shadcn/ui |
 
@@ -407,19 +407,25 @@ flowchart TD
 
 ### 📎 File Upload Flow
 
+Files currently go through the app (`POST /api/items/upload`, multipart form data):
+
 ```mermaid
 sequenceDiagram
   participant C as Client
   participant S as Next.js Server
   participant R as Cloudflare R2
   participant D as Database
-  C->>S: Request upload (name, size, type)
-  S->>S: Check auth, plan & size limits
-  S-->>C: Presigned PUT URL
-  C->>R: Upload file directly
-  C->>S: Confirm upload
-  S->>D: Create Item (fileUrl, fileName, fileSize)
+  C->>S: POST file + fields (Content-Length required)
+  S->>S: Check auth, validate fields, type & size limits
+  S->>R: Put object (users/<userId>/<uuid>.<ext>)
+  S->>D: Create Item (fileUrl = R2 key, fileName, fileSize)
+  S-->>C: Created item
+  Note over S,R: If creating the item fails, the R2 object is deleted
 ```
+
+Downloads stream through `GET /api/items/[id]/download`, scoped to the owner.
+
+> ⚠️ **Planned:** Vercel rejects request bodies over about 4.5 MB, so files from 4.5 to 10 MB will fail there. Moving to presigned PUT URLs (client uploads straight to R2, then confirms with the server) would fix that.
 
 ### 💳 Billing Sync
 
@@ -464,7 +470,7 @@ sequenceDiagram
 
 - 🌙 Dark mode first
 - ✂️ Minimal, developer‑friendly interface
-- 🎨 Syntax highlighting for code (e.g. [Shiki](https://shiki.style))
+- 🎨 Syntax highlighting for code ([Monaco](https://microsoft.github.io/monaco-editor/) via `@monaco-editor/react`)
 - ⌨️ Keyboard friendly (command palette / quick search)
 - 💡 Inspired by [Notion](https://notion.so), [Linear](https://linear.app), [Raycast](https://raycast.com)
 
@@ -546,7 +552,7 @@ git switch -c lesson-03-auth
 
 - [x] Project setup (Next.js, Tailwind, shadcn, Prisma, Neon)
 - [x] Authentication (email + GitHub)
-- [ ] Items CRUD (system types)
+- [x] Items CRUD (system types)
 - [ ] Collections
 - [ ] Search
 - [ ] Basic tags
@@ -558,7 +564,7 @@ git switch -c lesson-03-auth
 - [ ] Stripe billing and upgrade flow
 - [ ] AI features (auto‑tag, summary, explain code, prompt optimization)
 - [ ] Custom item types
-- [ ] File uploads (R2)
+- [x] File uploads (R2) (built, but not gated to Pro yet)
 - [ ] Export (JSON / ZIP)
 
 ### 🟣 Phase 3: Future
