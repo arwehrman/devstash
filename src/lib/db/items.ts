@@ -3,6 +3,7 @@ import {
   getEditableItemFields,
   getImageThumbnailUrl,
   getItemContentType,
+  getItemCopyText,
   getItemDownloadUrl,
 } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
@@ -34,6 +35,9 @@ const DASHBOARD_ITEM_SELECT = {
   isFavorite: true,
   isPinned: true,
   createdAt: true,
+  contentType: true,
+  content: true,
+  url: true,
   type: { select: { id: true, name: true, icon: true, color: true } },
   tags: { select: { tag: { select: { name: true } } } },
 } satisfies Prisma.ItemSelect;
@@ -42,8 +46,18 @@ type DashboardItemRow = Prisma.ItemGetPayload<{
   select: typeof DASHBOARD_ITEM_SELECT;
 }>;
 
-function toDashboardItem({ tags, ...item }: DashboardItemRow): DashboardItem {
-  return { ...item, tags: tags.map(({ tag }) => tag.name) };
+function toDashboardItem({
+  tags,
+  contentType,
+  content,
+  url,
+  ...item
+}: DashboardItemRow): DashboardItem {
+  return {
+    ...item,
+    tags: tags.map(({ tag }) => tag.name),
+    copyText: getItemCopyText({ contentType, content, url }),
+  };
 }
 
 export async function getPinnedItems(userId: string): Promise<DashboardItem[]> {
@@ -123,6 +137,7 @@ export async function getItemDetail(
   return {
     ...rest,
     tags: tags.map(({ tag }) => tag.name),
+    copyText: getItemCopyText(rest),
     collections: collections.map(({ collection }) => collection),
   };
 }

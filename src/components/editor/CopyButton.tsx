@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 interface CopyButtonProps {
   text: string;
   label?: string;
+  className?: string;
 }
 
-// Small ghost icon button for editor headers. Shows a check for 2 seconds after copying.
-export function CopyButton({ text, label = "Copy code" }: CopyButtonProps) {
+// Small ghost icon button for editor headers and item cards. Shows a check for 2 seconds after copying.
+export function CopyButton({ text, label = "Copy code", className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -38,6 +39,7 @@ export function CopyButton({ text, label = "Copy code" }: CopyButtonProps) {
       type="button"
       variant="ghost"
       size="icon-xs"
+      className={className}
       onClick={handleCopy}
       disabled={!text}
       aria-label={copied ? "Copied" : label}

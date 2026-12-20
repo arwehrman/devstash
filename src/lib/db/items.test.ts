@@ -199,6 +199,9 @@ describe("getItemsByType", () => {
     createdAt: new Date("2026-12-20"),
     type: { id: `type-${typeName}`, name: typeName, icon: null, color: null },
     tags: [{ tag: { name: "design" } }],
+    contentType: fileUrl ? "FILE" : "TEXT",
+    content: fileUrl ? null : `${id} content`,
+    url: null,
     fileUrl,
     fileName: fileUrl ? `${id}.file` : null,
     fileSize: fileUrl ? 2048 : null,
@@ -247,5 +250,19 @@ describe("getItemsByType", () => {
     });
     expect(withFile).not.toHaveProperty("fileUrl");
     expect(withoutFile).toMatchObject({ fileName: null, fileSize: null, downloadUrl: null });
+  });
+
+  it("adds the copy text and drops the raw content fields", async () => {
+    vi.mocked(prisma.item.findMany).mockResolvedValue([
+      row("a", "snippet", null),
+      row("b", "file", "users/user-1/b.pdf"),
+    ] as never);
+
+    const [text, file] = await getItemsByType("user-1", "type-snippet");
+
+    expect(text.copyText).toBe("a content");
+    expect(text).not.toHaveProperty("content");
+    expect(text).not.toHaveProperty("contentType");
+    expect(file.copyText).toBeNull();
   });
 });

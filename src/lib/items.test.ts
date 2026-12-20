@@ -25,6 +25,7 @@ const ITEM_JSON: ItemDetailJson = {
   updatedAt: "2024-01-16T12:30:00.000Z",
   type: { id: "type-1", name: "snippet", icon: "Code", color: "#3b82f6" },
   tags: ["react"],
+  copyText: "const x = 1;",
   contentType: "TEXT",
   content: "const x = 1;",
   url: null,

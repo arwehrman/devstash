@@ -18,6 +18,8 @@ export interface DashboardItem {
   createdAt: Date;
   type: DashboardItemType;
   tags: string[];
+  // What the card's quick copy button copies: text content or the link URL. Null for files.
+  copyText: string | null;
 }
 
 // An item in the /items/[type] list. Image items get an inline thumbnail URL when one can be shown,

@@ -2,11 +2,20 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Card quick copy: a copy icon on item cards (dashboard and `/items/[type]`) that copies the item without opening the drawer.
+
+- Copies text content (snippet, prompt, command, note) or the URL (link), same rule as the drawer's Copy (`getItemCopyText`)
+- Hidden for file and image items and for items with nothing to copy
+- Shows a check for 2 seconds after copying (reuses `CopyButton`)
+- Clicking it doesn't open the drawer
+
 ## Notes
+
+- List queries now select `content`/`url` and return a `copyText` field, so card payloads include each item's content.
 
 ## History
 

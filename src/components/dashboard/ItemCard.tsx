@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { Pin, Star } from "lucide-react";
 
+import { CopyButton } from "@/components/editor/CopyButton";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
@@ -59,12 +60,19 @@ export function ItemCard({ item }: ItemCardProps) {
         )}
       </div>
 
-      <time
-        dateTime={item.createdAt.toISOString()}
-        className="shrink-0 text-xs text-muted-foreground"
-      >
-        {formatShortDate(item.createdAt)}
-      </time>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <time dateTime={item.createdAt.toISOString()} className="text-xs text-muted-foreground">
+          {formatShortDate(item.createdAt)}
+        </time>
+        {/* Above the card's open button, so a click copies without opening the drawer. */}
+        {item.copyText && (
+          <CopyButton
+            text={item.copyText}
+            label={`Copy ${item.title}`}
+            className="relative z-10 size-7 text-muted-foreground hover:text-foreground"
+          />
+        )}
+      </div>
     </article>
   );
 }
