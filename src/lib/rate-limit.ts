@@ -21,6 +21,8 @@ const RATE_LIMIT_RULES = {
   forgotPassword: { limit: 3, window: "1 h" },
   resetPassword: { limit: 5, window: "15 m" },
   resendVerification: { limit: 3, window: "15 m" },
+  // Keyed by user id: the caller is signed in, so a stolen session can't dodge it by switching IPs.
+  changePassword: { limit: 5, window: "15 m" },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitName = keyof typeof RATE_LIMIT_RULES;

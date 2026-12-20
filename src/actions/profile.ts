@@ -6,6 +6,7 @@ import { getUserFileKeys } from "@/lib/db/items";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { deleteR2ObjectsQuietly } from "@/lib/r2";
+import { checkRateLimit, getRateLimitMessage } from "@/lib/rate-limit";
 import { CHANGE_PASSWORD_SCHEMA } from "@/lib/validations/auth";
 import { PASSWORD_RESET_PREFIX } from "@/lib/verification-tokens";
 import type { ActionResult } from "@/types/actions";
@@ -30,6 +31,12 @@ export async function changePassword(
   });
   if (!parsed.success) {
     return { success: false, data: null, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  // Limits guessing the current password with a stolen or unattended session.
+  const rateLimit = await checkRateLimit("changePassword", userId);
+  if (!rateLimit.success) {
+    return { success: false, data: null, error: getRateLimitMessage(rateLimit.reset) };
   }
 
   try {

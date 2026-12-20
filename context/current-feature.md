@@ -2,11 +2,20 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Rate limit password changes (code-scanner audit finding, 2026-12-20). `changePassword` in `src/actions/profile.ts` ran a bcrypt check of the current password with no limit, so someone with a stolen or unattended session could keep guessing it.
+
+- New `changePassword` rule in `src/lib/rate-limit.ts`: 5 per 15 minutes, keyed by user id
+- Checked after the session and input validation, before loading the user and verifying the current password
+- Over the limit returns `getRateLimitMessage` ("Too many attempts. Please try again in N minutes.") in the dialog
+
 ## Notes
+
+- Keyed by user id rather than IP, since the caller is signed in and switching IPs shouldn't reset it.
+- Every attempt counts, including successful changes, matching the other auth limits.
 
 ## History
 

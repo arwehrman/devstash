@@ -13,12 +13,18 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/password", () => ({ hashPassword: vi.fn(), verifyPassword: vi.fn() }));
 vi.mock("@/lib/db/items", () => ({ getUserFileKeys: vi.fn() }));
 vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
+// Only the Redis check is mocked; the message helper is the real one.
+vi.mock("@/lib/rate-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/rate-limit")>()),
+  checkRateLimit: vi.fn(),
+}));
 
 const { auth, signOut } = await import("@/auth");
 const { prisma } = await import("@/lib/prisma");
 const { hashPassword, verifyPassword } = await import("@/lib/password");
 const { getUserFileKeys } = await import("@/lib/db/items");
 const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
+const { checkRateLimit } = await import("@/lib/rate-limit");
 const { changePassword, deleteAccount } = await import("./profile");
 
 const EMPTY_STATE = { success: false, data: null, error: null };
@@ -46,6 +52,28 @@ describe("changePassword", () => {
     vi.mocked(verifyPassword).mockResolvedValue(true);
     vi.mocked(hashPassword).mockResolvedValue("new-hash");
     vi.mocked(prisma.$transaction).mockResolvedValue([] as never);
+    vi.mocked(checkRateLimit).mockResolvedValue({ success: true, remaining: 4, reset: 0 });
+  });
+
+  it("checks the rate limit for the user before the current password", async () => {
+    await changePassword(EMPTY_STATE, validForm());
+    expect(checkRateLimit).toHaveBeenCalledWith("changePassword", "user-1");
+  });
+
+  it("stops without checking the password when over the rate limit", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({
+      success: false,
+      remaining: 0,
+      reset: Date.now() + 10 * 60 * 1000,
+    });
+    const result = await changePassword(EMPTY_STATE, validForm());
+    expect(result).toEqual({
+      success: false,
+      data: null,
+      error: "Too many attempts. Please try again in 10 minutes.",
+    });
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    expect(verifyPassword).not.toHaveBeenCalled();
   });
 
   it("requires a signed-in user", async () => {
