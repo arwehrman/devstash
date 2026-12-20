@@ -20,6 +20,11 @@ export interface DashboardItem {
   tags: string[];
 }
 
+// An item in the /items/[type] list. Image items get an inline thumbnail URL when one can be shown.
+export interface ItemListEntry extends DashboardItem {
+  thumbnailUrl: string | null;
+}
+
 export interface ItemCollectionSummary {
   id: string;
   name: string;

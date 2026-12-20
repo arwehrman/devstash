@@ -9,9 +9,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 const { prisma } = await import("@/lib/prisma");
-const { createFileItem, createItem, deleteItem, getItemFile, getUserFileKeys } = await import(
-  "./items"
-);
+const { createFileItem, createItem, deleteItem, getItemFile, getItemsByType, getUserFileKeys } =
+  await import("./items");
 
 describe("deleteItem", () => {
   beforeEach(() => {
@@ -187,5 +186,46 @@ describe("createItem", () => {
     vi.mocked(prisma.itemType.findFirst).mockResolvedValue(null);
     await expect(createItem("user-1", data)).rejects.toThrow('System item type "snippet" is missing');
     expect(prisma.item.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("getItemsByType", () => {
+  const row = (id: string, typeName: string, fileUrl: string | null) => ({
+    id,
+    title: id,
+    description: null,
+    isFavorite: false,
+    isPinned: false,
+    createdAt: new Date("2026-12-20"),
+    type: { id: `type-${typeName}`, name: typeName, icon: null, color: null },
+    tags: [{ tag: { name: "design" } }],
+    fileUrl,
+  });
+
+  it("scopes the query to the user and type, newest first", async () => {
+    vi.mocked(prisma.item.findMany).mockResolvedValue([] as never);
+
+    await getItemsByType("user-1", "type-image");
+
+    expect(prisma.item.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: "user-1", typeId: "type-image" },
+        orderBy: { createdAt: "desc" },
+      })
+    );
+  });
+
+  it("adds a thumbnail URL for inline images only and drops the file key", async () => {
+    vi.mocked(prisma.item.findMany).mockResolvedValue([
+      row("a", "image", "users/user-1/a.png"),
+      row("b", "image", "users/user-1/b.svg"),
+    ] as never);
+
+    const [png, svg] = await getItemsByType("user-1", "type-image");
+
+    expect(png.thumbnailUrl).toBe("/api/items/a/download?inline=1");
+    expect(png.tags).toEqual(["design"]);
+    expect(png).not.toHaveProperty("fileUrl");
+    expect(svg.thumbnailUrl).toBeNull();
   });
 });

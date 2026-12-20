@@ -1,4 +1,4 @@
-import { isFileItemType } from "@/lib/uploads";
+import { canServeInline, getContentTypeForKey, isFileItemType } from "@/lib/uploads";
 import type { ItemDetail } from "@/types/items";
 
 // JSON turns dates into strings; ItemDetail from the API route comes back in this shape.
@@ -84,6 +84,23 @@ export function parseTagInput(value: string): string[] {
     .map((tag) => tag.trim())
     .filter(Boolean);
   return [...new Set(tags)];
+}
+
+// Route that streams an item's uploaded file to its owner.
+export function getItemDownloadUrl(itemId: string): string {
+  return `/api/items/${encodeURIComponent(itemId)}/download`;
+}
+
+// Inline URL for an image item's thumbnail, or null when there's no file or the format is
+// only downloaded (SVG can contain scripts, so it's never shown inline).
+export function getImageThumbnailUrl(item: {
+  id: string;
+  typeName: string;
+  fileKey: string | null;
+}): string | null {
+  if (item.typeName !== "image" || !item.fileKey) return null;
+  if (!canServeInline(getContentTypeForKey(item.fileKey))) return null;
+  return `${getItemDownloadUrl(item.id)}?inline=1`;
 }
 
 // What the drawer's Copy button copies: the text content, the URL, or nothing for files.

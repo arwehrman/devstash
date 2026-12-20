@@ -1,11 +1,12 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { getEditableItemFields, getItemContentType } from "@/lib/items";
+import { getEditableItemFields, getImageThumbnailUrl, getItemContentType } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
 import type { CreateItemData, UpdateItemData, UploadItemData } from "@/lib/validations/items";
 import type {
   DashboardItem,
   DashboardItemType,
   ItemDetail,
+  ItemListEntry,
   ItemStats,
   ItemTypeWithCount,
 } from "@/types/items";
@@ -67,14 +68,21 @@ export async function getRecentItems(
 export async function getItemsByType(
   userId: string,
   typeId: string
-): Promise<DashboardItem[]> {
+): Promise<ItemListEntry[]> {
   const items = await prisma.item.findMany({
     where: { userId, typeId },
     orderBy: { createdAt: "desc" },
-    select: DASHBOARD_ITEM_SELECT,
+    select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true },
   });
 
-  return items.map(toDashboardItem);
+  return items.map(({ fileUrl, ...item }) => ({
+    ...toDashboardItem(item),
+    thumbnailUrl: getImageThumbnailUrl({
+      id: item.id,
+      typeName: item.type.name,
+      fileKey: fileUrl,
+    }),
+  }));
 }
 
 // Full item for the detail drawer. Null when the item doesn't exist or belongs to someone else.

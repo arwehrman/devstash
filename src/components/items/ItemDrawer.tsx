@@ -23,8 +23,14 @@ import {
 } from "@/components/ui/sheet";
 import { formatTypeName } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
-import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
-import { canServeInline, formatFileSize, getContentTypeForKey } from "@/lib/uploads";
+import {
+  getCodeFallbackLanguage,
+  getImageThumbnailUrl,
+  getItemDownloadUrl,
+  isCodeItemType,
+  isSafeHttpUrl,
+} from "@/lib/items";
+import { formatFileSize } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
 import type { DashboardItem, ItemDetail, ItemDrawerStatus } from "@/types/items";
 
@@ -207,18 +213,18 @@ function ItemContent({ item }: { item: ItemDetail }) {
 
 // Image preview (PNG, JPEG, GIF, WebP; SVG is only downloaded), file name, size and Download.
 function ItemFile({ item, fileKey }: { item: ItemDetail; fileKey: string }) {
-  const fileUrl = `/api/items/${encodeURIComponent(item.id)}/download`;
-  const showPreview = item.type.name === "image" && canServeInline(getContentTypeForKey(fileKey));
+  const fileUrl = getItemDownloadUrl(item.id);
+  const previewUrl = getImageThumbnailUrl({ id: item.id, typeName: item.type.name, fileKey });
   const fileName = item.fileName ?? "file";
 
   return (
     <Section title={item.type.name === "image" ? "Image" : "File"}>
-      {showPreview && (
+      {previewUrl && (
         <div className="flex justify-center overflow-hidden rounded-lg border bg-muted/30">
           {/* Served by an authenticated route, which the image optimizer can't fetch. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`${fileUrl}?inline=1`}
+            src={previewUrl}
             alt={item.title}
             className="max-h-96 w-auto object-contain"
           />

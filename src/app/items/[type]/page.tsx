@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ItemCard } from "@/components/dashboard/ItemCard";
+import { ImageCard } from "@/components/items/ImageCard";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { formatTypeName, getTypeNameFromSlug } from "@/lib/dashboard";
 import { getItemsByType, getSystemItemTypeByName } from "@/lib/db/items";
@@ -27,6 +28,7 @@ export default async function ItemsByTypePage({ params }: PageProps<"/items/[typ
 
   const items = await getItemsByType(user.id, itemType.id);
   const title = formatTypeName(itemType.name);
+  const isImageGallery = itemType.name === "image";
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
@@ -37,17 +39,23 @@ export default async function ItemsByTypePage({ params }: PageProps<"/items/[typ
         </p>
       </header>
 
-      {items.length > 0 ? (
+      {items.length === 0 ? (
+        <EmptyState
+          title={`No ${title.toLowerCase()} yet`}
+          description={`${title} you save will show up here.`}
+        />
+      ) : isImageGallery ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <ImageCard key={item.id} item={item} />
+          ))}
+        </div>
+      ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {items.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}
         </div>
-      ) : (
-        <EmptyState
-          title={`No ${title.toLowerCase()} yet`}
-          description={`${title} you save will show up here.`}
-        />
       )}
     </div>
   );

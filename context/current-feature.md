@@ -1,12 +1,23 @@
-# Current Feature
+# Current Feature: Image Gallery View
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Add an image thumbnail card that replaces the regular `ItemCard` for image items
+- Show images in a grid/gallery with 3 columns
+- Thumbnails use a 16:9 aspect ratio (`aspect-video`)
+- Thumbnails use `object-cover` to fill the card (edges may be cropped)
+- Subtle hover zoom on the thumbnail (5% scale, 300ms transition)
+
 ## Notes
+
+- Spec: `context/features/image-display-spec.md`
+- Thumbnails can load from `GET /api/items/[id]/download?inline=1`, which only serves PNG, JPEG, GIF and WebP inline. SVG is never shown inline, so SVG cards need a fallback (for example the type icon), as the item drawer does.
+- `/items/[type]` currently uses one column on mobile and two from `md`. The 3-column gallery should still collapse on small screens to avoid the overflow fixed earlier.
+- Clicking a thumbnail card should still open the item drawer (`OpenItemButton` overlay pattern).
 
 ## History
 

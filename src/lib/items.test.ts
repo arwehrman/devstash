@@ -4,8 +4,10 @@ import {
   CREATABLE_ITEM_TYPE_NAMES,
   getCodeFallbackLanguage,
   getEditableItemFields,
+  getImageThumbnailUrl,
   getItemContentType,
   getItemCopyText,
+  getItemDownloadUrl,
   isCodeItemType,
   isSafeHttpUrl,
   parseItemDetail,
@@ -160,5 +162,32 @@ describe("getCodeFallbackLanguage", () => {
   it("uses shell for commands and plain text otherwise", () => {
     expect(getCodeFallbackLanguage("command")).toBe("shell");
     expect(getCodeFallbackLanguage("snippet")).toBe("plaintext");
+  });
+});
+
+describe("getItemDownloadUrl", () => {
+  it("builds the download route and encodes the id", () => {
+    expect(getItemDownloadUrl("item-1")).toBe("/api/items/item-1/download");
+    expect(getItemDownloadUrl("a/b")).toBe("/api/items/a%2Fb/download");
+  });
+});
+
+describe("getImageThumbnailUrl", () => {
+  it("returns the inline URL for images that can be shown inline", () => {
+    for (const ext of ["png", "jpg", "jpeg", "gif", "webp"]) {
+      expect(
+        getImageThumbnailUrl({ id: "item-1", typeName: "image", fileKey: `users/u/x.${ext}` })
+      ).toBe("/api/items/item-1/download?inline=1");
+    }
+  });
+
+  it("returns null for SVG, missing files and non-image types", () => {
+    expect(
+      getImageThumbnailUrl({ id: "item-1", typeName: "image", fileKey: "users/u/x.svg" })
+    ).toBeNull();
+    expect(getImageThumbnailUrl({ id: "item-1", typeName: "image", fileKey: null })).toBeNull();
+    expect(
+      getImageThumbnailUrl({ id: "item-1", typeName: "file", fileKey: "users/u/x.png" })
+    ).toBeNull();
   });
 });
