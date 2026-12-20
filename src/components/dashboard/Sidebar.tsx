@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Folder, Layers, Settings, Star } from "lucide-react";
+import { Layers, Settings } from "lucide-react";
 
+import {
+  FavoriteCollectionLink,
+  RecentCollectionLink,
+  SidebarSection,
+  SidebarSubHeading,
+  TypeLink,
+} from "@/components/dashboard/SidebarLinks";
 import { UserMenu } from "@/components/dashboard/UserMenu";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatTypeName, getItemTypeHref } from "@/lib/dashboard";
-import { getItemTypeIcon } from "@/lib/item-type-icons";
-import { cn } from "@/lib/utils";
 import type { SidebarCollections } from "@/types/collections";
 import type { ItemTypeWithCount } from "@/types/items";
 import type { SidebarUser } from "@/types/users";
@@ -26,67 +28,10 @@ interface SidebarProps {
   onNavigate?: () => void;
 }
 
-const PRO_TYPE_NAMES = new Set(["file", "image"]);
-
-interface SidebarLinkProps {
-  href: string;
-  active: boolean;
-  onNavigate?: () => void;
-  children: React.ReactNode;
-}
-
-interface SidebarSectionProps {
-  title: string;
-  children: React.ReactNode;
-}
-
-function SidebarLink({ href, active, onNavigate, children }: SidebarLinkProps) {
-  return (
-    <Link
-      href={href}
-      onClick={onNavigate}
-      className={cn(
-        "flex items-center gap-3 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        active && "bg-sidebar-accent text-sidebar-accent-foreground"
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function SidebarSection({ title, children }: SidebarSectionProps) {
-  const [open, setOpen] = useState(true);
-
-  return (
-    <section className="flex flex-col gap-1">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-      >
-        {title}
-        <ChevronDown
-          className={cn("size-3.5 transition-transform", !open && "-rotate-90")}
-        />
-      </button>
-      {open && children}
-    </section>
-  );
-}
-
-function SubHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mt-2 px-2 text-[0.7rem] font-medium tracking-wider text-muted-foreground/70 uppercase">
-      {children}
-    </p>
-  );
-}
-
 export function Sidebar({ data, onNavigate }: SidebarProps) {
   const pathname = usePathname();
   const { itemTypes, collections, user } = data;
+  const nav = { pathname, onNavigate };
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -99,76 +44,21 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
 
       <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-2 py-4">
         <SidebarSection title="Types">
-          {itemTypes.map((type) => {
-            const Icon = getItemTypeIcon(type.icon);
-            const href = getItemTypeHref(type.name);
-            return (
-              <SidebarLink
-                key={type.id}
-                href={href}
-                active={pathname === href}
-                onNavigate={onNavigate}
-              >
-                <Icon
-                  className="size-4 shrink-0"
-                  style={{ color: type.color ?? undefined }}
-                />
-                <span className="flex-1 truncate">
-                  {formatTypeName(type.name)}
-                </span>
-                {PRO_TYPE_NAMES.has(type.name) && (
-                  <Badge
-                    variant="outline"
-                    className="h-4 px-1.5 text-[0.6rem] tracking-wider text-muted-foreground uppercase"
-                  >
-                    Pro
-                  </Badge>
-                )}
-                <span className="text-xs text-muted-foreground">{type.count}</span>
-              </SidebarLink>
-            );
-          })}
+          {itemTypes.map((type) => (
+            <TypeLink key={type.id} type={type} {...nav} />
+          ))}
         </SidebarSection>
 
         <SidebarSection title="Collections">
-          <SubHeading>Favorites</SubHeading>
-          {collections.favorites.map((collection) => {
-            const href = `/collections/${collection.id}`;
-            return (
-              <SidebarLink
-                key={collection.id}
-                href={href}
-                active={pathname === href}
-                onNavigate={onNavigate}
-              >
-                <Folder className="size-4 shrink-0 text-muted-foreground" />
-                <span className="flex-1 truncate">{collection.name}</span>
-                <Star className="size-3.5 fill-yellow-400 text-yellow-400" />
-              </SidebarLink>
-            );
-          })}
+          <SidebarSubHeading>Favorites</SidebarSubHeading>
+          {collections.favorites.map((collection) => (
+            <FavoriteCollectionLink key={collection.id} collection={collection} {...nav} />
+          ))}
 
-          <SubHeading>Recent</SubHeading>
-          {collections.recent.map((collection) => {
-            const href = `/collections/${collection.id}`;
-            return (
-              <SidebarLink
-                key={collection.id}
-                href={href}
-                active={pathname === href}
-                onNavigate={onNavigate}
-              >
-                <span
-                  className="mx-1 size-2 shrink-0 rounded-full bg-muted-foreground"
-                  style={{ backgroundColor: collection.types[0]?.color ?? undefined }}
-                />
-                <span className="flex-1 truncate">{collection.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {collection.itemCount}
-                </span>
-              </SidebarLink>
-            );
-          })}
+          <SidebarSubHeading>Recent</SidebarSubHeading>
+          {collections.recent.map((collection) => (
+            <RecentCollectionLink key={collection.id} collection={collection} {...nav} />
+          ))}
 
           <Link
             href="/collections"

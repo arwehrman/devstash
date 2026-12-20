@@ -1,30 +1,21 @@
 "use client";
 
-import { createElement, useRef } from "react";
-import { Download, FileIcon, Tag } from "lucide-react";
+import { useRef } from "react";
+import { Tag } from "lucide-react";
 
 import { CodeEditor, MarkdownEditor } from "@/components/editor/LazyEditors";
-import { ItemActionBar } from "@/components/items/ItemActionBar";
+import { ItemDrawerHeader } from "@/components/items/ItemDrawerHeader";
+import { ItemDrawerSkeleton } from "@/components/items/ItemDrawerSkeleton";
 import { ItemEditForm } from "@/components/items/ItemEditForm";
+import { ItemFileSection } from "@/components/items/ItemFileSection";
 import {
   ItemCollectionsSection,
   ItemDatesSection,
   Section,
 } from "@/components/items/ItemSections";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { formatTypeName } from "@/lib/dashboard";
-import { getItemTypeIcon } from "@/lib/item-type-icons";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
-import { formatFileSize } from "@/lib/uploads";
-import { cn } from "@/lib/utils";
 import type { ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
 
 interface ItemDrawerProps {
@@ -68,36 +59,13 @@ export function ItemDrawer({
       >
         {item && (
           <>
-            <SheetHeader className={cn("gap-4 p-6 pr-12", editing ? "pb-4" : "border-b")}>
-              <div className="flex items-start gap-4">
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted">
-                  {createElement(getItemTypeIcon(item.type.icon), {
-                    className: "size-5",
-                    style: { color: item.type.color ?? undefined },
-                    "aria-hidden": true,
-                  })}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <SheetTitle className="text-lg font-semibold break-words">
-                    {item.title}
-                  </SheetTitle>
-                  <SheetDescription className="sr-only">Item details</SheetDescription>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Badge variant="secondary">{formatTypeName(item.type.name)}</Badge>
-                    {detail?.language && <Badge variant="outline">{detail.language}</Badge>}
-                  </div>
-                </div>
-              </div>
-              {!editing && (
-                <ItemActionBar
-                  key={item.id}
-                  item={item}
-                  detail={detail}
-                  onEdit={() => onEditingChange(true)}
-                  onDeleted={onItemDeleted}
-                />
-              )}
-            </SheetHeader>
+            <ItemDrawerHeader
+              item={item}
+              detail={detail}
+              editing={editing}
+              onEdit={() => onEditingChange(true)}
+              onDeleted={onItemDeleted}
+            />
 
             {editing && detail ? (
               <ItemEditForm
@@ -176,7 +144,7 @@ function ItemContent({ item }: { item: ItemDetail }) {
   }
 
   if (item.contentType === "FILE" && item.downloadUrl) {
-    return <ItemFile item={item} downloadUrl={item.downloadUrl} />;
+    return <ItemFileSection item={item} downloadUrl={item.downloadUrl} />;
   }
 
   if (item.contentType === "TEXT" && item.content) {
@@ -202,65 +170,4 @@ function ItemContent({ item }: { item: ItemDetail }) {
   }
 
   return null;
-}
-
-// Image preview (PNG, JPEG, GIF, WebP; SVG is only downloaded), file name, size and Download.
-function ItemFile({ item, downloadUrl }: { item: ItemDetail; downloadUrl: string }) {
-  const fileName = item.fileName ?? "file";
-
-  return (
-    <Section title={item.type.name === "image" ? "Image" : "File"}>
-      {item.thumbnailUrl && (
-        <div className="flex justify-center overflow-hidden rounded-lg border bg-muted/30">
-          {/* Served by an authenticated route, which the image optimizer can't fetch. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={item.thumbnailUrl}
-            alt={item.title}
-            className="max-h-96 w-auto object-contain"
-          />
-        </div>
-      )}
-      <div className="flex items-center gap-3 rounded-lg border p-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-          <FileIcon className="size-5 text-muted-foreground" aria-hidden />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{fileName}</p>
-          {item.fileSize !== null && (
-            <p className="text-xs text-muted-foreground">{formatFileSize(item.fileSize)}</p>
-          )}
-        </div>
-        <a
-          href={downloadUrl}
-          download={fileName}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-          aria-label={`Download ${fileName}`}
-        >
-          <Download />
-          Download
-        </a>
-      </div>
-    </Section>
-  );
-}
-
-function ItemDrawerSkeleton() {
-  return (
-    <div className="flex animate-pulse flex-col gap-6" aria-busy="true" aria-label="Loading item">
-      <div className="flex flex-col gap-2">
-        <div className="h-4 w-24 rounded bg-muted" />
-        <div className="h-4 w-3/4 rounded bg-muted" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="h-4 w-20 rounded bg-muted" />
-        <div className="h-40 rounded-lg bg-muted" />
-      </div>
-      <div className="flex gap-2">
-        <div className="h-5 w-14 rounded bg-muted" />
-        <div className="h-5 w-14 rounded bg-muted" />
-        <div className="h-5 w-14 rounded bg-muted" />
-      </div>
-    </div>
-  );
 }

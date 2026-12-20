@@ -1,10 +1,9 @@
-import { createElement } from "react";
 import { Pin, Star } from "lucide-react";
 
 import { CopyButton } from "@/components/editor/CopyButton";
+import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
-import { getItemTypeIcon } from "@/lib/item-type-icons";
 import { toItemSummary } from "@/lib/items";
 import type { DashboardItem } from "@/types/items";
 
@@ -22,11 +21,7 @@ export function ItemCard({ item }: ItemCardProps) {
     >
       <OpenItemButton item={toItemSummary(item)} />
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-        {createElement(getItemTypeIcon(item.type.icon), {
-          className: "size-4",
-          style: { color },
-          "aria-label": item.type.name,
-        })}
+        <ItemTypeIcon icon={item.type.icon} color={color} className="size-4" label={item.type.name} />
       </div>
 
       <div className="min-w-0 flex-1">

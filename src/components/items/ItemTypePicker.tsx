@@ -1,6 +1,4 @@
-import { createElement } from "react";
-
-import { getItemTypeIcon } from "@/lib/item-type-icons";
+import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import type { CreatableItemTypeName } from "@/lib/items";
 import type { DashboardItemType } from "@/types/items";
 
@@ -30,11 +28,7 @@ export function ItemTypePicker({ types, value, onChange, disabled }: ItemTypePic
               onChange={() => onChange(type.name as CreatableItemTypeName)}
               className="sr-only"
             />
-            {createElement(getItemTypeIcon(type.icon), {
-              className: "size-4",
-              style: { color: type.color ?? undefined },
-              "aria-hidden": true,
-            })}
+            <ItemTypeIcon icon={type.icon} color={type.color} className="size-4" />
             <span className="capitalize">{type.name}</span>
           </label>
         ))}

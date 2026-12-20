@@ -2,11 +2,21 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Refactor: remaining items 4-7 from the code split review. No behavior changes.
+
+4. **Split `src/lib/db/items.ts`.** Move the item type queries to `src/lib/db/item-types.ts` (with a `requireSystemItemType` helper for the repeated "look up or throw") and the file queries to `src/lib/db/item-files.ts`. Shared tag helpers (`toTagLinks`, `toTagNames`) go in `src/lib/db/tags.ts`, so the two item modules don't import each other.
+5. **Sidebar links.** Move `TypeLink`, `FavoriteCollectionLink` and `RecentCollectionLink` (plus the section, sub heading and link building blocks) into `SidebarLinks.tsx`, and add `getCollectionHref` to `src/lib/dashboard.ts` for the sidebar and `CollectionCard`.
+6. **`ItemTypeIcon` component.** Replace the repeated `createElement(getItemTypeIcon(...))` and `const Icon = getItemTypeIcon(...)` code in 7 components.
+7. **`ItemDrawer` pieces.** Move the header, file section and loading skeleton into their own files.
+
 ## Notes
+
+- `ItemTypeIcon` keeps `createElement` inside so it passes the `react-hooks/static-components` lint rule.
+- Tests that mock `@/lib/db/items` for file functions now mock `@/lib/db/item-files`.
 
 ## History
 

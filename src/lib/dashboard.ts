@@ -25,6 +25,11 @@ export function getItemTypeHref(name: string) {
   return `/items/${name}s`;
 }
 
+// A collection's page.
+export function getCollectionHref(id: string) {
+  return `/collections/${encodeURIComponent(id)}`;
+}
+
 // "snippets" → "snippet"; null when the slug isn't plural
 export function getTypeNameFromSlug(slug: string) {
   return slug.endsWith("s") ? slug.slice(0, -1) : null;

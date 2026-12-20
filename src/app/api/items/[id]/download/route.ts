@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getItemFile } from "@/lib/db/items";
+import { getItemFile } from "@/lib/db/item-files";
 import { getR2Object } from "@/lib/r2";
 import { canServeInline, getContentDisposition, getContentTypeForKey } from "@/lib/uploads";
 import { getSessionUserId } from "@/lib/session";

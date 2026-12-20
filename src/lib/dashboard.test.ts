@@ -3,6 +3,7 @@ import {
   formatLongDate,
   formatShortDate,
   formatTypeName,
+  getCollectionHref,
   getItemTypeHref,
   getTypeNameFromSlug,
 } from "./dashboard";
@@ -27,6 +28,10 @@ describe("item type names and slugs", () => {
 
   it("builds the plural items href", () => {
     expect(getItemTypeHref("snippet")).toBe("/items/snippets");
+  });
+
+  it("builds a collection's href", () => {
+    expect(getCollectionHref("col-1")).toBe("/collections/col-1");
   });
 
   it("maps a plural slug back to the type name", () => {

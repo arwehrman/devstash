@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { MoreHorizontal, Star } from "lucide-react";
 
-import { getItemTypeIcon } from "@/lib/item-type-icons";
+import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
+import { getCollectionHref } from "@/lib/dashboard";
 import type { DashboardCollection } from "@/types/collections";
 
 interface CollectionCardProps {
@@ -14,7 +15,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
 
   return (
     <Link
-      href={`/collections/${collection.id}`}
+      href={getCollectionHref(collection.id)}
       className="group relative flex flex-col gap-3 rounded-xl border border-l-2 bg-card p-5 transition-colors hover:bg-accent/40"
       style={{ borderLeftColor: accent }}
     >
@@ -38,17 +39,15 @@ export function CollectionCard({ collection }: CollectionCardProps) {
       </p>
 
       <div className="flex items-center gap-2">
-        {types.map((type) => {
-          const Icon = getItemTypeIcon(type.icon);
-          return (
-            <Icon
-              key={type.id}
-              className="size-4"
-              style={{ color: type.color ?? undefined }}
-              aria-label={type.name}
-            />
-          );
-        })}
+        {types.map((type) => (
+          <ItemTypeIcon
+            key={type.id}
+            icon={type.icon}
+            color={type.color}
+            className="size-4"
+            label={type.name}
+          />
+        ))}
       </div>
     </Link>
   );

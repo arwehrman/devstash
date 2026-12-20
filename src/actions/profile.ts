@@ -3,7 +3,7 @@
 import { signOut } from "@/auth";
 import { actionError } from "@/lib/action-result";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
-import { getUserFileKeys } from "@/lib/db/items";
+import { getUserFileKeys } from "@/lib/db/item-files";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { deleteR2ObjectsQuietly } from "@/lib/r2";

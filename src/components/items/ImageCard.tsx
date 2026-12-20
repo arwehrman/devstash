@@ -1,9 +1,8 @@
-import { createElement } from "react";
 import { Pin, Star } from "lucide-react";
 
+import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
-import { getItemTypeIcon } from "@/lib/item-type-icons";
 import { toItemSummary } from "@/lib/items";
 import type { ItemListEntry } from "@/types/items";
 
@@ -30,11 +29,7 @@ export function ImageCard({ item }: ImageCardProps) {
         ) : (
           // SVGs and missing files get the type icon instead of a preview.
           <div className="flex size-full items-center justify-center">
-            {createElement(getItemTypeIcon(item.type.icon), {
-              className: "size-8",
-              style: { color },
-              "aria-hidden": true,
-            })}
+            <ItemTypeIcon icon={item.type.icon} color={color} className="size-8" />
           </div>
         )}
       </div>

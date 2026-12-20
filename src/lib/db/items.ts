@@ -1,4 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { requireSystemItemType } from "@/lib/db/item-types";
+import { toTagLinks, toTagNames } from "@/lib/db/tags";
 import {
   getEditableItemFields,
   getImageThumbnailUrl,
@@ -8,26 +10,8 @@ import {
   ItemFieldError,
 } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
-import type { CreateItemData, UpdateItemData, UploadItemData } from "@/lib/validations/items";
-import type {
-  DashboardItem,
-  DashboardItemType,
-  ItemDetail,
-  ItemListEntry,
-  ItemStats,
-  ItemTypeWithCount,
-} from "@/types/items";
-
-// System types have no sort column, so the sidebar uses this fixed order.
-const SYSTEM_TYPE_ORDER = [
-  "snippet",
-  "prompt",
-  "command",
-  "note",
-  "file",
-  "image",
-  "link",
-];
+import type { CreateItemData, UpdateItemData } from "@/lib/validations/items";
+import type { DashboardItem, ItemDetail, ItemListEntry, ItemStats } from "@/types/items";
 
 const DASHBOARD_ITEM_SELECT = {
   id: true,
@@ -56,7 +40,7 @@ function toDashboardItem({
 }: DashboardItemRow): DashboardItem {
   return {
     ...item,
-    tags: tags.map(({ tag }) => tag.name),
+    tags: toTagNames(tags),
     copyText: getItemCopyText({ contentType, content, url }),
   };
 }
@@ -140,28 +124,15 @@ export async function getItemDetail(
   return {
     ...rest,
     ...toFileUrls(item.id, item.type.name, fileUrl),
-    tags: tags.map(({ tag }) => tag.name),
+    tags: toTagNames(tags),
     collections: collections.map(({ collection }) => collection),
   };
-}
-
-// Links an item to each named tag, creating the user's tag when it doesn't exist yet.
-function toTagLinks(userId: string, tags: string[]) {
-  return tags.map((name) => ({
-    tag: {
-      connectOrCreate: {
-        where: { userId_name: { userId, name } },
-        create: { userId, name },
-      },
-    },
-  }));
 }
 
 // Creates an item of a system type for the user. Type-specific fields that don't apply
 // to the type are saved as null.
 export async function createItem(userId: string, data: CreateItemData): Promise<{ id: string }> {
-  const type = await getSystemItemTypeByName(data.typeName);
-  if (!type) throw new Error(`System item type "${data.typeName}" is missing`);
+  const type = await requireSystemItemType(data.typeName);
 
   const editable = getEditableItemFields(data.typeName);
 
@@ -179,60 +150,6 @@ export async function createItem(userId: string, data: CreateItemData): Promise<
     },
     select: { id: true },
   });
-}
-
-export interface StoredFile {
-  key: string;
-  name: string;
-  size: number;
-}
-
-// Creates a file or image item for a file already stored in R2 (fileUrl holds its key).
-export async function createFileItem(
-  userId: string,
-  data: UploadItemData,
-  file: StoredFile
-): Promise<{ id: string }> {
-  const type = await getSystemItemTypeByName(data.typeName);
-  if (!type) throw new Error(`System item type "${data.typeName}" is missing`);
-
-  return prisma.item.create({
-    data: {
-      title: data.title,
-      description: data.description,
-      contentType: "FILE",
-      fileUrl: file.key,
-      fileName: file.name,
-      fileSize: file.size,
-      userId,
-      typeId: type.id,
-      tags: { create: toTagLinks(userId, data.tags) },
-    },
-    select: { id: true },
-  });
-}
-
-// The R2 key of the user's file or image item. Null when the item doesn't exist,
-// belongs to someone else or has no file.
-export async function getItemFile(
-  userId: string,
-  itemId: string
-): Promise<{ key: string; name: string } | null> {
-  const item = await prisma.item.findFirst({
-    where: { id: itemId, userId, contentType: "FILE" },
-    select: { fileUrl: true, fileName: true },
-  });
-  if (!item?.fileUrl) return null;
-  return { key: item.fileUrl, name: item.fileName ?? "file" };
-}
-
-// R2 keys of all the user's files, for cleaning up storage when the account is deleted.
-export async function getUserFileKeys(userId: string): Promise<string[]> {
-  const items = await prisma.item.findMany({
-    where: { userId, fileUrl: { not: null } },
-    select: { fileUrl: true },
-  });
-  return items.flatMap(({ fileUrl }) => fileUrl ?? []);
 }
 
 // Updates the user's item and returns the refreshed detail. Null when the item doesn't
@@ -291,15 +208,6 @@ export async function deleteItem(
   return { fileKey: item.fileUrl };
 }
 
-export async function getSystemItemTypeByName(
-  name: string
-): Promise<DashboardItemType | null> {
-  return prisma.itemType.findFirst({
-    where: { isSystem: true, name },
-    select: { id: true, name: true, icon: true, color: true },
-  });
-}
-
 export async function getItemStats(userId: string): Promise<ItemStats> {
   const [total, favorites] = await Promise.all([
     prisma.item.count({ where: { userId } }),
@@ -307,26 +215,4 @@ export async function getItemStats(userId: string): Promise<ItemStats> {
   ]);
 
   return { total, favorites };
-}
-
-export async function getSystemItemTypes(
-  userId: string
-): Promise<ItemTypeWithCount[]> {
-  const types = await prisma.itemType.findMany({
-    where: { isSystem: true },
-    select: {
-      id: true,
-      name: true,
-      icon: true,
-      color: true,
-      _count: { select: { items: { where: { userId } } } },
-    },
-  });
-
-  return types
-    .map(({ _count, ...type }) => ({ ...type, count: _count.items }))
-    .sort(
-      (a, b) =>
-        SYSTEM_TYPE_ORDER.indexOf(a.name) - SYSTEM_TYPE_ORDER.indexOf(b.name)
-    );
 }

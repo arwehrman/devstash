@@ -7,7 +7,8 @@ import { FileRow } from "@/components/items/FileRow";
 import { ImageCard } from "@/components/items/ImageCard";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { formatTypeName, getTypeNameFromSlug } from "@/lib/dashboard";
-import { getItemsByType, getSystemItemTypeByName } from "@/lib/db/items";
+import { getSystemItemTypeByName } from "@/lib/db/item-types";
+import { getItemsByType } from "@/lib/db/items";
 import { getCurrentUser } from "@/lib/db/users";
 
 export async function generateMetadata({

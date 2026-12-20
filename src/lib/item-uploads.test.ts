@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // R2 and the item query are mocked, so nothing is stored.
-vi.mock("@/lib/db/items", () => ({ createFileItem: vi.fn() }));
+vi.mock("@/lib/db/item-files", () => ({ createFileItem: vi.fn() }));
 vi.mock("@/lib/r2", () => ({ putR2Object: vi.fn(), deleteR2ObjectsQuietly: vi.fn() }));
 
-const { createFileItem } = await import("@/lib/db/items");
+const { createFileItem } = await import("@/lib/db/item-files");
 const { deleteR2ObjectsQuietly, putR2Object } = await import("@/lib/r2");
 const { uploadFileItem } = await import("./item-uploads");
 

@@ -8,7 +8,8 @@ import { UserAvatar } from "@/components/user/UserAvatar";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { formatLongDate } from "@/lib/dashboard";
 import { getCollectionStats } from "@/lib/db/collections";
-import { getItemStats, getSystemItemTypes } from "@/lib/db/items";
+import { getSystemItemTypes } from "@/lib/db/item-types";
+import { getItemStats } from "@/lib/db/items";
 import { getCurrentUser } from "@/lib/db/users";
 
 export const metadata: Metadata = { title: "Profile · Devstash" };

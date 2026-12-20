@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { createFileItem } from "@/lib/db/items";
+import { createFileItem } from "@/lib/db/item-files";
 import { deleteR2ObjectsQuietly, putR2Object } from "@/lib/r2";
 import { buildFileKey, checkUpload, isFileItemType, sanitizeFileName } from "@/lib/uploads";
 import { getFirstIssueMessage } from "@/lib/validations/errors";

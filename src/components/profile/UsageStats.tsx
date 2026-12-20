@@ -1,8 +1,8 @@
 import { Folder, Layers } from "lucide-react";
 
 import { StatsCards } from "@/components/dashboard/StatsCards";
+import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { formatTypeName } from "@/lib/dashboard";
-import { getItemTypeIcon } from "@/lib/item-type-icons";
 import type { ItemTypeWithCount } from "@/types/items";
 
 interface UsageStatsProps {
@@ -26,16 +26,13 @@ export function UsageStats({ totalItems, totalCollections, itemTypes }: UsageSta
           Items by type
         </h3>
         <ul className="grid sm:grid-cols-2">
-          {itemTypes.map((type) => {
-            const Icon = getItemTypeIcon(type.icon);
-            return (
-              <li key={type.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-                <Icon className="size-4 shrink-0" style={{ color: type.color ?? undefined }} />
-                <span className="flex-1">{formatTypeName(type.name)}</span>
-                <span className="font-medium tabular-nums">{type.count}</span>
-              </li>
-            );
-          })}
+          {itemTypes.map((type) => (
+            <li key={type.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+              <ItemTypeIcon icon={type.icon} color={type.color} className="size-4 shrink-0" />
+              <span className="flex-1">{formatTypeName(type.name)}</span>
+              <span className="font-medium tabular-nums">{type.count}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

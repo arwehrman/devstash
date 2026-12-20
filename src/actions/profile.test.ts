@@ -11,7 +11,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/password", () => ({ hashPassword: vi.fn(), verifyPassword: vi.fn() }));
-vi.mock("@/lib/db/items", () => ({ getUserFileKeys: vi.fn() }));
+vi.mock("@/lib/db/item-files", () => ({ getUserFileKeys: vi.fn() }));
 vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 // Only the Redis check is mocked; the message helper is the real one.
 vi.mock("@/lib/rate-limit", async (importOriginal) => ({
@@ -22,7 +22,7 @@ vi.mock("@/lib/rate-limit", async (importOriginal) => ({
 const { auth, signOut } = await import("@/auth");
 const { prisma } = await import("@/lib/prisma");
 const { hashPassword, verifyPassword } = await import("@/lib/password");
-const { getUserFileKeys } = await import("@/lib/db/items");
+const { getUserFileKeys } = await import("@/lib/db/item-files");
 const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
 const { checkRateLimit } = await import("@/lib/rate-limit");
 const { changePassword, deleteAccount } = await import("./profile");

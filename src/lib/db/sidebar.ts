@@ -1,6 +1,6 @@
 import type { SidebarData } from "@/components/dashboard/Sidebar";
 import { getSidebarCollections } from "@/lib/db/collections";
-import { getSystemItemTypes } from "@/lib/db/items";
+import { getSystemItemTypes } from "@/lib/db/item-types";
 import type { CurrentUser } from "@/types/users";
 
 const SIDEBAR_RECENT_COLLECTIONS_LIMIT = 5;
