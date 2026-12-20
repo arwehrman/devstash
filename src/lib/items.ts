@@ -1,6 +1,10 @@
 import { canServeInline, getContentTypeForKey, isFileItemType } from "@/lib/uploads";
 import type { ItemDetail } from "@/types/items";
 
+// Data that passed the schema but doesn't fit the item's type, e.g. a link with no URL.
+// The message is safe to show to the user.
+export class ItemFieldError extends Error {}
+
 // JSON turns dates into strings; ItemDetail from the API route comes back in this shape.
 export type ItemDetailJson = Omit<ItemDetail, "createdAt" | "updatedAt"> & {
   createdAt: string;

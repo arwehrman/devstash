@@ -2,11 +2,18 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Fix two findings from the code-scanner audit (2026-12-20):
+
+- **Link URL required on edit:** `UPDATE_ITEM_SCHEMA` allows a blank URL, so editing a link could clear it and save a link with no URL. `updateItem` in `src/lib/db/items.ts` now throws an `ItemFieldError` ("URL is required") for link items without a URL, and the `updateItem` action returns its message. The drawer's edit form marks the URL as required and disables Save while it's blank.
+- **Lazy-load the editors:** `CodeEditor` (Monaco wrapper) and `MarkdownEditor` (react-markdown, remark-gfm) were bundled into every page with the dashboard shell. `src/components/editor/LazyEditors.tsx` wraps both in `next/dynamic` (Monaco with `ssr: false`) with a pulsing placeholder, and the item drawer, edit form and New Item dialog import from it.
+
 ## Notes
+
+- The update schema doesn't know the item's type, so the link rule is checked in the query after the type lookup rather than in Zod.
 
 ## History
 

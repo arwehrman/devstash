@@ -3,8 +3,7 @@
 import { createElement, useRef } from "react";
 import { Download, FileIcon, Tag } from "lucide-react";
 
-import { CodeEditor } from "@/components/editor/CodeEditor";
-import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
+import { CodeEditor, MarkdownEditor } from "@/components/editor/LazyEditors";
 import { ItemActionBar } from "@/components/items/ItemActionBar";
 import { ItemEditForm } from "@/components/items/ItemEditForm";
 import {

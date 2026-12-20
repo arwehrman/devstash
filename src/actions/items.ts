@@ -6,6 +6,7 @@ import {
   deleteItem as deleteItemQuery,
   updateItem as updateItemQuery,
 } from "@/lib/db/items";
+import { ItemFieldError } from "@/lib/items";
 import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
 import type { ActionResult } from "@/types/actions";
@@ -58,6 +59,7 @@ export async function updateItem(itemId: unknown, data: unknown): Promise<Update
     if (!item) return { success: false, data: null, error: NOT_FOUND_ERROR };
     return { success: true, data: item, error: null };
   } catch (error) {
+    if (error instanceof ItemFieldError) return { success: false, data: null, error: error.message };
     console.error("Update item failed:", error);
     return { success: false, data: null, error: GENERIC_ERROR };
   }

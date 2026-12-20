@@ -3,14 +3,50 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Prisma is mocked, so these tests check the query shape without touching the database.
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    item: { deleteMany: vi.fn(), create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+    item: {
+      deleteMany: vi.fn(),
+      create: vi.fn(),
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      update: vi.fn(),
+    },
     itemType: { findFirst: vi.fn() },
   },
 }));
 
 const { prisma } = await import("@/lib/prisma");
-const { createFileItem, createItem, deleteItem, getItemFile, getItemsByType, getUserFileKeys } =
-  await import("./items");
+const {
+  createFileItem,
+  createItem,
+  deleteItem,
+  getItemFile,
+  getItemsByType,
+  getUserFileKeys,
+  updateItem,
+} = await import("./items");
+const { ItemFieldError } = await import("@/lib/items");
+
+describe("updateItem", () => {
+  const data = { title: "Docs", description: null, content: null, language: null, url: null, tags: [] };
+
+  it("rejects a link without a URL and doesn't update it", async () => {
+    vi.mocked(prisma.item.findFirst).mockResolvedValue({ type: { name: "link" } } as never);
+    await expect(updateItem("user-1", "item-1", data)).rejects.toThrow(
+      new ItemFieldError("URL is required")
+    );
+    expect(prisma.item.update).not.toHaveBeenCalled();
+  });
+
+  it("allows a missing URL on types without one", async () => {
+    vi.mocked(prisma.item.findFirst)
+      .mockResolvedValueOnce({ type: { name: "note" } } as never)
+      .mockResolvedValueOnce(null);
+    await updateItem("user-1", "item-1", data);
+    expect(prisma.item.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.not.objectContaining({ url: null }) })
+    );
+  });
+});
 
 describe("deleteItem", () => {
   beforeEach(() => {

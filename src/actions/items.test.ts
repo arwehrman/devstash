@@ -12,6 +12,7 @@ const {
   deleteItem: deleteItemQuery,
 } = await import("@/lib/db/items");
 const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
+const { ItemFieldError } = await import("@/lib/items");
 const { createItem, updateItem, deleteItem } = await import("./items");
 
 const ITEM = { id: "item-1", title: "Updated" } as never;
@@ -75,6 +76,12 @@ describe("updateItem", () => {
     vi.mocked(updateItemQuery).mockResolvedValue(null);
     const result = await updateItem("item-1", input);
     expect(result).toEqual({ success: false, data: null, error: "This item no longer exists." });
+  });
+
+  it("returns the message of a field error from the query", async () => {
+    vi.mocked(updateItemQuery).mockRejectedValue(new ItemFieldError("URL is required"));
+    const result = await updateItem("item-1", input);
+    expect(result).toEqual({ success: false, data: null, error: "URL is required" });
   });
 
   it("returns a generic error when the update throws", async () => {

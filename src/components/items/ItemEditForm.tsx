@@ -7,8 +7,7 @@ import { toast } from "sonner";
 
 import { updateItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
-import { CodeEditor } from "@/components/editor/CodeEditor";
-import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
+import { CodeEditor, MarkdownEditor } from "@/components/editor/LazyEditors";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemCollectionsSection, ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
@@ -70,6 +69,8 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
     });
   }
 
+  const canSave = title.trim() && (!editable.url || url.trim());
+
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-end gap-2 border-b px-6 pb-4">
@@ -77,7 +78,7 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
           <X />
           Cancel
         </Button>
-        <Button type="submit" size="sm" disabled={pending || !title.trim()}>
+        <Button type="submit" size="sm" disabled={pending || !canSave}>
           {pending ? <Loader2 className="animate-spin" /> : <Save />}
           Save
         </Button>
@@ -144,6 +145,8 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
               value={url}
               onChange={(event) => setUrl(event.target.value)}
               placeholder="https://"
+              required
+              aria-invalid={!url.trim() || undefined}
             />
           </ItemFormField>
         )}

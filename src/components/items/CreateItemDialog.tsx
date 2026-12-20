@@ -7,8 +7,7 @@ import { toast } from "sonner";
 
 import { createItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
-import { CodeEditor } from "@/components/editor/CodeEditor";
-import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
+import { CodeEditor, MarkdownEditor } from "@/components/editor/LazyEditors";
 import { FileUpload } from "@/components/items/FileUpload";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";

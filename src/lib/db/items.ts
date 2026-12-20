@@ -5,6 +5,7 @@ import {
   getItemContentType,
   getItemCopyText,
   getItemDownloadUrl,
+  ItemFieldError,
 } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
 import type { CreateItemData, UpdateItemData, UploadItemData } from "@/lib/validations/items";
@@ -247,6 +248,8 @@ export async function updateItem(
   if (!existing) return null;
 
   const editable = getEditableItemFields(existing.type.name);
+  // The update schema doesn't know the item's type, so the link URL rule is checked here.
+  if (editable.url && !data.url) throw new ItemFieldError("URL is required");
 
   await prisma.item.update({
     where: { id: itemId },
