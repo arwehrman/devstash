@@ -2,18 +2,23 @@ import { describe, expect, it } from "vitest";
 
 import {
   CREATABLE_ITEM_TYPE_NAMES,
+  EMPTY_ITEM_FORM_VALUES,
   getCodeFallbackLanguage,
   getEditableItemFields,
   getImageThumbnailUrl,
   getItemContentType,
   getItemCopyText,
   getItemDownloadUrl,
+  getItemFormPayload,
+  hasRequiredItemFields,
   isCodeItemType,
   isSafeHttpUrl,
   parseItemDetail,
   parseTagInput,
+  toItemFormValues,
   toItemSummary,
   type ItemDetailJson,
+  type ItemFormValues,
 } from "@/lib/items";
 
 const ITEM_JSON: ItemDetailJson = {
@@ -212,5 +217,82 @@ describe("getImageThumbnailUrl", () => {
     expect(
       getImageThumbnailUrl({ id: "item-1", typeName: "file", fileKey: "users/u/x.png" })
     ).toBeNull();
+  });
+});
+
+const FORM_VALUES: ItemFormValues = {
+  title: "useAuth Hook",
+  description: "Auth hook",
+  content: "const x = 1;",
+  language: "typescript",
+  url: "https://example.com",
+  tags: "react, hooks, react",
+};
+
+describe("toItemFormValues", () => {
+  it("fills the form from the item, joining tags with commas", () => {
+    const item = { ...parseItemDetail(ITEM_JSON), tags: ["react", "hooks"] };
+
+    expect(toItemFormValues(item)).toEqual({
+      title: "useAuth Hook",
+      description: "",
+      content: "const x = 1;",
+      language: "typescript",
+      url: "",
+      tags: "react, hooks",
+    });
+  });
+});
+
+describe("getItemFormPayload", () => {
+  it("sends content and language for snippets, but not the URL", () => {
+    expect(getItemFormPayload("snippet", FORM_VALUES)).toEqual({
+      title: "useAuth Hook",
+      description: "Auth hook",
+      tags: ["react", "hooks"],
+      content: "const x = 1;",
+      language: "typescript",
+    });
+  });
+
+  it("sends content without language for notes", () => {
+    const payload = getItemFormPayload("note", FORM_VALUES);
+
+    expect(payload.content).toBe("const x = 1;");
+    expect(payload).not.toHaveProperty("language");
+    expect(payload).not.toHaveProperty("url");
+  });
+
+  it("sends only the URL for links", () => {
+    const payload = getItemFormPayload("link", FORM_VALUES);
+
+    expect(payload.url).toBe("https://example.com");
+    expect(payload).not.toHaveProperty("content");
+    expect(payload).not.toHaveProperty("language");
+  });
+
+  it("sends only the shared fields for files and images", () => {
+    expect(getItemFormPayload("image", FORM_VALUES)).toEqual({
+      title: "useAuth Hook",
+      description: "Auth hook",
+      tags: ["react", "hooks"],
+    });
+  });
+});
+
+describe("hasRequiredItemFields", () => {
+  it("needs a title", () => {
+    expect(hasRequiredItemFields("snippet", EMPTY_ITEM_FORM_VALUES)).toBe(false);
+    expect(hasRequiredItemFields("snippet", { ...EMPTY_ITEM_FORM_VALUES, title: "   " })).toBe(false);
+    expect(hasRequiredItemFields("snippet", { ...EMPTY_ITEM_FORM_VALUES, title: "Hook" })).toBe(true);
+  });
+
+  it("needs a URL for links only", () => {
+    const titled = { ...EMPTY_ITEM_FORM_VALUES, title: "Docs" };
+
+    expect(hasRequiredItemFields("link", titled)).toBe(false);
+    expect(hasRequiredItemFields("link", { ...titled, url: " " })).toBe(false);
+    expect(hasRequiredItemFields("link", { ...titled, url: "https://example.com" })).toBe(true);
+    expect(hasRequiredItemFields("note", titled)).toBe(true);
   });
 });

@@ -5,6 +5,7 @@ import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { REGISTER_SCHEMA } from "@/lib/validations/auth";
+import { getFirstIssueMessage } from "@/lib/validations/errors";
 import {
   createVerificationToken,
   getVerifyUrl,
@@ -32,9 +33,7 @@ export async function POST(request: Request) {
   }
 
   const parsed = REGISTER_SCHEMA.safeParse(body);
-  if (!parsed.success) {
-    return errorResponse(parsed.error.issues[0]?.message ?? "Invalid input", 400);
-  }
+  if (!parsed.success) return errorResponse(getFirstIssueMessage(parsed.error), 400);
 
   const { name, email, password } = parsed.data;
   const verificationEnabled = isEmailVerificationEnabled();

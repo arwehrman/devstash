@@ -4,6 +4,7 @@ import { sendVerificationEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { RESEND_VERIFICATION_SCHEMA } from "@/lib/validations/auth";
+import { getFirstIssueMessage } from "@/lib/validations/errors";
 import {
   createVerificationToken,
   getVerifyUrl,
@@ -24,9 +25,7 @@ export async function POST(request: Request) {
   }
 
   const parsed = RESEND_VERIFICATION_SCHEMA.safeParse(body);
-  if (!parsed.success) {
-    return errorResponse(parsed.error.issues[0]?.message ?? "Invalid input", 400);
-  }
+  if (!parsed.success) return errorResponse(getFirstIssueMessage(parsed.error), 400);
 
   const { email } = parsed.data;
   const rateLimit = await checkRateLimit("resendVerification", `${getClientIp(request.headers)}:${email}`);

@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { auth } from "@/auth";
 import { getItemFile } from "@/lib/db/items";
 import { getR2Object } from "@/lib/r2";
 import { canServeInline, getContentDisposition, getContentTypeForKey } from "@/lib/uploads";
+import { getSessionUserId } from "@/lib/session";
 
 function errorResponse(error: string, status: number) {
   return NextResponse.json({ success: false, data: null, error }, { status });
@@ -13,8 +13,7 @@ function errorResponse(error: string, status: number) {
 // CORS setup. Downloads by default; `?inline=1` shows PNG, JPEG, GIF and WebP images
 // in the page (for previews). SVG and other files are always downloaded.
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/items/[id]/download">) {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await getSessionUserId();
   if (!userId) return errorResponse("Unauthorized", 401);
 
   const { id } = await ctx.params;

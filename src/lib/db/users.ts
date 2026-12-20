@@ -1,15 +1,14 @@
 import { cache } from "react";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getSessionUserId } from "@/lib/session";
 import type { CurrentUser } from "@/types/users";
 
 // The signed-in user, loaded from the database. Null when signed out, or when the
 // session outlives the account (e.g. deleted on another device).
 // cache() dedupes the lookup when a layout and page both call it in one request.
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await getSessionUserId();
   if (!userId) return null;
 
   const user = await prisma.user.findUnique({

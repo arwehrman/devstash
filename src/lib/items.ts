@@ -97,6 +97,65 @@ export function parseTagInput(value: string): string[] {
   return [...new Set(tags)];
 }
 
+// The create and edit forms' input values. Tags stay as the comma-separated input.
+export interface ItemFormValues {
+  title: string;
+  description: string;
+  content: string;
+  language: string;
+  url: string;
+  tags: string;
+}
+
+export const EMPTY_ITEM_FORM_VALUES: ItemFormValues = {
+  title: "",
+  description: "",
+  content: "",
+  language: "",
+  url: "",
+  tags: "",
+};
+
+// Starting values for editing an existing item.
+export function toItemFormValues(item: ItemDetail): ItemFormValues {
+  return {
+    title: item.title,
+    description: item.description ?? "",
+    content: item.content ?? "",
+    language: item.language ?? "",
+    url: item.url ?? "",
+    tags: item.tags.join(", "),
+  };
+}
+
+export interface ItemFormPayload {
+  title: string;
+  description: string;
+  tags: string[];
+  content?: string;
+  language?: string;
+  url?: string;
+}
+
+// What the forms send to createItem and updateItem: only the fields shown for the type.
+export function getItemFormPayload(typeName: string, values: ItemFormValues): ItemFormPayload {
+  const fields = getEditableItemFields(typeName);
+  return {
+    title: values.title,
+    description: values.description,
+    tags: parseTagInput(values.tags),
+    ...(fields.content && { content: values.content }),
+    ...(fields.language && { language: values.language }),
+    ...(fields.url && { url: values.url }),
+  };
+}
+
+// The forms' Save/Create button needs a title, and a URL for links.
+export function hasRequiredItemFields(typeName: string, values: ItemFormValues): boolean {
+  const fields = getEditableItemFields(typeName);
+  return Boolean(values.title.trim()) && (!fields.url || Boolean(values.url.trim()));
+}
+
 // Route that streams an item's uploaded file to its owner.
 export function getItemDownloadUrl(itemId: string): string {
   return `/api/items/${encodeURIComponent(itemId)}/download`;

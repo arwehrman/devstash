@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { signIn, signOut } from "@/auth";
 import { EMAIL_NOT_VERIFIED_CODE, RATE_LIMITED_CODE } from "@/auth.config";
+import { actionError } from "@/lib/action-result";
 import { getSafeCallbackUrl, SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/password";
@@ -28,6 +29,7 @@ import {
   RESET_PASSWORD_SCHEMA,
   SIGN_IN_SCHEMA,
 } from "@/lib/validations/auth";
+import { getFirstIssueMessage } from "@/lib/validations/errors";
 import type { ActionResult } from "@/types/actions";
 
 // data.email lets the form refill the email after React resets it on a failed attempt.
@@ -61,7 +63,7 @@ export async function signInWithCredentials(
 
   const parsed = SIGN_IN_SCHEMA.safeParse({ email: rawEmail, password: formData.get("password") });
   if (!parsed.success) {
-    return { success: false, data, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { success: false, data, error: getFirstIssueMessage(parsed.error) };
   }
 
   const rateLimitError = await getRateLimitError("signIn", parsed.data.email);
@@ -103,12 +105,10 @@ export async function requestPasswordReset(
   formData: FormData,
 ): Promise<ForgotPasswordResult> {
   const rateLimitError = await getRateLimitError("forgotPassword");
-  if (rateLimitError) return { success: false, data: null, error: rateLimitError };
+  if (rateLimitError) return actionError(rateLimitError);
 
   const parsed = FORGOT_PASSWORD_SCHEMA.safeParse({ email: formData.get("email") });
-  if (!parsed.success) {
-    return { success: false, data: null, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+  if (!parsed.success) return actionError(getFirstIssueMessage(parsed.error));
 
   const { email } = parsed.data;
   try {
@@ -132,23 +132,21 @@ export async function resetPassword(
   formData: FormData,
 ): Promise<ResetPasswordFormResult> {
   const rateLimitError = await getRateLimitError("resetPassword");
-  if (rateLimitError) return { success: false, data: null, error: rateLimitError };
+  if (rateLimitError) return actionError(rateLimitError);
 
   const parsed = RESET_PASSWORD_SCHEMA.safeParse({
     token: formData.get("token"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
   });
-  if (!parsed.success) {
-    return { success: false, data: null, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+  if (!parsed.success) return actionError(getFirstIssueMessage(parsed.error));
 
   let result: ResetPasswordResult;
   try {
     result = await resetPasswordWithToken(parsed.data.token, await hashPassword(parsed.data.password));
   } catch (error) {
     console.error("Password reset failed:", error);
-    return { success: false, data: null, error: "Something went wrong. Please try again." };
+    return actionError("Something went wrong. Please try again.");
   }
 
   if (result !== "reset") {

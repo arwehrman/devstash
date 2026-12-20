@@ -2,11 +2,20 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Refactor: remove duplicated code found in the code split review (items 1-3). No behavior changes.
+
+1. **Shared item form fields.** Move the Title, Description, Content, Language, URL and Tags fields shared by `CreateItemDialog` and `ItemEditForm` into one `ItemFormFields` component. Move the form values, the payload built for the save (only the fields that apply to the type) and the "can submit" check into helpers in `src/lib/items.ts`, with tests.
+2. **First validation error.** Replace the 9 copies of `parsed.error.issues[0]?.message ?? "Invalid input"` with a `getFirstIssueMessage` helper in `src/lib/validations/`.
+3. **Action boilerplate.** Add `getSessionUserId()` for the repeated `auth()` + `session?.user?.id` check (actions, API routes, `getCurrentUser`) and an `actionError(message)` helper for `{ success: false, data: null, error }` results.
+
 ## Notes
+
+- Existing tests mock `@/auth`, so a helper that calls `auth()` keeps working with them.
+- The create form puts the file picker between Description and Content, so `ItemFormFields` needs a slot for it.
 
 ## History
 

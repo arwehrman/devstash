@@ -1,15 +1,15 @@
 "use client";
 
-import { useId, useState, useTransition, type TransitionStartFunction } from "react";
+import { useState, useTransition, type TransitionStartFunction } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { createItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
-import { CodeEditor, MarkdownEditor } from "@/components/editor/LazyEditors";
 import { FileUpload } from "@/components/items/FileUpload";
 import { ItemFormField } from "@/components/items/ItemFormField";
+import { ItemFormFields } from "@/components/items/ItemFormFields";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,15 +22,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   CREATABLE_ITEM_TYPE_NAMES,
-  getCodeFallbackLanguage,
-  getEditableItemFields,
-  isCodeItemType,
-  parseTagInput,
+  EMPTY_ITEM_FORM_VALUES,
+  getItemFormPayload,
+  hasRequiredItemFields,
   type CreatableItemTypeName,
+  type ItemFormValues,
 } from "@/lib/items";
 import { postUpload } from "@/lib/upload-request";
 import { isFileItemType } from "@/lib/uploads";
@@ -79,20 +77,17 @@ interface CreateItemFormProps {
 
 function CreateItemForm({ types, pending, startTransition, onCreated }: CreateItemFormProps) {
   const router = useRouter();
-  const id = useId();
   const [typeName, setTypeName] = useState<CreatableItemTypeName>("snippet");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [content, setContent] = useState("");
-  const [language, setLanguage] = useState("");
-  const [url, setUrl] = useState("");
-  const [tags, setTags] = useState("");
+  const [values, setValues] = useState<ItemFormValues>(EMPTY_ITEM_FORM_VALUES);
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const fields = getEditableItemFields(typeName);
   const isFileType = isFileItemType(typeName);
-  const canSubmit = title.trim() && (!fields.url || url.trim()) && (!isFileType || file);
+  const canSubmit = hasRequiredItemFields(typeName, values) && (!isFileType || file);
+
+  function handleChange(field: keyof ItemFormValues, value: string) {
+    setValues((prev) => ({ ...prev, [field]: value }));
+  }
 
   function handleTypeChange(next: CreatableItemTypeName) {
     setTypeName(next);
@@ -102,27 +97,20 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
 
   // File and image items go to the upload route with the file; the rest use createItem.
   function submitItem() {
+    const payload = getItemFormPayload(typeName, values);
+
     if (isFileType && file) {
       const formData = new FormData();
       formData.set("typeName", typeName);
-      formData.set("title", title);
-      formData.set("description", description);
-      parseTagInput(tags).forEach((tag) => formData.append("tags", tag));
+      formData.set("title", payload.title);
+      formData.set("description", payload.description);
+      payload.tags.forEach((tag) => formData.append("tags", tag));
       formData.set("file", file);
       setProgress(0);
       return postUpload("/api/items/upload", formData, setProgress);
     }
 
-    // Only send the fields shown for the selected type.
-    return createItem({
-      typeName,
-      title,
-      description,
-      tags: parseTagInput(tags),
-      ...(fields.content && { content }),
-      ...(fields.language && { language }),
-      ...(fields.url && { url }),
-    });
+    return createItem({ typeName, ...payload });
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -152,90 +140,27 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
 
       <ItemTypePicker types={types} value={typeName} onChange={handleTypeChange} disabled={pending} />
 
-      <ItemFormField label="Title" htmlFor={`${id}-title`}>
-        <Input
-          id={`${id}-title`}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          required
-          maxLength={200}
-          autoFocus
-        />
-      </ItemFormField>
-
-      <ItemFormField label="Description" htmlFor={`${id}-description`}>
-        <Textarea
-          id={`${id}-description`}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          rows={2}
-        />
-      </ItemFormField>
-
-      {isFileType && (
-        <ItemFormField label={typeName === "image" ? "Image" : "File"}>
-          <FileUpload
-            key={typeName}
-            typeName={typeName}
-            file={file}
-            onFileChange={setFile}
-            progress={progress}
-            disabled={pending}
-          />
-        </ItemFormField>
-      )}
-
-      {fields.content && (
-        <ItemFormField
-          label="Content"
-          htmlFor={isCodeItemType(typeName) ? undefined : `${id}-content`}
-        >
-          {isCodeItemType(typeName) ? (
-            <CodeEditor
-              value={content}
-              onChange={setContent}
-              language={language}
-              fallbackLanguage={getCodeFallbackLanguage(typeName)}
-              ariaLabel="Content"
-            />
-          ) : (
-            <MarkdownEditor id={`${id}-content`} value={content} onChange={setContent} />
-          )}
-        </ItemFormField>
-      )}
-
-      {fields.language && (
-        <ItemFormField label="Language" htmlFor={`${id}-language`}>
-          <Input
-            id={`${id}-language`}
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-            placeholder="e.g. typescript"
-          />
-        </ItemFormField>
-      )}
-
-      {fields.url && (
-        <ItemFormField label="URL" htmlFor={`${id}-url`}>
-          <Input
-            id={`${id}-url`}
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://"
-            required
-          />
-        </ItemFormField>
-      )}
-
-      <ItemFormField label="Tags" htmlFor={`${id}-tags`} hint="Separate tags with commas">
-        <Input
-          id={`${id}-tags`}
-          value={tags}
-          onChange={(event) => setTags(event.target.value)}
-          placeholder="react, hooks"
-        />
-      </ItemFormField>
+      <ItemFormFields
+        typeName={typeName}
+        values={values}
+        onChange={handleChange}
+        autoFocusTitle
+        descriptionRows={2}
+        extraFields={
+          isFileType && (
+            <ItemFormField label={typeName === "image" ? "Image" : "File"}>
+              <FileUpload
+                key={typeName}
+                typeName={typeName}
+                file={file}
+                onFileChange={setFile}
+                progress={progress}
+                disabled={pending}
+              />
+            </ItemFormField>
+          )
+        }
+      />
 
       <DialogFooter>
         <DialogClose render={<Button variant="outline" type="button" disabled={pending} />}>

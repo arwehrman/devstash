@@ -1,15 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { auth } from "@/auth";
 import { getItemDetail } from "@/lib/db/items";
+import { getSessionUserId } from "@/lib/session";
 
 function errorResponse(error: string, status: number) {
   return NextResponse.json({ success: false, data: null, error }, { status });
 }
 
 export async function GET(_request: NextRequest, ctx: RouteContext<"/api/items/[id]">) {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await getSessionUserId();
   if (!userId) return errorResponse("Unauthorized", 401);
 
   const { id } = await ctx.params;

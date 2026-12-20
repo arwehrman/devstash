@@ -1,13 +1,16 @@
 "use server";
 
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
+import { actionError } from "@/lib/action-result";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getUserFileKeys } from "@/lib/db/items";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { checkRateLimit, getRateLimitMessage } from "@/lib/rate-limit";
+import { getSessionUserId } from "@/lib/session";
 import { CHANGE_PASSWORD_SCHEMA } from "@/lib/validations/auth";
+import { getFirstIssueMessage } from "@/lib/validations/errors";
 import { PASSWORD_RESET_PREFIX } from "@/lib/verification-tokens";
 import type { ActionResult } from "@/types/actions";
 
@@ -20,24 +23,19 @@ export async function changePassword(
   _prevState: ChangePasswordResult,
   formData: FormData,
 ): Promise<ChangePasswordResult> {
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+  const userId = await getSessionUserId();
+  if (!userId) return actionError(SIGNED_OUT_ERROR);
 
   const parsed = CHANGE_PASSWORD_SCHEMA.safeParse({
     currentPassword: formData.get("currentPassword"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
   });
-  if (!parsed.success) {
-    return { success: false, data: null, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+  if (!parsed.success) return actionError(getFirstIssueMessage(parsed.error));
 
   // Limits guessing the current password with a stolen or unattended session.
   const rateLimit = await checkRateLimit("changePassword", userId);
-  if (!rateLimit.success) {
-    return { success: false, data: null, error: getRateLimitMessage(rateLimit.reset) };
-  }
+  if (!rateLimit.success) return actionError(getRateLimitMessage(rateLimit.reset));
 
   try {
     const user = await prisma.user.findUnique({
@@ -45,12 +43,10 @@ export async function changePassword(
       select: { email: true, password: true },
     });
     // OAuth-only accounts have no password to change.
-    if (!user?.password) {
-      return { success: false, data: null, error: "This account doesn't use a password." };
-    }
+    if (!user?.password) return actionError("This account doesn't use a password.");
 
     const valid = await verifyPassword(parsed.data.currentPassword, user.password);
-    if (!valid) return { success: false, data: null, error: "Current password is incorrect" };
+    if (!valid) return actionError("Current password is incorrect");
 
     const passwordHash = await hashPassword(parsed.data.password);
     await prisma.$transaction([
@@ -63,7 +59,7 @@ export async function changePassword(
     return { success: true, data: null, error: null };
   } catch (error) {
     console.error("Change password failed:", error);
-    return { success: false, data: null, error: GENERIC_ERROR };
+    return actionError(GENERIC_ERROR);
   }
 }
 
@@ -71,13 +67,12 @@ export type DeleteAccountResult = ActionResult;
 
 // Used with useActionState, which also passes the previous state; it isn't needed here.
 export async function deleteAccount(): Promise<DeleteAccountResult> {
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+  const userId = await getSessionUserId();
+  if (!userId) return actionError(SIGNED_OUT_ERROR);
 
   try {
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
-    if (!user) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+    if (!user) return actionError(SIGNED_OUT_ERROR);
     const fileKeys = await getUserFileKeys(userId);
 
     await prisma.$transaction([
@@ -95,7 +90,7 @@ export async function deleteAccount(): Promise<DeleteAccountResult> {
     await deleteR2ObjectsQuietly(fileKeys);
   } catch (error) {
     console.error("Delete account failed:", error);
-    return { success: false, data: null, error: GENERIC_ERROR };
+    return actionError(GENERIC_ERROR);
   }
 
   // Redirects, so nothing after this runs.

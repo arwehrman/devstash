@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createFileItem } from "@/lib/db/items";
 import { deleteR2ObjectsQuietly, putR2Object } from "@/lib/r2";
 import { buildFileKey, checkUpload, isFileItemType, sanitizeFileName } from "@/lib/uploads";
+import { getFirstIssueMessage } from "@/lib/validations/errors";
 import { UPLOAD_ITEM_SCHEMA } from "@/lib/validations/items";
 
 export type UploadItemResult =
@@ -30,7 +31,7 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
     description: formData.get("description"),
     tags: formData.getAll("tags"),
   });
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid input");
+  if (!parsed.success) return fail(getFirstIssueMessage(parsed.error));
 
   const fileName = sanitizeFileName(file.name);
   const check = checkUpload(typeName, { name: fileName, size: file.size, type: file.type });
