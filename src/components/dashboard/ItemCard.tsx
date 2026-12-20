@@ -5,6 +5,7 @@ import { CopyButton } from "@/components/editor/CopyButton";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
+import { toItemSummary } from "@/lib/items";
 import type { DashboardItem } from "@/types/items";
 
 interface ItemCardProps {
@@ -19,7 +20,7 @@ export function ItemCard({ item }: ItemCardProps) {
       className="relative flex items-start gap-4 rounded-xl border border-l-2 bg-card p-4 transition-colors hover:bg-muted/40"
       style={{ borderLeftColor: color }}
     >
-      <OpenItemButton item={item} />
+      <OpenItemButton item={toItemSummary(item)} />
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
         {createElement(getItemTypeIcon(item.type.icon), {
           className: "size-4",

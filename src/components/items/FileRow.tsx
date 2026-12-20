@@ -5,6 +5,7 @@ import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { buttonVariants } from "@/components/ui/button";
 import { formatShortDate } from "@/lib/dashboard";
 import { getFileIcon } from "@/lib/file-icons";
+import { toItemSummary } from "@/lib/items";
 import { formatFileSize } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
 import type { ItemListEntry } from "@/types/items";
@@ -65,7 +66,7 @@ export function FileRow({ item }: FileRowProps) {
         </a>
       )}
 
-      <OpenItemButton item={item} className="rounded-lg" />
+      <OpenItemButton item={toItemSummary(item)} className="rounded-lg" />
     </li>
   );
 }

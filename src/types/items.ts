@@ -9,7 +9,8 @@ export interface ItemTypeWithCount extends DashboardItemType {
   count: number;
 }
 
-export interface DashboardItem {
+// The card fields the item drawer shows while the full item loads.
+export interface ItemSummary {
   id: string;
   title: string;
   description: string | null;
@@ -18,6 +19,9 @@ export interface DashboardItem {
   createdAt: Date;
   type: DashboardItemType;
   tags: string[];
+}
+
+export interface DashboardItem extends ItemSummary {
   // What the card's quick copy button copies: text content or the link URL. Null for files.
   copyText: string | null;
 }
@@ -36,7 +40,7 @@ export interface ItemCollectionSummary {
   name: string;
 }
 
-export interface ItemDetail extends DashboardItem {
+export interface ItemDetail extends ItemSummary {
   contentType: "TEXT" | "FILE" | "URL";
   content: string | null;
   url: string | null;

@@ -138,7 +138,6 @@ export async function getItemDetail(
   return {
     ...rest,
     tags: tags.map(({ tag }) => tag.name),
-    copyText: getItemCopyText(rest),
     collections: collections.map(({ collection }) => collection),
   };
 }

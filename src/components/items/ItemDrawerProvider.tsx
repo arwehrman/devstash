@@ -5,10 +5,10 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import { ItemDrawer } from "@/components/items/ItemDrawer";
 import { parseItemDetail, type ItemDetailJson } from "@/lib/items";
 import type { ActionResult } from "@/types/actions";
-import type { DashboardItem, ItemDetail, ItemDrawerStatus } from "@/types/items";
+import type { ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
 
 interface ItemDrawerContextValue {
-  openItem: (item: DashboardItem) => void;
+  openItem: (item: ItemSummary) => void;
 }
 
 const ItemDrawerContext = createContext<ItemDrawerContextValue | null>(null);
@@ -22,14 +22,14 @@ export function useItemDrawer() {
 // Holds the drawer state for the server-rendered pages inside the dashboard shell.
 export function ItemDrawerProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [summary, setSummary] = useState<DashboardItem | null>(null);
+  const [summary, setSummary] = useState<ItemSummary | null>(null);
   const [detail, setDetail] = useState<ItemDetail | null>(null);
   const [status, setStatus] = useState<ItemDrawerStatus>("loading");
   const [editing, setEditing] = useState(false);
   const requestRef = useRef<AbortController | null>(null);
   const openItemIdRef = useRef<string | null>(null);
 
-  const openItem = useCallback(async (item: DashboardItem) => {
+  const openItem = useCallback(async (item: ItemSummary) => {
     // A newer click wins over a request still in flight.
     requestRef.current?.abort();
     const controller = new AbortController();

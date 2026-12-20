@@ -2,11 +2,20 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Stop sending each card's copy text twice (code-scanner audit finding, 2026-12-20). Every card passed its whole item, including `copyText` (up to 100,000 characters), to the client `OpenItemButton`, and again to `CopyButton`. `ItemDetail` also carried `copyText` next to `content`/`url`.
+
+- New `ItemSummary` type (the fields the drawer shows while the full item loads); `DashboardItem` and `ItemDetail` extend it
+- `toItemSummary` in `src/lib/items.ts` picks those fields; `ItemCard`, `ImageCard` and `FileRow` pass it to `OpenItemButton`, so copy text and file fields aren't sent with the open button
+- The drawer, its provider and `ItemActionBar` take `ItemSummary`
+- `getItemDetail` no longer returns `copyText`; the drawer's Copy already uses `getItemCopyText(detail)`
+
 ## Notes
+
+- The card's `CopyButton` still gets the full text, so each card carries its content once (no pagination yet).
 
 ## History
 

@@ -1,5 +1,5 @@
 import { canServeInline, getContentTypeForKey, isFileItemType } from "@/lib/uploads";
-import type { ItemDetail } from "@/types/items";
+import type { ItemDetail, ItemSummary } from "@/types/items";
 
 // Data that passed the schema but doesn't fit the item's type, e.g. a link with no URL.
 // The message is safe to show to the user.
@@ -17,6 +17,13 @@ export function parseItemDetail(json: ItemDetailJson): ItemDetail {
     createdAt: new Date(json.createdAt),
     updatedAt: new Date(json.updatedAt),
   };
+}
+
+// Picks the drawer's summary fields from a card's item. Built field by field so the card's
+// copy text and file fields aren't sent to the browser a second time with the open button.
+export function toItemSummary(item: ItemSummary): ItemSummary {
+  const { id, title, description, isFavorite, isPinned, createdAt, type, tags } = item;
+  return { id, title, description, isFavorite, isPinned, createdAt, type, tags };
 }
 
 // Only http(s) URLs are safe to put in an href; anything else (e.g. `javascript:`) shows as text.

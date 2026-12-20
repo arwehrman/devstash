@@ -2,10 +2,11 @@
 
 import { useItemDrawer } from "@/components/items/ItemDrawerProvider";
 import { cn } from "@/lib/utils";
-import type { DashboardItem } from "@/types/items";
+import type { ItemSummary } from "@/types/items";
 
 interface OpenItemButtonProps {
-  item: DashboardItem;
+  // Only the summary: everything passed here is serialized into the page for each card.
+  item: ItemSummary;
   className?: string;
 }
 

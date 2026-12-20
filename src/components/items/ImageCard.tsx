@@ -4,6 +4,7 @@ import { Pin, Star } from "lucide-react";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
+import { toItemSummary } from "@/lib/items";
 import type { ItemListEntry } from "@/types/items";
 
 interface ImageCardProps {
@@ -59,7 +60,7 @@ export function ImageCard({ item }: ImageCardProps) {
 
       {/* Last so it stays above the transformed thumbnail and catches the click. The card clips
           its overflow, so the focus ring is drawn inside the button's edges. */}
-      <OpenItemButton item={item} className="focus-visible:ring-inset" />
+      <OpenItemButton item={toItemSummary(item)} className="focus-visible:ring-inset" />
     </article>
   );
 }

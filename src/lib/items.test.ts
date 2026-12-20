@@ -12,6 +12,7 @@ import {
   isSafeHttpUrl,
   parseItemDetail,
   parseTagInput,
+  toItemSummary,
   type ItemDetailJson,
 } from "@/lib/items";
 
@@ -25,7 +26,6 @@ const ITEM_JSON: ItemDetailJson = {
   updatedAt: "2024-01-16T12:30:00.000Z",
   type: { id: "type-1", name: "snippet", icon: "Code", color: "#3b82f6" },
   tags: ["react"],
-  copyText: "const x = 1;",
   contentType: "TEXT",
   content: "const x = 1;",
   url: null,
@@ -49,6 +49,27 @@ describe("parseItemDetail", () => {
       ...ITEM_JSON,
       createdAt: new Date(ITEM_JSON.createdAt),
       updatedAt: new Date(ITEM_JSON.updatedAt),
+    });
+  });
+});
+
+describe("toItemSummary", () => {
+  it("keeps only the drawer's summary fields", () => {
+    const item = {
+      ...parseItemDetail(ITEM_JSON),
+      copyText: "const x = 1;",
+      downloadUrl: "/api/items/item-1/download",
+    };
+
+    expect(toItemSummary(item)).toEqual({
+      id: "item-1",
+      title: "useAuth Hook",
+      description: null,
+      isFavorite: false,
+      isPinned: false,
+      createdAt: new Date("2024-01-15T10:00:00.000Z"),
+      type: { id: "type-1", name: "snippet", icon: "Code", color: "#3b82f6" },
+      tags: ["react"],
     });
   });
 });

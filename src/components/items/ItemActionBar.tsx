@@ -7,10 +7,10 @@ import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { Button } from "@/components/ui/button";
 import { getItemCopyText } from "@/lib/items";
 import { cn } from "@/lib/utils";
-import type { DashboardItem, ItemDetail } from "@/types/items";
+import type { ItemDetail, ItemSummary } from "@/types/items";
 
 interface ItemActionBarProps {
-  item: DashboardItem;
+  item: ItemSummary;
   detail: ItemDetail | null;
   onEdit: () => void;
   onDeleted: (itemId: string) => void;

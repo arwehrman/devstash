@@ -31,12 +31,12 @@ import {
 } from "@/lib/items";
 import { formatFileSize } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
-import type { DashboardItem, ItemDetail, ItemDrawerStatus } from "@/types/items";
+import type { ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
 
 interface ItemDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  summary: DashboardItem | null;
+  summary: ItemSummary | null;
   detail: ItemDetail | null;
   status: ItemDrawerStatus;
   editing: boolean;
