@@ -1,44 +1,12 @@
-# Current Feature: File Upload with Cloudflare R2
+# Current Feature
 
 ## Status
 
-In Progress
+Completed
 
 ## Goals
 
-- Upload API route that stores files and images in Cloudflare R2
-- Prisma/database functions stay in `src/lib/db/items.ts`
-- `FileUpload` component with drag-and-drop and an upload progress indicator
-- The New Item dialog uses `FileUpload` for the file and image types (added to the creatable types)
-- Files are deleted from R2 when their item is deleted
-- Download proxy API route (avoids CORS issues)
-- Download button in `ItemDrawer` for file types
-- The drawer shows an image preview for images and file info (name, size) for files
-- File type and size limits are enforced on both client and server
-
 ## Notes
-
-Spec: `context/features/file-image-spec.md`
-
-File constraints:
-
-| Type   | Max Size | Extensions                                                                       |
-| ------ | -------- | -------------------------------------------------------------------------------- |
-| Images | 5 MB     | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`                                 |
-| Files  | 10 MB    | `.pdf`, `.txt`, `.md`, `.json`, `.yaml`, `.yml`, `.xml`, `.csv`, `.toml`, `.ini` |
-
-Allowed MIME types:
-
-- Images: `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/svg+xml`
-- Files: `application/pdf`, `text/plain` (also `.ini`), `text/markdown`, `application/json`, `application/x-yaml`, `text/yaml`, `application/xml`, `text/xml`, `text/csv`, `application/toml`
-
-Context:
-
-- `Item` already has `fileUrl` (R2 key/URL), `fileName` and `fileSize`, and `ContentType.FILE`, so no migration should be needed.
-- File and image are currently excluded from `CREATABLE_ITEM_TYPE_NAMES` in `src/lib/items.ts` and marked PRO in the sidebar. The spec doesn't mention Pro gating (the overview says Free gets image uploads, Pro gets file uploads).
-- The project overview's upload flow uses presigned PUT URLs; the spec asks for an upload API route. Decide which at start.
-- SVG uploads can carry scripts: serve them as downloads or with a safe content type rather than inline from our origin.
-- R2 credentials (account id, access key, secret, bucket) need new env vars, also on Vercel.
 
 ## History
 
@@ -70,3 +38,4 @@ Context:
 - 2026-12-13: Item drawer initial focus fixed. Opening the item drawer focused the first enabled action, which could be the destructive Delete button (found during a Playwright CRUD test). `ItemDrawer` now passes Base UI's `initialFocus` to `SheetContent`, pointing at the drawer's Close button (`[data-slot="sheet-close"]`) and falling back to the default behavior if it isn't found; the shared `sheet.tsx` is unchanged. Verified in the browser: Close is focused when opened by mouse or keyboard, Tab stays in the drawer, and Escape closes it and returns focus to the card.
 - 2026-12-19: Code editor completed. Installed `@monaco-editor/react` (with `monaco-editor` for types) and added `CodeEditor` (`src/components/editor/CodeEditor.tsx`): a Monaco editor with a macOS-style header (red/yellow/green dots, the language and a copy button), a `devstash-dark` theme matching the dark card color (`bg-card` on the wrapper, `#171717` in the theme) and a thin scrollbar. It grows with its content up to 400px (`clampEditorHeight`), then scrolls; read-only can shrink to one line and edit mode starts at 160px. Snippet and command content uses it read-only in the item drawer and editable in the drawer's edit form and the New Item dialog (`isCodeItemType` in `src/lib/items.ts`); notes and prompts keep the textarea and plain block. `getMonacoLanguage` (`src/lib/code-editor.ts`) maps common names like `ts`, `bash` and `yml` to Monaco ids, and `getCodeFallbackLanguage` uses shell for commands without a language. Suggestion popups are off so Escape can't close the dialog while dismissing one, and the mouse wheel passes to the drawer at the editor's ends. `ItemFormField`'s `htmlFor` is now optional so the Content label doesn't point at a missing textarea. Tests cover the new helpers (97 total). Verified in the browser: the 400px cap on a long snippet, a one-line command, creating and editing a command (shell fallback label, content saved), prompts unchanged, no console errors. Also ignored `.playwright-mcp` and `.claude/settings.json`. Not done yet: Monaco loads from the jsDelivr CDN (an outside dependency that a strict CSP would block), Escape in the editor still closes the dialog or drawer and discards edits as the textarea did, clicking the Content label doesn't focus the editor, and Tab indents instead of moving focus (Ctrl+M toggles).
 - 2026-12-19: Markdown editor completed. Installed `react-markdown` 10 and `remark-gfm` 4 and added `MarkdownEditor` (`src/components/editor/MarkdownEditor.tsx`) for note and prompt content: Write and Preview tabs (arrow keys switch them), a copy button and a "markdown" label in a header matching `CodeEditor`, and `CodeEditor`'s colors (`bg-card`) rather than the spec's `#1e1e1e`/`#2d2d2d`. Edit mode opens on Write in a borderless textarea that starts at 160px and grows to 400px (`field-sizing-content`), then scrolls; read-only shows only the preview, which also stops at 400px. It replaces the textarea in the New Item dialog and the drawer's edit form (the Content label still points at the textarea) and the plain block in the drawer view. Snippets and commands keep `CodeEditor`. Preview styles are a `.markdown-preview` class in `globals.css` (headings with dividers on h1/h2, inline and block code, nested and ordered lists, GFM task lists and tables, blockquotes with a blue left border, blue links). Raw HTML shows as text, react-markdown's default URL transform empties unsafe links like `javascript:`, and links open in a new tab with `noopener noreferrer`. Moved `CopyButton` out of `CodeEditor` into its own file so both editors share it. No new unit tests (component-only change; 97 total). Verified in the browser: creating a note with every element type, the stripped `javascript:` link and the unexecuted `<script>`, the read-only drawer view, the 400px limit, editing and saving, and no console errors. Not done yet: prompts and the mobile layout weren't checked in the browser, images in Markdown load from any site, focusing a tab shows both the tab's and the editor's focus rings, and browsers without `field-sizing` show a fixed 160px textarea.
+- 2026-12-20: File and image uploads completed. Installed `@aws-sdk/client-s3` and added `src/lib/r2.ts` (S3 client for R2 from `R2_ACCOUNT_ID`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`/`R2_BUCKET_NAME`; put, streaming get, and deletes in batches of 100 because R2 rejects more than 128 keys). Files go through the app rather than presigned URLs, and there's no Pro gating yet. File and image are now in the New Item dialog (`CREATABLE_ITEM_TYPE_NAMES`), which shows a `FileUpload` drop zone (drag-and-drop or browse, image preview, name and size, progress bar) and posts multipart form data with XHR (`postUpload` in `src/lib/upload-request.ts`, 2-minute timeout) to `POST /api/items/upload`. The route requires `Content-Length` (411 without it, 413 over the limit) before reading the body, then `uploadFileItem` (`src/lib/item-uploads.ts`) validates the fields (`UPLOAD_ITEM_SCHEMA`) and the file, stores it at `users/<userId>/<uuid>.<ext>` and creates the item with `createFileItem`, deleting the object if that fails. Shared rules in `src/lib/uploads.ts`: images up to 5 MB (png, jpg, jpeg, gif, webp, svg), files up to 10 MB (pdf, txt, md, json, yaml, yml, xml, csv, toml, ini); the extension decides the stored content type and an empty or generic browser MIME type is accepted; file names are sanitized. `CREATE_ITEM_SCHEMA` rejects file and image types. `GET /api/items/[id]/download` streams the owner's file (`getItemFile`) as an attachment with `nosniff`, a sandbox CSP and an RFC 6266 filename; `?inline=1` only works for PNG, JPEG, GIF and WebP, so SVG is never shown inline. The drawer shows an image preview (not for SVG), the file name and size, and a Download button. Deleting an item deletes its R2 object (`deleteItem` in `src/lib/db/items.ts` now returns the file key), and deleting an account deletes all the user's objects (`getUserFileKeys`); R2 failures there are logged, not shown. The type picker now has 4 columns, and `.gitignore` now ignores only `.env` and `.env.production` so `.env.example` (with the R2 variables) is committed. Tests cover the rules, upload handler, response parsing, queries, schemas and both delete actions (153 total). Verified in the browser against the R2 bucket: the 5 MB client check, uploading a PNG (preview, drawer, download headers), SVG, TOML and a non-ASCII `.md` name, server rejections (wrong extension, fake PNG, over 10 MB, wrong type, empty title), 411/413/401 with curl, and deleting each item (bucket empty afterwards). Not done yet: Vercel rejects bodies over about 4.5 MB, so files from 4.5 to 10 MB will fail there (presigned uploads would fix it); the R2 env vars need setting on Vercel and `R2_PUBLIC_URL` isn't used; there's no upload rate limit; the progress bar, the timeout, editing a file item and the mobile layout weren't checked in the browser; dropping several files silently uses the first; sizes show as "5.0 MB"; and a future `.env.local` wouldn't be git-ignored.
