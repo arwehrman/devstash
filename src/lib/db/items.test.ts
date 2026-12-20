@@ -200,6 +200,8 @@ describe("getItemsByType", () => {
     type: { id: `type-${typeName}`, name: typeName, icon: null, color: null },
     tags: [{ tag: { name: "design" } }],
     fileUrl,
+    fileName: fileUrl ? `${id}.file` : null,
+    fileSize: fileUrl ? 2048 : null,
   });
 
   it("scopes the query to the user and type, newest first", async () => {
@@ -227,5 +229,23 @@ describe("getItemsByType", () => {
     expect(png.tags).toEqual(["design"]);
     expect(png).not.toHaveProperty("fileUrl");
     expect(svg.thumbnailUrl).toBeNull();
+  });
+
+  it("adds the file name, size and download URL for items with a file", async () => {
+    vi.mocked(prisma.item.findMany).mockResolvedValue([
+      row("a", "file", "users/user-1/a.pdf"),
+      row("b", "file", null),
+    ] as never);
+
+    const [withFile, withoutFile] = await getItemsByType("user-1", "type-file");
+
+    expect(withFile).toMatchObject({
+      fileName: "a.file",
+      fileSize: 2048,
+      downloadUrl: "/api/items/a/download",
+      thumbnailUrl: null,
+    });
+    expect(withFile).not.toHaveProperty("fileUrl");
+    expect(withoutFile).toMatchObject({ fileName: null, fileSize: null, downloadUrl: null });
   });
 });

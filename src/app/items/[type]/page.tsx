@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ItemCard } from "@/components/dashboard/ItemCard";
+import { FileRow } from "@/components/items/FileRow";
 import { ImageCard } from "@/components/items/ImageCard";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { formatTypeName, getTypeNameFromSlug } from "@/lib/dashboard";
@@ -29,6 +30,7 @@ export default async function ItemsByTypePage({ params }: PageProps<"/items/[typ
   const items = await getItemsByType(user.id, itemType.id);
   const title = formatTypeName(itemType.name);
   const isImageGallery = itemType.name === "image";
+  const isFileList = itemType.name === "file";
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
@@ -50,6 +52,12 @@ export default async function ItemsByTypePage({ params }: PageProps<"/items/[typ
             <ImageCard key={item.id} item={item} />
           ))}
         </div>
+      ) : isFileList ? (
+        <ul className="flex flex-col rounded-xl border bg-card p-1.5">
+          {items.map((item) => (
+            <FileRow key={item.id} item={item} />
+          ))}
+        </ul>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {items.map((item) => (

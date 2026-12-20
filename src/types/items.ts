@@ -20,9 +20,13 @@ export interface DashboardItem {
   tags: string[];
 }
 
-// An item in the /items/[type] list. Image items get an inline thumbnail URL when one can be shown.
+// An item in the /items/[type] list. Image items get an inline thumbnail URL when one can be shown,
+// and items with an uploaded file get its name, size and download URL.
 export interface ItemListEntry extends DashboardItem {
   thumbnailUrl: string | null;
+  fileName: string | null;
+  fileSize: number | null;
+  downloadUrl: string | null;
 }
 
 export interface ItemCollectionSummary {

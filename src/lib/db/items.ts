@@ -1,5 +1,10 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { getEditableItemFields, getImageThumbnailUrl, getItemContentType } from "@/lib/items";
+import {
+  getEditableItemFields,
+  getImageThumbnailUrl,
+  getItemContentType,
+  getItemDownloadUrl,
+} from "@/lib/items";
 import { prisma } from "@/lib/prisma";
 import type { CreateItemData, UpdateItemData, UploadItemData } from "@/lib/validations/items";
 import type {
@@ -72,16 +77,20 @@ export async function getItemsByType(
   const items = await prisma.item.findMany({
     where: { userId, typeId },
     orderBy: { createdAt: "desc" },
-    select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true },
+    select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true, fileName: true, fileSize: true },
   });
 
-  return items.map(({ fileUrl, ...item }) => ({
+  // The R2 key stays on the server; the client only gets URLs built from the item id.
+  return items.map(({ fileUrl, fileName, fileSize, ...item }) => ({
     ...toDashboardItem(item),
     thumbnailUrl: getImageThumbnailUrl({
       id: item.id,
       typeName: item.type.name,
       fileKey: fileUrl,
     }),
+    fileName,
+    fileSize,
+    downloadUrl: fileUrl ? getItemDownloadUrl(item.id) : null,
   }));
 }
 
