@@ -2,8 +2,10 @@
 
 import { auth, signOut } from "@/auth";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
+import { getUserFileKeys } from "@/lib/db/items";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { CHANGE_PASSWORD_SCHEMA } from "@/lib/validations/auth";
 import { PASSWORD_RESET_PREFIX } from "@/lib/verification-tokens";
 import type { ActionResult } from "@/types/actions";
@@ -69,6 +71,7 @@ export async function deleteAccount(): Promise<DeleteAccountResult> {
   try {
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
     if (!user) return { success: false, data: null, error: SIGNED_OUT_ERROR };
+    const fileKeys = await getUserFileKeys(userId);
 
     await prisma.$transaction([
       // Verification and reset tokens aren't linked to the user, so the cascade doesn't remove them.
@@ -81,6 +84,8 @@ export async function deleteAccount(): Promise<DeleteAccountResult> {
       // Collections, tags, custom types, accounts and sessions cascade.
       prisma.user.delete({ where: { id: userId } }),
     ]);
+    // Uploaded files are removed once the account is gone; a failure is only logged.
+    await deleteR2ObjectsQuietly(fileKeys);
   } catch (error) {
     console.error("Delete account failed:", error);
     return { success: false, data: null, error: GENERIC_ERROR };

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The action is tested with auth and the item query mocked, so no database or session is needed.
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db/items", () => ({ createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn() }));
+vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 
 const { auth } = await import("@/auth");
 const {
@@ -10,6 +11,7 @@ const {
   updateItem: updateItemQuery,
   deleteItem: deleteItemQuery,
 } = await import("@/lib/db/items");
+const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
 const { createItem, updateItem, deleteItem } = await import("./items");
 
 const ITEM = { id: "item-1", title: "Updated" } as never;
@@ -57,6 +59,18 @@ describe("updateItem", () => {
     expect(result).toEqual({ success: true, data: ITEM, error: null });
   });
 
+  it("doesn't touch R2 for items without a file", async () => {
+    await deleteItem("item-1");
+    expect(deleteR2ObjectsQuietly).not.toHaveBeenCalled();
+  });
+
+  it("deletes the item's file from R2", async () => {
+    vi.mocked(deleteItemQuery).mockResolvedValue({ fileKey: "users/user-1/a.png" });
+    const result = await deleteItem("item-1");
+    expect(deleteR2ObjectsQuietly).toHaveBeenCalledWith(["users/user-1/a.png"]);
+    expect(result.success).toBe(true);
+  });
+
   it("returns not found when the item isn't the user's", async () => {
     vi.mocked(updateItemQuery).mockResolvedValue(null);
     const result = await updateItem("item-1", input);
@@ -78,7 +92,7 @@ describe("updateItem", () => {
 describe("deleteItem", () => {
   beforeEach(() => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
-    vi.mocked(deleteItemQuery).mockResolvedValue(true);
+    vi.mocked(deleteItemQuery).mockResolvedValue({ fileKey: null });
   });
 
   it("requires a signed-in user", async () => {
@@ -107,8 +121,20 @@ describe("deleteItem", () => {
     expect(result).toEqual({ success: true, data: { id: "item-1" }, error: null });
   });
 
+  it("doesn't touch R2 for items without a file", async () => {
+    await deleteItem("item-1");
+    expect(deleteR2ObjectsQuietly).not.toHaveBeenCalled();
+  });
+
+  it("deletes the item's file from R2", async () => {
+    vi.mocked(deleteItemQuery).mockResolvedValue({ fileKey: "users/user-1/a.png" });
+    const result = await deleteItem("item-1");
+    expect(deleteR2ObjectsQuietly).toHaveBeenCalledWith(["users/user-1/a.png"]);
+    expect(result.success).toBe(true);
+  });
+
   it("returns not found when the item isn't the user's", async () => {
-    vi.mocked(deleteItemQuery).mockResolvedValue(false);
+    vi.mocked(deleteItemQuery).mockResolvedValue(null);
     const result = await deleteItem("item-1");
     expect(result).toEqual({ success: false, data: null, error: "This item no longer exists." });
   });
@@ -162,9 +188,10 @@ describe("createItem", () => {
     expect(createItemQuery).not.toHaveBeenCalled();
   });
 
-  it("rejects types that can't be created yet", async () => {
+  it("rejects file items, which are created through the upload route", async () => {
     const result = await createItem({ ...createInput, typeName: "file" });
-    expect(result).toEqual({ success: false, data: null, error: "Choose an item type" });
+    expect(result).toEqual({ success: false, data: null, error: "Upload a file to create this item" });
+    expect(createItemQuery).not.toHaveBeenCalled();
   });
 
   it("creates the item for the signed-in user and returns its id", async () => {

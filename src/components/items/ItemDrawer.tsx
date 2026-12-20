@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useRef } from "react";
-import { Tag } from "lucide-react";
+import { Download, FileIcon, Tag } from "lucide-react";
 
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
@@ -13,6 +13,7 @@ import {
   Section,
 } from "@/components/items/ItemSections";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -23,6 +24,7 @@ import {
 import { formatTypeName } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
 import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
+import { canServeInline, formatFileSize, getContentTypeForKey } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
 import type { DashboardItem, ItemDetail, ItemDrawerStatus } from "@/types/items";
 
@@ -174,17 +176,8 @@ function ItemContent({ item }: { item: ItemDetail }) {
     );
   }
 
-  if (item.contentType === "FILE" && item.fileName) {
-    return (
-      <Section title="File">
-        <p className="text-sm">
-          {item.fileName}
-          {item.fileSize !== null && (
-            <span className="text-muted-foreground"> · {formatFileSize(item.fileSize)}</span>
-          )}
-        </p>
-      </Section>
-    );
+  if (item.contentType === "FILE" && item.fileUrl) {
+    return <ItemFile item={item} fileKey={item.fileUrl} />;
   }
 
   if (item.contentType === "TEXT" && item.content) {
@@ -212,6 +205,49 @@ function ItemContent({ item }: { item: ItemDetail }) {
   return null;
 }
 
+// Image preview (PNG, JPEG, GIF, WebP; SVG is only downloaded), file name, size and Download.
+function ItemFile({ item, fileKey }: { item: ItemDetail; fileKey: string }) {
+  const fileUrl = `/api/items/${encodeURIComponent(item.id)}/download`;
+  const showPreview = item.type.name === "image" && canServeInline(getContentTypeForKey(fileKey));
+  const fileName = item.fileName ?? "file";
+
+  return (
+    <Section title={item.type.name === "image" ? "Image" : "File"}>
+      {showPreview && (
+        <div className="flex justify-center overflow-hidden rounded-lg border bg-muted/30">
+          {/* Served by an authenticated route, which the image optimizer can't fetch. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${fileUrl}?inline=1`}
+            alt={item.title}
+            className="max-h-96 w-auto object-contain"
+          />
+        </div>
+      )}
+      <div className="flex items-center gap-3 rounded-lg border p-3">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+          <FileIcon className="size-5 text-muted-foreground" aria-hidden />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{fileName}</p>
+          {item.fileSize !== null && (
+            <p className="text-xs text-muted-foreground">{formatFileSize(item.fileSize)}</p>
+          )}
+        </div>
+        <a
+          href={fileUrl}
+          download={fileName}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+          aria-label={`Download ${fileName}`}
+        >
+          <Download />
+          Download
+        </a>
+      </div>
+    </Section>
+  );
+}
+
 function ItemDrawerSkeleton() {
   return (
     <div className="flex animate-pulse flex-col gap-6" aria-busy="true" aria-label="Loading item">
@@ -230,10 +266,4 @@ function ItemDrawerSkeleton() {
       </div>
     </div>
   );
-}
-
-function formatFileSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

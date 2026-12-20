@@ -130,15 +130,19 @@ describe("getItemContentType", () => {
     expect(getItemContentType("link")).toBe("URL");
   });
 
-  it("stores the other creatable types as text", () => {
-    for (const name of CREATABLE_ITEM_TYPE_NAMES.filter((name) => name !== "link")) {
-      expect(getItemContentType(name), name).toBe("TEXT");
-    }
+  it("stores files and images as file items", () => {
+    expect(getItemContentType("file")).toBe("FILE");
+    expect(getItemContentType("image")).toBe("FILE");
   });
 
-  it("doesn't offer file or image types", () => {
-    expect(CREATABLE_ITEM_TYPE_NAMES).not.toContain("file");
-    expect(CREATABLE_ITEM_TYPE_NAMES).not.toContain("image");
+  it("stores the other creatable types as text", () => {
+    const textTypes = CREATABLE_ITEM_TYPE_NAMES.filter(
+      (name) => !["link", "file", "image"].includes(name)
+    );
+    expect(textTypes).toEqual(["snippet", "prompt", "command", "note"]);
+    for (const name of textTypes) {
+      expect(getItemContentType(name), name).toBe("TEXT");
+    }
   });
 });
 

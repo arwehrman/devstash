@@ -4,17 +4,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/auth", () => ({ auth: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: vi.fn(), update: vi.fn() },
+    user: { findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
     verificationToken: { deleteMany: vi.fn() },
+    item: { deleteMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
 vi.mock("@/lib/password", () => ({ hashPassword: vi.fn(), verifyPassword: vi.fn() }));
+vi.mock("@/lib/db/items", () => ({ getUserFileKeys: vi.fn() }));
+vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 
-const { auth } = await import("@/auth");
+const { auth, signOut } = await import("@/auth");
 const { prisma } = await import("@/lib/prisma");
 const { hashPassword, verifyPassword } = await import("@/lib/password");
-const { changePassword } = await import("./profile");
+const { getUserFileKeys } = await import("@/lib/db/items");
+const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
+const { changePassword, deleteAccount } = await import("./profile");
 
 const EMPTY_STATE = { success: false, data: null, error: null };
 
@@ -93,5 +98,40 @@ describe("changePassword", () => {
     vi.mocked(prisma.$transaction).mockRejectedValue(new Error("db down"));
     const result = await changePassword(EMPTY_STATE, validForm());
     expect(result.error).toBe("Something went wrong. Please try again.");
+  });
+});
+
+describe("deleteAccount", () => {
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({ email: "a@b.co" } as never);
+    vi.mocked(getUserFileKeys).mockResolvedValue(["users/user-1/a.png"]);
+    vi.mocked(prisma.$transaction).mockResolvedValue([] as never);
+  });
+
+  it("requires a signed-in user", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+    const result = await deleteAccount();
+    expect(result.error).toBe("Your session has ended. Please sign in again.");
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("deletes the user's uploaded files after deleting the account, then signs out", async () => {
+    await deleteAccount();
+    expect(getUserFileKeys).toHaveBeenCalledWith("user-1");
+    expect(deleteR2ObjectsQuietly).toHaveBeenCalledWith(["users/user-1/a.png"]);
+    expect(vi.mocked(prisma.$transaction).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(deleteR2ObjectsQuietly).mock.invocationCallOrder[0]!
+    );
+    expect(signOut).toHaveBeenCalledWith({ redirectTo: "/sign-in?deleted=1" });
+  });
+
+  it("keeps the files when the account delete fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(prisma.$transaction).mockRejectedValue(new Error("db down"));
+    const result = await deleteAccount();
+    expect(result.error).toBe("Something went wrong. Please try again.");
+    expect(deleteR2ObjectsQuietly).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
   });
 });

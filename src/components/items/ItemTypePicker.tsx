@@ -16,7 +16,7 @@ export function ItemTypePicker({ types, value, onChange, disabled }: ItemTypePic
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
       <legend className="mb-2 text-sm font-medium">Type</legend>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {types.map((type) => (
           <label
             key={type.id}

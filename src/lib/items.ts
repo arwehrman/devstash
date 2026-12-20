@@ -1,3 +1,4 @@
+import { isFileItemType } from "@/lib/uploads";
 import type { ItemDetail } from "@/types/items";
 
 // JSON turns dates into strings; ItemDetail from the API route comes back in this shape.
@@ -54,14 +55,26 @@ export function getCodeFallbackLanguage(typeName: string): string {
   return typeName === "command" ? "shell" : "plaintext";
 }
 
-// Types that can be created from the New Item dialog. File and image need uploads, which come later.
-export const CREATABLE_ITEM_TYPE_NAMES = ["snippet", "prompt", "command", "note", "link"] as const;
+// Types that can be created from the New Item dialog, in the sidebar's order.
+// File and image items are created through the upload route, the rest through createItem.
+export const CREATABLE_ITEM_TYPE_NAMES = [
+  "snippet",
+  "prompt",
+  "command",
+  "note",
+  "file",
+  "image",
+  "link",
+] as const;
 
 export type CreatableItemTypeName = (typeof CREATABLE_ITEM_TYPE_NAMES)[number];
 
-// The stored content type for a creatable item type: links hold a URL, the rest hold text.
-export function getItemContentType(typeName: CreatableItemTypeName): "TEXT" | "URL" {
-  return URL_TYPE_NAMES.has(typeName) ? "URL" : "TEXT";
+// The stored content type for a creatable item type: links hold a URL, files and images
+// an uploaded file, the rest text.
+export function getItemContentType(typeName: CreatableItemTypeName): "TEXT" | "FILE" | "URL" {
+  if (URL_TYPE_NAMES.has(typeName)) return "URL";
+  if (isFileItemType(typeName)) return "FILE";
+  return "TEXT";
 }
 
 // Turns the comma-separated tags input into a list, dropping blanks and exact duplicates.

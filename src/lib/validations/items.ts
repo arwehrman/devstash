@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CREATABLE_ITEM_TYPE_NAMES } from "@/lib/items";
+import { FILE_ITEM_TYPE_NAMES, isFileItemType } from "@/lib/uploads";
 
 // Optional text: missing, null or whitespace-only all become null.
 function optionalText(max: number, message: string, { trim = true } = {}) {
@@ -41,12 +42,28 @@ export type UpdateItemData = z.output<typeof UPDATE_ITEM_SCHEMA>;
 
 export const CREATE_ITEM_SCHEMA = UPDATE_ITEM_SCHEMA.extend({
   typeName: z.enum(CREATABLE_ITEM_TYPE_NAMES, { message: "Choose an item type" }),
-}).refine((data) => data.typeName !== "link" || data.url !== null, {
-  message: "URL is required",
-  path: ["url"],
-});
+})
+  .refine((data) => !isFileItemType(data.typeName), {
+    message: "Upload a file to create this item",
+    path: ["typeName"],
+  })
+  .refine((data) => data.typeName !== "link" || data.url !== null, {
+    message: "URL is required",
+    path: ["url"],
+  });
 
 export type CreateItemData = z.output<typeof CREATE_ITEM_SCHEMA>;
+
+// The form fields sent with an upload. Content, language and URL don't apply to files.
+export const UPLOAD_ITEM_SCHEMA = UPDATE_ITEM_SCHEMA.pick({
+  title: true,
+  description: true,
+  tags: true,
+}).extend({
+  typeName: z.enum(FILE_ITEM_TYPE_NAMES, { message: "Choose a file or image type" }),
+});
+
+export type UploadItemData = z.output<typeof UPLOAD_ITEM_SCHEMA>;
 
 // Item ids are cuids; this only rejects values that can't be one.
 export const ITEM_ID_SCHEMA = z.string().trim().min(1).max(100);

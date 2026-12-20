@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "./items";
+import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA, UPLOAD_ITEM_SCHEMA } from "./items";
 
 const valid = { title: "useDebounce", tags: [] };
 
@@ -78,10 +78,16 @@ describe("CREATE_ITEM_SCHEMA", () => {
     expect(data).toMatchObject({ typeName: "snippet", title: "Hook", description: null });
   });
 
-  it.each([["file"], ["image"], ["unknown"], [undefined]])("rejects the %s type", (typeName) => {
+  it.each([["unknown"], [undefined]])("rejects the %s type", (typeName) => {
     const result = CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toBe("Choose an item type");
+  });
+
+  it.each([["file"], ["image"]])("rejects %s items, which need an upload", (typeName) => {
+    const result = CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Upload a file to create this item");
   });
 
   it("requires a URL for links", () => {
@@ -102,5 +108,33 @@ describe("CREATE_ITEM_SCHEMA", () => {
 
   it("doesn't require a URL for other types", () => {
     expect(CREATE_ITEM_SCHEMA.safeParse({ ...valid, typeName: "note" }).success).toBe(true);
+  });
+});
+
+describe("UPLOAD_ITEM_SCHEMA", () => {
+  it("accepts file and image types with the shared title, description and tag rules", () => {
+    const data = UPLOAD_ITEM_SCHEMA.parse({
+      typeName: "image",
+      title: " Diagram ",
+      description: "",
+      tags: ["arch", " arch "],
+    });
+    expect(data).toEqual({ typeName: "image", title: "Diagram", description: null, tags: ["arch"] });
+  });
+
+  it("drops content, language and URL", () => {
+    const data = UPLOAD_ITEM_SCHEMA.parse({ ...valid, typeName: "file", content: "x", url: "https://a.b" });
+    expect(data).not.toHaveProperty("content");
+    expect(data).not.toHaveProperty("url");
+  });
+
+  it.each([["snippet"], ["link"], [undefined]])("rejects the %s type", (typeName) => {
+    const result = UPLOAD_ITEM_SCHEMA.safeParse({ ...valid, typeName });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Choose a file or image type");
+  });
+
+  it("requires a title", () => {
+    expect(UPLOAD_ITEM_SCHEMA.safeParse({ ...valid, typeName: "file", title: " " }).success).toBe(false);
   });
 });

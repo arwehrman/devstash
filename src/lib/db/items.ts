@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { getEditableItemFields, getItemContentType } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
-import type { CreateItemData, UpdateItemData } from "@/lib/validations/items";
+import type { CreateItemData, UpdateItemData, UploadItemData } from "@/lib/validations/items";
 import type {
   DashboardItem,
   DashboardItemType,
@@ -146,6 +146,60 @@ export async function createItem(userId: string, data: CreateItemData): Promise<
   });
 }
 
+export interface StoredFile {
+  key: string;
+  name: string;
+  size: number;
+}
+
+// Creates a file or image item for a file already stored in R2 (fileUrl holds its key).
+export async function createFileItem(
+  userId: string,
+  data: UploadItemData,
+  file: StoredFile
+): Promise<{ id: string }> {
+  const type = await getSystemItemTypeByName(data.typeName);
+  if (!type) throw new Error(`System item type "${data.typeName}" is missing`);
+
+  return prisma.item.create({
+    data: {
+      title: data.title,
+      description: data.description,
+      contentType: "FILE",
+      fileUrl: file.key,
+      fileName: file.name,
+      fileSize: file.size,
+      userId,
+      typeId: type.id,
+      tags: { create: toTagLinks(userId, data.tags) },
+    },
+    select: { id: true },
+  });
+}
+
+// The R2 key of the user's file or image item. Null when the item doesn't exist,
+// belongs to someone else or has no file.
+export async function getItemFile(
+  userId: string,
+  itemId: string
+): Promise<{ key: string; name: string } | null> {
+  const item = await prisma.item.findFirst({
+    where: { id: itemId, userId, contentType: "FILE" },
+    select: { fileUrl: true, fileName: true },
+  });
+  if (!item?.fileUrl) return null;
+  return { key: item.fileUrl, name: item.fileName ?? "file" };
+}
+
+// R2 keys of all the user's files, for cleaning up storage when the account is deleted.
+export async function getUserFileKeys(userId: string): Promise<string[]> {
+  const items = await prisma.item.findMany({
+    where: { userId, fileUrl: { not: null } },
+    select: { fileUrl: true },
+  });
+  return items.flatMap(({ fileUrl }) => fileUrl ?? []);
+}
+
 // Updates the user's item and returns the refreshed detail. Null when the item doesn't
 // exist or belongs to someone else. Type-specific fields that don't apply to the
 // item's type are left unchanged.
@@ -181,11 +235,23 @@ export async function updateItem(
   return getItemDetail(userId, itemId);
 }
 
-// Deletes the user's item. False when the item doesn't exist or belongs to someone else.
-// Its collection and tag links cascade; the tags themselves stay.
-export async function deleteItem(userId: string, itemId: string): Promise<boolean> {
+// Deletes the user's item and returns its R2 file key (null for items without a file),
+// so the caller can delete the file. Null when the item doesn't exist or belongs to
+// someone else. Its collection and tag links cascade; the tags themselves stay.
+export async function deleteItem(
+  userId: string,
+  itemId: string
+): Promise<{ fileKey: string | null } | null> {
+  const item = await prisma.item.findFirst({
+    where: { id: itemId, userId },
+    select: { fileUrl: true },
+  });
+  if (!item) return null;
+
+  // Still scoped to the user, and a delete that lost a race with another one counts as not found.
   const { count } = await prisma.item.deleteMany({ where: { id: itemId, userId } });
-  return count > 0;
+  if (count === 0) return null;
+  return { fileKey: item.fileUrl };
 }
 
 export async function getSystemItemTypeByName(

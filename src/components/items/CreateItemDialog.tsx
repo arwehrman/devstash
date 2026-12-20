@@ -9,6 +9,7 @@ import { createItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { MarkdownEditor } from "@/components/editor/MarkdownEditor";
+import { FileUpload } from "@/components/items/FileUpload";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,8 @@ import {
   parseTagInput,
   type CreatableItemTypeName,
 } from "@/lib/items";
+import { postUpload } from "@/lib/upload-request";
+import { isFileItemType } from "@/lib/uploads";
 import type { DashboardItemType } from "@/types/items";
 
 interface CreateItemDialogProps {
@@ -85,25 +88,51 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
   const [language, setLanguage] = useState("");
   const [url, setUrl] = useState("");
   const [tags, setTags] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fields = getEditableItemFields(typeName);
-  const canSubmit = title.trim() && (!fields.url || url.trim());
+  const isFileType = isFileItemType(typeName);
+  const canSubmit = title.trim() && (!fields.url || url.trim()) && (!isFileType || file);
+
+  function handleTypeChange(next: CreatableItemTypeName) {
+    setTypeName(next);
+    // A file chosen for one type may not be allowed for the other.
+    setFile(null);
+  }
+
+  // File and image items go to the upload route with the file; the rest use createItem.
+  function submitItem() {
+    if (isFileType && file) {
+      const formData = new FormData();
+      formData.set("typeName", typeName);
+      formData.set("title", title);
+      formData.set("description", description);
+      parseTagInput(tags).forEach((tag) => formData.append("tags", tag));
+      formData.set("file", file);
+      setProgress(0);
+      return postUpload("/api/items/upload", formData, setProgress);
+    }
+
+    // Only send the fields shown for the selected type.
+    return createItem({
+      typeName,
+      title,
+      description,
+      tags: parseTagInput(tags),
+      ...(fields.content && { content }),
+      ...(fields.language && { language }),
+      ...(fields.url && { url }),
+    });
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
     startTransition(async () => {
-      // Only send the fields shown for the selected type.
-      const result = await createItem({
-        typeName,
-        title,
-        description,
-        tags: parseTagInput(tags),
-        ...(fields.content && { content }),
-        ...(fields.language && { language }),
-        ...(fields.url && { url }),
-      });
+      const result = await submitItem();
+      setProgress(null);
 
       if (!result.success) {
         const message = result.error ?? "Couldn't create the item.";
@@ -122,7 +151,7 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {error && <FormMessage variant="error">{error}</FormMessage>}
 
-      <ItemTypePicker types={types} value={typeName} onChange={setTypeName} disabled={pending} />
+      <ItemTypePicker types={types} value={typeName} onChange={handleTypeChange} disabled={pending} />
 
       <ItemFormField label="Title" htmlFor={`${id}-title`}>
         <Input
@@ -143,6 +172,19 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
           rows={2}
         />
       </ItemFormField>
+
+      {isFileType && (
+        <ItemFormField label={typeName === "image" ? "Image" : "File"}>
+          <FileUpload
+            key={typeName}
+            typeName={typeName}
+            file={file}
+            onFileChange={setFile}
+            progress={progress}
+            disabled={pending}
+          />
+        </ItemFormField>
+      )}
 
       {fields.content && (
         <ItemFormField
@@ -202,7 +244,7 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
         </DialogClose>
         <Button type="submit" disabled={pending || !canSubmit}>
           {pending && <Loader2 className="animate-spin" />}
-          {pending ? "Creating…" : "Create item"}
+          {pending ? (isFileType ? "Uploading…" : "Creating…") : "Create item"}
         </Button>
       </DialogFooter>
     </form>

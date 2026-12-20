@@ -1,0 +1,56 @@
+import { randomUUID } from "node:crypto";
+
+import { createFileItem } from "@/lib/db/items";
+import { deleteR2ObjectsQuietly, putR2Object } from "@/lib/r2";
+import { buildFileKey, checkUpload, isFileItemType, sanitizeFileName } from "@/lib/uploads";
+import { UPLOAD_ITEM_SCHEMA } from "@/lib/validations/items";
+
+export type UploadItemResult =
+  | { success: true; data: { id: string }; error: null; status: 201 }
+  | { success: false; data: null; error: string; status: 400 | 500 };
+
+function fail(error: string, status: 400 | 500 = 400): UploadItemResult {
+  return { success: false, data: null, error, status };
+}
+
+// Creates a file or image item from the New Item dialog's form data: checks the fields
+// and the file, stores the file in R2, then creates the item. If the item can't be
+// saved, the stored file is deleted again.
+export async function uploadFileItem(userId: string, formData: FormData): Promise<UploadItemResult> {
+  const typeName = formData.get("typeName");
+  const file = formData.get("file");
+  if (typeof typeName !== "string" || !isFileItemType(typeName)) {
+    return fail("Choose a file or image type");
+  }
+  if (!(file instanceof File)) return fail("Choose a file to upload");
+
+  const parsed = UPLOAD_ITEM_SCHEMA.safeParse({
+    typeName,
+    title: formData.get("title"),
+    description: formData.get("description"),
+    tags: formData.getAll("tags"),
+  });
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid input");
+
+  const fileName = sanitizeFileName(file.name);
+  const check = checkUpload(typeName, { name: fileName, size: file.size, type: file.type });
+  if (!check.ok) return fail(check.error);
+
+  const key = buildFileKey(userId, check.extension, randomUUID());
+  try {
+    // Stored with the type that matches the extension, not the one the browser reported.
+    await putR2Object(key, new Uint8Array(await file.arrayBuffer()), check.contentType);
+  } catch (error) {
+    console.error("File upload to R2 failed:", error);
+    return fail("Couldn't upload the file. Please try again.", 500);
+  }
+
+  try {
+    const item = await createFileItem(userId, parsed.data, { key, name: fileName, size: file.size });
+    return { success: true, data: item, error: null, status: 201 };
+  } catch (error) {
+    console.error("Create file item failed:", error);
+    await deleteR2ObjectsQuietly([key]);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+}

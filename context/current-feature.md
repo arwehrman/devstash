@@ -1,12 +1,44 @@
-# Current Feature
+# Current Feature: File Upload with Cloudflare R2
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Upload API route that stores files and images in Cloudflare R2
+- Prisma/database functions stay in `src/lib/db/items.ts`
+- `FileUpload` component with drag-and-drop and an upload progress indicator
+- The New Item dialog uses `FileUpload` for the file and image types (added to the creatable types)
+- Files are deleted from R2 when their item is deleted
+- Download proxy API route (avoids CORS issues)
+- Download button in `ItemDrawer` for file types
+- The drawer shows an image preview for images and file info (name, size) for files
+- File type and size limits are enforced on both client and server
+
 ## Notes
+
+Spec: `context/features/file-image-spec.md`
+
+File constraints:
+
+| Type   | Max Size | Extensions                                                                       |
+| ------ | -------- | -------------------------------------------------------------------------------- |
+| Images | 5 MB     | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`                                 |
+| Files  | 10 MB    | `.pdf`, `.txt`, `.md`, `.json`, `.yaml`, `.yml`, `.xml`, `.csv`, `.toml`, `.ini` |
+
+Allowed MIME types:
+
+- Images: `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/svg+xml`
+- Files: `application/pdf`, `text/plain` (also `.ini`), `text/markdown`, `application/json`, `application/x-yaml`, `text/yaml`, `application/xml`, `text/xml`, `text/csv`, `application/toml`
+
+Context:
+
+- `Item` already has `fileUrl` (R2 key/URL), `fileName` and `fileSize`, and `ContentType.FILE`, so no migration should be needed.
+- File and image are currently excluded from `CREATABLE_ITEM_TYPE_NAMES` in `src/lib/items.ts` and marked PRO in the sidebar. The spec doesn't mention Pro gating (the overview says Free gets image uploads, Pro gets file uploads).
+- The project overview's upload flow uses presigned PUT URLs; the spec asks for an upload API route. Decide which at start.
+- SVG uploads can carry scripts: serve them as downloads or with a safe content type rather than inline from our origin.
+- R2 credentials (account id, access key, secret, bucket) need new env vars, also on Vercel.
 
 ## History
 

@@ -6,6 +6,7 @@ import {
   deleteItem as deleteItemQuery,
   updateItem as updateItemQuery,
 } from "@/lib/db/items";
+import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
 import type { ActionResult } from "@/types/actions";
 import type { ItemDetail } from "@/types/items";
@@ -76,6 +77,8 @@ export async function deleteItem(itemId: unknown): Promise<DeleteItemResult> {
     // Scoped to the user, so someone else's item counts as not found.
     const deleted = await deleteItemQuery(userId, parsed.data);
     if (!deleted) return { success: false, data: null, error: NOT_FOUND_ERROR };
+    // The item is gone either way; a failed file delete is only logged.
+    if (deleted.fileKey) await deleteR2ObjectsQuietly([deleted.fileKey]);
     return { success: true, data: { id: parsed.data }, error: null };
   } catch (error) {
     console.error("Delete item failed:", error);
