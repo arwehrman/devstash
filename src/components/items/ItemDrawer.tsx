@@ -22,13 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { formatTypeName } from "@/lib/dashboard";
 import { getItemTypeIcon } from "@/lib/item-type-icons";
-import {
-  getCodeFallbackLanguage,
-  getImageThumbnailUrl,
-  getItemDownloadUrl,
-  isCodeItemType,
-  isSafeHttpUrl,
-} from "@/lib/items";
+import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
 import { formatFileSize } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
 import type { ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
@@ -181,8 +175,8 @@ function ItemContent({ item }: { item: ItemDetail }) {
     );
   }
 
-  if (item.contentType === "FILE" && item.fileUrl) {
-    return <ItemFile item={item} fileKey={item.fileUrl} />;
+  if (item.contentType === "FILE" && item.downloadUrl) {
+    return <ItemFile item={item} downloadUrl={item.downloadUrl} />;
   }
 
   if (item.contentType === "TEXT" && item.content) {
@@ -211,19 +205,17 @@ function ItemContent({ item }: { item: ItemDetail }) {
 }
 
 // Image preview (PNG, JPEG, GIF, WebP; SVG is only downloaded), file name, size and Download.
-function ItemFile({ item, fileKey }: { item: ItemDetail; fileKey: string }) {
-  const fileUrl = getItemDownloadUrl(item.id);
-  const previewUrl = getImageThumbnailUrl({ id: item.id, typeName: item.type.name, fileKey });
+function ItemFile({ item, downloadUrl }: { item: ItemDetail; downloadUrl: string }) {
   const fileName = item.fileName ?? "file";
 
   return (
     <Section title={item.type.name === "image" ? "Image" : "File"}>
-      {previewUrl && (
+      {item.thumbnailUrl && (
         <div className="flex justify-center overflow-hidden rounded-lg border bg-muted/30">
           {/* Served by an authenticated route, which the image optimizer can't fetch. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={previewUrl}
+            src={item.thumbnailUrl}
             alt={item.title}
             className="max-h-96 w-auto object-contain"
           />
@@ -240,7 +232,7 @@ function ItemFile({ item, fileKey }: { item: ItemDetail; fileKey: string }) {
           )}
         </div>
         <a
-          href={fileUrl}
+          href={downloadUrl}
           download={fileName}
           className={buttonVariants({ variant: "outline", size: "sm" })}
           aria-label={`Download ${fileName}`}

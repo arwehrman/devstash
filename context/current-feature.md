@@ -2,11 +2,19 @@
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+Keep the R2 key out of the item detail API (code-scanner audit finding, 2026-12-20). `getItemDetail` returned `fileUrl` (the `users/<userId>/<uuid>.<ext>` key) through `GET /api/items/[id]`, while the list queries already kept it on the server. The drawer only used it as a "has a file" flag and to build the image preview URL.
+
+- `ItemDetail` replaces `fileUrl` with `downloadUrl` and `thumbnailUrl`, computed on the server
+- New `toFileUrls` in `src/lib/db/items.ts`, shared by `getItemsByType` and `getItemDetail`
+- The drawer's file section uses `downloadUrl` and `thumbnailUrl` directly
+
 ## Notes
+
+- Server-only uses of the key (download route, R2 deletes) are unchanged.
 
 ## History
 

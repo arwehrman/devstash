@@ -19,6 +19,7 @@ const {
   createFileItem,
   createItem,
   deleteItem,
+  getItemDetail,
   getItemFile,
   getItemsByType,
   getUserFileKeys,
@@ -300,5 +301,61 @@ describe("getItemsByType", () => {
     expect(text).not.toHaveProperty("content");
     expect(text).not.toHaveProperty("contentType");
     expect(file.copyText).toBeNull();
+  });
+});
+
+describe("getItemDetail", () => {
+  const row = (typeName: string, fileUrl: string | null) => ({
+    id: "item-1",
+    title: "Diagram",
+    description: null,
+    isFavorite: false,
+    isPinned: false,
+    createdAt: new Date("2026-12-20"),
+    updatedAt: new Date("2026-12-20"),
+    type: { id: `type-${typeName}`, name: typeName, icon: null, color: null },
+    tags: [{ tag: { name: "design" } }],
+    collections: [{ collection: { id: "col-1", name: "Docs" } }],
+    contentType: fileUrl ? "FILE" : "TEXT",
+    content: fileUrl ? null : "notes",
+    url: null,
+    fileUrl,
+    fileName: fileUrl ? "diagram.png" : null,
+    fileSize: fileUrl ? 2048 : null,
+    language: null,
+  });
+
+  it("scopes the query to the user's item", async () => {
+    vi.mocked(prisma.item.findFirst).mockResolvedValue(null);
+    expect(await getItemDetail("user-1", "item-1")).toBeNull();
+    expect(prisma.item.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "item-1", userId: "user-1" } })
+    );
+  });
+
+  it("returns download and preview URLs instead of the R2 key", async () => {
+    vi.mocked(prisma.item.findFirst).mockResolvedValue(
+      row("image", "users/user-1/abc.png") as never
+    );
+
+    const item = await getItemDetail("user-1", "item-1");
+
+    expect(item).not.toHaveProperty("fileUrl");
+    expect(JSON.stringify(item)).not.toContain("users/user-1");
+    expect(item).toMatchObject({
+      downloadUrl: "/api/items/item-1/download",
+      thumbnailUrl: "/api/items/item-1/download?inline=1",
+      fileName: "diagram.png",
+      tags: ["design"],
+      collections: [{ id: "col-1", name: "Docs" }],
+    });
+  });
+
+  it("has no file URLs for items without a file", async () => {
+    vi.mocked(prisma.item.findFirst).mockResolvedValue(row("note", null) as never);
+    expect(await getItemDetail("user-1", "item-1")).toMatchObject({
+      downloadUrl: null,
+      thumbnailUrl: null,
+    });
   });
 });

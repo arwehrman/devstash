@@ -44,7 +44,10 @@ export interface ItemDetail extends ItemSummary {
   contentType: "TEXT" | "FILE" | "URL";
   content: string | null;
   url: string | null;
-  fileUrl: string | null;
+  // Built from the item id; the R2 key isn't sent to the browser.
+  downloadUrl: string | null;
+  // Inline preview URL for images that can be shown (not SVG).
+  thumbnailUrl: string | null;
   fileName: string | null;
   fileSize: number | null;
   language: string | null;

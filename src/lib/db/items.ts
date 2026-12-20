@@ -85,6 +85,14 @@ export async function getRecentItems(
   return items.map(toDashboardItem);
 }
 
+// The browser only gets URLs built from the item id; the R2 key (fileUrl) stays on the server.
+function toFileUrls(id: string, typeName: string, fileKey: string | null) {
+  return {
+    thumbnailUrl: getImageThumbnailUrl({ id, typeName, fileKey }),
+    downloadUrl: fileKey ? getItemDownloadUrl(id) : null,
+  };
+}
+
 export async function getItemsByType(
   userId: string,
   typeId: string
@@ -95,17 +103,11 @@ export async function getItemsByType(
     select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true, fileName: true, fileSize: true },
   });
 
-  // The R2 key stays on the server; the client only gets URLs built from the item id.
   return items.map(({ fileUrl, fileName, fileSize, ...item }) => ({
     ...toDashboardItem(item),
-    thumbnailUrl: getImageThumbnailUrl({
-      id: item.id,
-      typeName: item.type.name,
-      fileKey: fileUrl,
-    }),
+    ...toFileUrls(item.id, item.type.name, fileUrl),
     fileName,
     fileSize,
-    downloadUrl: fileUrl ? getItemDownloadUrl(item.id) : null,
   }));
 }
 
@@ -134,9 +136,10 @@ export async function getItemDetail(
   });
   if (!item) return null;
 
-  const { tags, collections, ...rest } = item;
+  const { tags, collections, fileUrl, ...rest } = item;
   return {
     ...rest,
+    ...toFileUrls(item.id, item.type.name, fileUrl),
     tags: tags.map(({ tag }) => tag.name),
     collections: collections.map(({ collection }) => collection),
   };
