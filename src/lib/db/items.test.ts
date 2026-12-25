@@ -16,7 +16,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 const { prisma } = await import("@/lib/prisma");
-const { createItem, deleteItem, getItemDetail, getItemsByType, updateItem } = await import("./items");
+const { createItem, deleteItem, getItemDetail, getItemsByCollection, getItemsByType, updateItem } =
+  await import("./items");
 const { ItemFieldError } = await import("@/lib/items");
 
 describe("updateItem", () => {
@@ -267,6 +268,21 @@ describe("getItemsByType", () => {
     expect(text).not.toHaveProperty("content");
     expect(text).not.toHaveProperty("contentType");
     expect(file.copyText).toBeNull();
+  });
+});
+
+describe("getItemsByCollection", () => {
+  it("scopes the query to the user's items in the collection, newest first", async () => {
+    vi.mocked(prisma.item.findMany).mockResolvedValue([] as never);
+
+    expect(await getItemsByCollection("user-1", "col-1")).toEqual([]);
+
+    expect(prisma.item.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: "user-1", collections: { some: { collectionId: "col-1" } } },
+        orderBy: { createdAt: "desc" },
+      })
+    );
   });
 });
 

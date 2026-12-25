@@ -14,7 +14,7 @@ interface FileRowProps {
   item: ItemListEntry;
 }
 
-// A row in the /items/files list: icon by extension, title and file name, size, date and Download.
+// A row in a file list: icon by extension, title and file name, size, date and Download.
 // Clicking the row opens the drawer; the Download link sits above the row's button, so its clicks
 // never reach it.
 export function FileRow({ item }: FileRowProps) {

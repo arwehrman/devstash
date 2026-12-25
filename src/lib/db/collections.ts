@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { Prisma } from "@/generated/prisma/client";
 import { ItemFieldError } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +7,7 @@ import type { CreateCollectionData } from "@/lib/validations/collections";
 import type {
   CollectionItemType,
   CollectionStats,
+  CollectionSummary,
   DashboardCollection,
   SidebarCollections,
 } from "@/types/collections";
@@ -76,6 +79,21 @@ export async function getRecentCollections(
     take: limit,
   });
 }
+
+// All of the user's collections by name, for the /collections page.
+export async function getAllCollections(userId: string): Promise<DashboardCollection[]> {
+  return findCollections({ where: { userId }, orderBy: { name: "asc" } });
+}
+
+// Null when the collection doesn't exist or belongs to someone else. Cached per request,
+// since the collection page and its metadata both load it.
+export const getCollection = cache(
+  async (userId: string, collectionId: string): Promise<CollectionSummary | null> =>
+    prisma.collection.findFirst({
+      where: { id: collectionId, userId },
+      select: { id: true, name: true, description: true, isFavorite: true },
+    })
+);
 
 export async function getSidebarCollections(
   userId: string,

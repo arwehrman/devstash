@@ -78,12 +78,9 @@ function toFileUrls(id: string, typeName: string, fileKey: string | null) {
   };
 }
 
-export async function getItemsByType(
-  userId: string,
-  typeId: string
-): Promise<ItemListEntry[]> {
+async function findItemListEntries(where: Prisma.ItemWhereInput): Promise<ItemListEntry[]> {
   const items = await prisma.item.findMany({
-    where: { userId, typeId },
+    where,
     orderBy: { createdAt: "desc" },
     select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true, fileName: true, fileSize: true },
   });
@@ -94,6 +91,20 @@ export async function getItemsByType(
     fileName,
     fileSize,
   }));
+}
+
+export async function getItemsByType(
+  userId: string,
+  typeId: string
+): Promise<ItemListEntry[]> {
+  return findItemListEntries({ userId, typeId });
+}
+
+export async function getItemsByCollection(
+  userId: string,
+  collectionId: string
+): Promise<ItemListEntry[]> {
+  return findItemListEntries({ userId, collections: { some: { collectionId } } });
 }
 
 // Full item for the detail drawer. Null when the item doesn't exist or belongs to someone else.

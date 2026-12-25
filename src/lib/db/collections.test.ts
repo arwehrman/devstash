@@ -2,12 +2,22 @@ import { describe, expect, it, vi } from "vitest";
 
 // Prisma is mocked, so these tests check the query shape without touching the database.
 vi.mock("@/lib/prisma", () => ({
-  prisma: { collection: { create: vi.fn(), count: vi.fn(), findMany: vi.fn() } },
+  prisma: {
+    collection: { create: vi.fn(), count: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+    itemType: { findMany: vi.fn() },
+    $queryRaw: vi.fn(),
+  },
 }));
 
 const { prisma } = await import("@/lib/prisma");
 const { ItemFieldError } = await import("@/lib/items");
-const { createCollection, getCollectionOptions, requireUserCollections } = await import("./collections");
+const {
+  createCollection,
+  getAllCollections,
+  getCollection,
+  getCollectionOptions,
+  requireUserCollections,
+} = await import("./collections");
 
 describe("createCollection", () => {
   it("creates the collection for the user and returns its id", async () => {
@@ -18,6 +28,51 @@ describe("createCollection", () => {
       select: { id: true },
     });
     expect(result).toEqual({ id: "col-1" });
+  });
+});
+
+describe("getAllCollections", () => {
+  it("returns every collection of the user by name, with item counts and types", async () => {
+    const summary = { description: null, isFavorite: false };
+    const snippet = { id: "type-1", name: "snippet", icon: null, color: null };
+    const note = { id: "type-2", name: "note", icon: null, color: null };
+    vi.mocked(prisma.collection.findMany).mockResolvedValue([
+      { id: "col-1", name: "Empty", ...summary },
+      { id: "col-2", name: "React", ...summary },
+    ] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { collectionId: "col-2", typeId: "type-1", count: 1 },
+      { collectionId: "col-2", typeId: "type-2", count: 3 },
+    ]);
+    vi.mocked(prisma.itemType.findMany).mockResolvedValue([snippet, note] as never);
+
+    const [empty, react] = await getAllCollections("user-1");
+
+    const args = vi.mocked(prisma.collection.findMany).mock.calls[0]![0]!;
+    expect(args).toMatchObject({ where: { userId: "user-1" }, orderBy: { name: "asc" } });
+    expect(args.take).toBeUndefined();
+    expect(empty).toMatchObject({ id: "col-1", itemCount: 0, types: [] });
+    expect(react).toMatchObject({
+      id: "col-2",
+      itemCount: 4,
+      types: [{ name: "note", count: 3 }, { name: "snippet", count: 1 }],
+    });
+  });
+});
+
+describe("getCollection", () => {
+  it("scopes the query to the user's collection", async () => {
+    const collection = { id: "col-1", name: "React", description: null, isFavorite: true };
+    vi.mocked(prisma.collection.findFirst).mockResolvedValue(collection as never);
+    expect(await getCollection("user-1", "col-1")).toEqual(collection);
+    expect(prisma.collection.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "col-1", userId: "user-1" } })
+    );
+  });
+
+  it("returns null when the collection is missing or someone else's", async () => {
+    vi.mocked(prisma.collection.findFirst).mockResolvedValue(null);
+    expect(await getCollection("user-1", "col-1")).toBeNull();
   });
 });
 

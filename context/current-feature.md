@@ -1,12 +1,26 @@
-# Current Feature
+# Current Feature: Collection Pages
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- `/collections` page shows all of the signed-in user's collections in a grid, using the existing `CollectionCard`
+- `/collections/[id]` page shows the items in that collection, using the existing item cards
+- "View all collections" in the sidebar links to `/collections`
+- Every collection card links to its own `/collections/[id]` page
+- Both pages show an empty state when there's nothing to list
+- A missing collection, or one that belongs to someone else, returns 404
+- Both pages require sign-in and use the dashboard shell (sidebar and top bar)
+
 ## Notes
+
+- The links are already in place and lead to a 404 today: the sidebar's "View all collections", the dashboard's collections link, and `CollectionCard` and the sidebar collections through `getCollectionHref`. They need checking, not building.
+- Add `/collections/:path*` to the matcher in `src/proxy.ts`, and a `collections` layout like the `items` one.
+- Needs new queries scoped to the user: all collections, one collection by id, and a collection's items. Add unit tests for them.
+- A collection can mix item types. Existing cards are `ItemCard` (text and links), `ImageCard` (thumbnails) and `FileRow` (file rows); the collection page groups items by these three layouts and hides empty groups.
+- Out of scope: editing, deleting or favoriting collections, and pagination.
 
 ## History
 

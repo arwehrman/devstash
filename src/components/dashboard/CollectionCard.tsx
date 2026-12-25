@@ -28,7 +28,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
             )}
           </h3>
           <p className="text-sm text-muted-foreground">
-            {collection.itemCount} items
+            {collection.itemCount} {collection.itemCount === 1 ? "item" : "items"}
           </p>
         </div>
         <MoreHorizontal className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />

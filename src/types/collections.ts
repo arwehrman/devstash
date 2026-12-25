@@ -6,11 +6,14 @@ export interface CollectionItemType {
   count: number;
 }
 
-export interface DashboardCollection {
+export interface CollectionSummary {
   id: string;
   name: string;
   description: string | null;
   isFavorite: boolean;
+}
+
+export interface DashboardCollection extends CollectionSummary {
   itemCount: number;
   // Sorted by count, most-used type first
   types: CollectionItemType[];
