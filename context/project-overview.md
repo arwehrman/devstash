@@ -167,6 +167,8 @@ model User {
   stripeCustomerId     String?   @unique
   stripeSubscriptionId String?   @unique
 
+  editorPreferences Json? // code editor settings; null means the defaults
+
   items       Item[]
   itemTypes   ItemType[]
   collections Collection[]

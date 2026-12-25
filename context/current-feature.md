@@ -1,12 +1,41 @@
-# Current Feature
+# Current Feature: Editor Preferences Settings
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Add an "Editor" preferences section to `/settings`
+- Font size dropdown
+- Tab size dropdown
+- Word wrap toggle (default: on)
+- Minimap toggle (default: off)
+- Theme dropdown: `vs-dark`, `monokai`, `github-dark` (default: `vs-dark`)
+- Store the preferences in a JSON column, `editorPreferences`, on the `User` model
+- Create and run a migration with `prisma migrate dev` (never `db push`)
+- Add a server action to update the preferences
+- Provide the preferences to client components through an `EditorPreferencesContext`
+- Apply the preferences to the Monaco editor (`CodeEditor`)
+- Auto-save on change (no save button), with a success toast
+
 ## Notes
+
+- Spec: `context/features/editor-settings-spec.md`
+
+From checking the current code:
+
+- `CodeEditor` hardcodes font size 12, line height 18 and minimap off, and uses Monaco's defaults for tab size and word wrap (off). Word wrap on by default will change how existing snippets look.
+- Line height and the height estimate are fixed at 18px, so they need to scale with the font size.
+- The current theme is a custom `devstash-dark` (vs-dark with the card background, `#171717`). It isn't in the spec's theme list. `monokai` and `github-dark` aren't built into Monaco, so they need to be defined.
+- There are no shadcn Select or Switch components yet.
+- Validate the preferences with Zod, both when saving and when reading the JSON column (fall back to defaults for missing or invalid values).
+- `CodeEditor` is used for snippets and commands only; notes and prompts use `MarkdownEditor`, which the spec doesn't mention.
+
+Decisions (the spec left these open):
+
+- Font size 12, 13, 14, 16, 18 (default 12); tab size 2, 4, 8 (default 2).
+- `vs-dark` keeps the current card-matching background (`#171717`).
 
 ## History
 

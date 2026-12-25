@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { ChangePasswordDialog } from "@/components/settings/ChangePasswordDialog";
 import { DeleteAccountDialog } from "@/components/settings/DeleteAccountDialog";
+import { EditorPreferencesForm } from "@/components/settings/EditorPreferencesForm";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getCurrentUser } from "@/lib/db/users";
 
@@ -17,8 +18,18 @@ export default async function SettingsPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header>
         <h1 className="text-3xl font-semibold">Settings</h1>
-        <p className="mt-1 text-muted-foreground">Manage your account</p>
+        <p className="mt-1 text-muted-foreground">Manage your editor and account</p>
       </header>
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="text-xl font-semibold">Editor</h2>
+          <p className="text-sm text-muted-foreground">
+            For snippets and commands. Changes save automatically.
+          </p>
+        </div>
+        <EditorPreferencesForm />
+      </section>
 
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">Account</h2>

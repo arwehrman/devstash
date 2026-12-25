@@ -15,7 +15,14 @@ export async function getSidebarData(user: CurrentUser): Promise<SidebarData> {
     getSearchItems(user.id),
   ]);
 
-  // Only the user fields the sidebar shows are sent to the client.
-  const { name, email, image } = user;
-  return { itemTypes, collections, collectionOptions, searchItems, user: { name, email, image } };
+  // Only the user fields the dashboard shell needs are sent to the client.
+  const { name, email, image, editorPreferences } = user;
+  return {
+    itemTypes,
+    collections,
+    collectionOptions,
+    searchItems,
+    editorPreferences,
+    user: { name, email, image },
+  };
 }

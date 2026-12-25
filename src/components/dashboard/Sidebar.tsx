@@ -13,6 +13,7 @@ import {
 } from "@/components/dashboard/SidebarLinks";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { buttonVariants } from "@/components/ui/button";
+import type { EditorPreferences } from "@/lib/editor-preferences";
 import type { CollectionOption, SidebarCollections } from "@/types/collections";
 import type { ItemTypeWithCount } from "@/types/items";
 import type { SearchItem } from "@/types/search";
@@ -24,6 +25,8 @@ export interface SidebarData {
   // Every collection, for the item forms' picker and search (the sidebar's own lists are capped).
   collectionOptions: CollectionOption[];
   searchItems: SearchItem[];
+  // For the code editors in the item drawer and the New Item dialog.
+  editorPreferences: EditorPreferences;
   user: SidebarUser | null;
 }
 

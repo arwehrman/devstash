@@ -1,3 +1,5 @@
+import type { EditorPreferences } from "@/lib/editor-preferences";
+
 export interface SidebarUser {
   name: string | null;
   email: string;
@@ -9,4 +11,5 @@ export interface CurrentUser extends SidebarUser {
   createdAt: Date;
   // False for OAuth-only accounts, which can't change a password.
   hasPassword: boolean;
+  editorPreferences: EditorPreferences;
 }

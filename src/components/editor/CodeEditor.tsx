@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
+import Editor, { type OnMount } from "@monaco-editor/react";
 
 import { CopyButton } from "@/components/editor/CopyButton";
+import { useEditorPreferences } from "@/components/editor/EditorPreferencesContext";
+import { defineEditorThemes, getMonacoThemeName } from "@/components/editor/monaco-themes";
 import { clampEditorHeight, getMonacoLanguage } from "@/lib/code-editor";
+import { getEditorLineHeight } from "@/lib/editor-preferences";
 import { cn } from "@/lib/utils";
 
-const THEME_NAME = "devstash-dark";
-const LINE_HEIGHT = 18;
 const PADDING = 12;
-// Read-only editors fit a single line; edit mode starts taller so there's room to type.
-const READ_ONLY_MIN_HEIGHT = LINE_HEIGHT + PADDING * 2;
+// Edit mode starts taller than one line so there's room to type.
 const EDIT_MIN_HEIGHT = 160;
 
 interface CodeEditorProps {
@@ -25,27 +25,6 @@ interface CodeEditorProps {
   className?: string;
 }
 
-// Matches the app's dark palette. #171717 is the dark --card color (oklch 0.205), which the wrapper uses as bg-card.
-const defineTheme: BeforeMount = (monaco) => {
-  monaco.editor.defineTheme(THEME_NAME, {
-    base: "vs-dark",
-    inherit: true,
-    rules: [],
-    colors: {
-      "editor.background": "#171717",
-      "editor.lineHighlightBackground": "#ffffff08",
-      "editor.lineHighlightBorder": "#00000000",
-      "editorLineNumber.foreground": "#525252",
-      "editorLineNumber.activeForeground": "#a3a3a3",
-      "editorGutter.background": "#171717",
-      "scrollbar.shadow": "#00000000",
-      "scrollbarSlider.background": "#ffffff1a",
-      "scrollbarSlider.hoverBackground": "#ffffff2e",
-      "scrollbarSlider.activeBackground": "#ffffff40",
-    },
-  });
-};
-
 // Monaco code editor with a macOS-style window header, the language and a copy button.
 // Grows with its content up to CODE_EDITOR_MAX_HEIGHT, then scrolls.
 export function CodeEditor({
@@ -57,16 +36,19 @@ export function CodeEditor({
   ariaLabel = "Code editor",
   className,
 }: CodeEditorProps) {
-  const minHeight = readOnly ? READ_ONLY_MIN_HEIGHT : EDIT_MIN_HEIGHT;
+  const { preferences } = useEditorPreferences();
+  const lineHeight = getEditorLineHeight(preferences.fontSize);
+  // Read-only editors can shrink to a single line.
+  const minHeight = readOnly ? lineHeight + PADDING * 2 : EDIT_MIN_HEIGHT;
   // Estimate from the line count so the editor doesn't jump when Monaco finishes loading.
-  const [height, setHeight] = useState(() =>
-    clampEditorHeight(value.split("\n").length * LINE_HEIGHT + PADDING * 2, minHeight)
+  const [contentHeight, setContentHeight] = useState(
+    () => value.split("\n").length * lineHeight + PADDING * 2
   );
   const monacoLanguage = getMonacoLanguage(language, fallbackLanguage);
   const languageLabel = language?.trim() || (monacoLanguage === "plaintext" ? "text" : monacoLanguage);
 
   const handleMount: OnMount = (editor) => {
-    const updateHeight = () => setHeight(clampEditorHeight(editor.getContentHeight(), minHeight));
+    const updateHeight = () => setContentHeight(editor.getContentHeight());
     editor.onDidContentSizeChange(updateHeight);
     updateHeight();
   };
@@ -83,11 +65,11 @@ export function CodeEditor({
         <CopyButton text={value} />
       </div>
       <Editor
-        height={height}
+        height={clampEditorHeight(contentHeight, minHeight)}
         value={value}
         language={monacoLanguage}
-        theme={THEME_NAME}
-        beforeMount={defineTheme}
+        theme={getMonacoThemeName(preferences.theme)}
+        beforeMount={defineEditorThemes}
         onMount={handleMount}
         onChange={(next) => onChange?.(next ?? "")}
         loading={<div className="size-full animate-pulse bg-muted/30" />}
@@ -95,11 +77,15 @@ export function CodeEditor({
           readOnly,
           domReadOnly: readOnly,
           ariaLabel,
-          fontSize: 12,
-          lineHeight: LINE_HEIGHT,
+          fontSize: preferences.fontSize,
+          lineHeight,
+          tabSize: preferences.tabSize,
+          // Otherwise Monaco guesses the tab size from the content and ignores the preference.
+          detectIndentation: false,
+          wordWrap: preferences.wordWrap ? "on" : "off",
           fontFamily: "var(--font-geist-mono), ui-monospace, monospace",
           padding: { top: PADDING, bottom: PADDING },
-          minimap: { enabled: false },
+          minimap: { enabled: preferences.minimap },
           scrollBeyondLastLine: false,
           automaticLayout: true,
           lineNumbersMinChars: 3,
