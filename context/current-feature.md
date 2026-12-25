@@ -1,12 +1,18 @@
-# Current Feature
+# Current Feature: Fix Hidden Collection in Edit Form
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- The edit form's Collections input always lists the collections the item is in, even ones created after the page loaded (e.g. in another tab)
+- Those collections show as selected and can be deselected
+- Unit tests cover the helper
+
 ## Notes
+
+- The picker's list (`collectionOptions`) loads with the page, while the item's own collections are fetched when the drawer opens
 
 ## History
 

@@ -1,5 +1,5 @@
 import { canServeInline, getContentTypeForKey, isFileItemType } from "@/lib/uploads";
-import type { ItemDetail, ItemSummary } from "@/types/items";
+import type { ItemCollectionSummary, ItemDetail, ItemSummary } from "@/types/items";
 
 // Data that passed the schema but can't be saved, e.g. a link with no URL or a collection
 // that isn't the user's.
@@ -136,6 +136,18 @@ export function toItemFormValues(item: ItemDetail): ItemFormValues {
     tags: item.tags.join(", "),
     collectionIds: item.collections.map(({ id }) => id),
   };
+}
+
+// The edit form's collection choices. The user's list loads with the page, so it can miss a
+// collection created since then (e.g. in another tab) that the item is already in.
+export function withItemCollections(
+  options: ItemCollectionSummary[],
+  itemCollections: ItemCollectionSummary[]
+): ItemCollectionSummary[] {
+  const optionIds = new Set(options.map(({ id }) => id));
+  const missing = itemCollections.filter(({ id }) => !optionIds.has(id));
+  if (missing.length === 0) return options;
+  return [...options, ...missing].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export interface ItemFormPayload {

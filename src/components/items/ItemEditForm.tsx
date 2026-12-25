@@ -15,6 +15,7 @@ import {
   getItemFormPayload,
   hasRequiredItemFields,
   toItemFormValues,
+  withItemCollections,
   type ItemFormChangeHandler,
   type ItemFormValues,
 } from "@/lib/items";
@@ -84,7 +85,7 @@ export function ItemEditForm({ item, collections, onCancel, onSaved }: ItemEditF
         <ItemFormFields
           typeName={typeName}
           values={values}
-          collections={collections}
+          collections={withItemCollections(collections, item.collections)}
           onChange={handleChange}
           markInvalid
         />

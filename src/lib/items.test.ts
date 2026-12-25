@@ -17,6 +17,7 @@ import {
   parseTagInput,
   toItemFormValues,
   toItemSummary,
+  withItemCollections,
   type ItemDetailJson,
   type ItemFormValues,
 } from "@/lib/items";
@@ -243,6 +244,26 @@ describe("toItemFormValues", () => {
       tags: "react, hooks",
       collectionIds: ["col-1"],
     });
+  });
+});
+
+describe("withItemCollections", () => {
+  const options = [
+    { id: "col-1", name: "DevOps" },
+    { id: "col-2", name: "React" },
+  ];
+
+  it("adds the item's collections that aren't in the list, by name", () => {
+    const added = { id: "col-3", name: "Notes" };
+    expect(withItemCollections(options, [options[0]!, added])).toEqual([options[0], added, options[1]]);
+  });
+
+  it("returns the list unchanged when it has them all", () => {
+    expect(withItemCollections(options, [options[1]!])).toBe(options);
+  });
+
+  it("lists the item's collections when the user's list is empty", () => {
+    expect(withItemCollections([], options)).toEqual(options);
   });
 });
 
