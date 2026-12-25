@@ -1,3 +1,10 @@
+import type { ItemCollectionSummary } from "@/types/items";
+
+// A collection in the item forms' picker and the search palette.
+export interface CollectionOption extends ItemCollectionSummary {
+  itemCount: number;
+}
+
 export interface CollectionItemType {
   id: string;
   name: string;

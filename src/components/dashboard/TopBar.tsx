@@ -1,15 +1,17 @@
-import { PanelLeft, Search } from "lucide-react";
+import { PanelLeft } from "lucide-react";
 
 import { CreateCollectionDialog } from "@/components/collections/CreateCollectionDialog";
 import { CreateItemDialog } from "@/components/items/CreateItemDialog";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Kbd } from "@/components/ui/kbd";
-import type { DashboardItemType, ItemCollectionSummary } from "@/types/items";
+import type { CollectionOption } from "@/types/collections";
+import type { DashboardItemType } from "@/types/items";
+import type { SearchItem } from "@/types/search";
 
 interface TopBarProps {
   itemTypes: DashboardItemType[];
-  collections: ItemCollectionSummary[];
+  collections: CollectionOption[];
+  searchItems: SearchItem[];
   onToggleSidebar: () => void;
   onOpenMobileSidebar: () => void;
 }
@@ -17,6 +19,7 @@ interface TopBarProps {
 export function TopBar({
   itemTypes,
   collections,
+  searchItems,
   onToggleSidebar,
   onOpenMobileSidebar,
 }: TopBarProps) {
@@ -40,16 +43,7 @@ export function TopBar({
       >
         <PanelLeft />
       </Button>
-      <div className="relative w-full max-w-md">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Search items..."
-          className="h-9 pr-12 pl-9"
-          aria-label="Search items"
-        />
-        <Kbd className="absolute top-1/2 right-2 -translate-y-1/2">⌘K</Kbd>
-      </div>
+      <GlobalSearch items={searchItems} collections={collections} />
       <div className="ml-auto flex items-center gap-2">
         <CreateCollectionDialog />
         <CreateItemDialog itemTypes={itemTypes} collections={collections} />

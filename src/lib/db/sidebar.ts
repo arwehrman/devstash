@@ -1,19 +1,21 @@
 import type { SidebarData } from "@/components/dashboard/Sidebar";
 import { getCollectionOptions, getSidebarCollections } from "@/lib/db/collections";
 import { getSystemItemTypes } from "@/lib/db/item-types";
+import { getSearchItems } from "@/lib/db/search";
 import type { CurrentUser } from "@/types/users";
 
 const SIDEBAR_RECENT_COLLECTIONS_LIMIT = 5;
 
 // Shared by every layout that renders the dashboard shell.
 export async function getSidebarData(user: CurrentUser): Promise<SidebarData> {
-  const [itemTypes, collections, collectionOptions] = await Promise.all([
+  const [itemTypes, collections, collectionOptions, searchItems] = await Promise.all([
     getSystemItemTypes(user.id),
     getSidebarCollections(user.id, SIDEBAR_RECENT_COLLECTIONS_LIMIT),
     getCollectionOptions(user.id),
+    getSearchItems(user.id),
   ]);
 
-  // Only the fields the sidebar shows are sent to the client.
+  // Only the user fields the sidebar shows are sent to the client.
   const { name, email, image } = user;
-  return { itemTypes, collections, collectionOptions, user: { name, email, image } };
+  return { itemTypes, collections, collectionOptions, searchItems, user: { name, email, image } };
 }

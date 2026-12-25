@@ -21,6 +21,9 @@ export interface ItemSummary {
   tags: string[];
 }
 
+// What the drawer needs to open: the header's title, type and favorite/pinned state.
+export type ItemPreview = Pick<ItemSummary, "id" | "title" | "type" | "isFavorite" | "isPinned">;
+
 export interface DashboardItem extends ItemSummary {
   // What the card's quick copy button copies: text content or the link URL. Null for files.
   copyText: string | null;

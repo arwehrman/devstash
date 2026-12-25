@@ -18,41 +18,43 @@ export function DashboardShell({ sidebar, children }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex h-screen">
-      <aside
-        className={cn(
-          "hidden shrink-0 overflow-hidden border-r transition-[width] duration-200 md:block",
-          collapsed ? "w-0 border-r-0" : "w-64"
-        )}
-        aria-hidden={collapsed}
-        inert={collapsed}
-      >
-        <div className="h-full w-64">
-          <Sidebar data={sidebar} />
-        </div>
-      </aside>
+    // Around the top bar too, so search can open items.
+    <ItemDrawerProvider collections={sidebar.collectionOptions}>
+      <div className="flex h-screen">
+        <aside
+          className={cn(
+            "hidden shrink-0 overflow-hidden border-r transition-[width] duration-200 md:block",
+            collapsed ? "w-0 border-r-0" : "w-64"
+          )}
+          aria-hidden={collapsed}
+          inert={collapsed}
+        >
+          <div className="h-full w-64">
+            <Sidebar data={sidebar} />
+          </div>
+        </aside>
 
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 gap-0 p-0 md:hidden">
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <Sidebar
-            data={sidebar}
-            onNavigate={() => setMobileOpen(false)}
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className="w-72 gap-0 p-0 md:hidden">
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <Sidebar
+              data={sidebar}
+              onNavigate={() => setMobileOpen(false)}
+            />
+          </SheetContent>
+        </Sheet>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar
+            itemTypes={sidebar.itemTypes}
+            collections={sidebar.collectionOptions}
+            searchItems={sidebar.searchItems}
+            onToggleSidebar={() => setCollapsed((prev) => !prev)}
+            onOpenMobileSidebar={() => setMobileOpen(true)}
           />
-        </SheetContent>
-      </Sheet>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          itemTypes={sidebar.itemTypes}
-          collections={sidebar.collectionOptions}
-          onToggleSidebar={() => setCollapsed((prev) => !prev)}
-          onOpenMobileSidebar={() => setMobileOpen(true)}
-        />
-        <main className="flex-1 overflow-y-auto p-6">
-          <ItemDrawerProvider collections={sidebar.collectionOptions}>{children}</ItemDrawerProvider>
-        </main>
+          <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        </div>
       </div>
-    </div>
+    </ItemDrawerProvider>
   );
 }

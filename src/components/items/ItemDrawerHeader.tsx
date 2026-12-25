@@ -4,10 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatTypeName } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
-import type { ItemDetail, ItemSummary } from "@/types/items";
+import type { ItemDetail, ItemPreview } from "@/types/items";
 
 interface ItemDrawerHeaderProps {
-  item: ItemSummary;
+  item: ItemPreview;
   // Null until the full item loads; the language badge and actions need it.
   detail: ItemDetail | null;
   editing: boolean;

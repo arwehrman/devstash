@@ -6,12 +6,12 @@ import { prisma } from "@/lib/prisma";
 import type { CreateCollectionData, UpdateCollectionData } from "@/lib/validations/collections";
 import type {
   CollectionItemType,
+  CollectionOption,
   CollectionStats,
   CollectionSummary,
   DashboardCollection,
   SidebarCollections,
 } from "@/types/collections";
-import type { ItemCollectionSummary } from "@/types/items";
 
 const SIDEBAR_FAVORITES_LIMIT = 20;
 
@@ -115,13 +115,18 @@ export async function getSidebarCollections(
   return { favorites, recent };
 }
 
-// All of the user's collections by name, for the item forms' collection picker.
-export async function getCollectionOptions(userId: string): Promise<ItemCollectionSummary[]> {
-  return prisma.collection.findMany({
+// All of the user's collections by name, for the item forms' collection picker and search.
+export async function getCollectionOptions(userId: string): Promise<CollectionOption[]> {
+  const collections = await prisma.collection.findMany({
     where: { userId },
     orderBy: { name: "asc" },
-    select: { id: true, name: true },
+    select: { id: true, name: true, _count: { select: { items: true } } },
   });
+
+  return collections.map(({ _count, ...collection }) => ({
+    ...collection,
+    itemCount: _count.items,
+  }));
 }
 
 // Throws unless every collection exists and belongs to the user, so an item can't be

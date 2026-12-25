@@ -16,12 +16,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
-import type { ItemCollectionSummary, ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
+import type { ItemCollectionSummary, ItemDetail, ItemDrawerStatus, ItemPreview } from "@/types/items";
 
 interface ItemDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  summary: ItemSummary | null;
+  summary: ItemPreview | null;
   detail: ItemDetail | null;
   status: ItemDrawerStatus;
   // The user's collections, for the edit form's picker.

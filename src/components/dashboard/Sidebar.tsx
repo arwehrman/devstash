@@ -13,15 +13,17 @@ import {
 } from "@/components/dashboard/SidebarLinks";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { Button } from "@/components/ui/button";
-import type { SidebarCollections } from "@/types/collections";
-import type { ItemCollectionSummary, ItemTypeWithCount } from "@/types/items";
+import type { CollectionOption, SidebarCollections } from "@/types/collections";
+import type { ItemTypeWithCount } from "@/types/items";
+import type { SearchItem } from "@/types/search";
 import type { SidebarUser } from "@/types/users";
 
 export interface SidebarData {
   itemTypes: ItemTypeWithCount[];
   collections: SidebarCollections;
-  // Every collection, for the item forms' picker (the sidebar's own lists are capped).
-  collectionOptions: ItemCollectionSummary[];
+  // Every collection, for the item forms' picker and search (the sidebar's own lists are capped).
+  collectionOptions: CollectionOption[];
+  searchItems: SearchItem[];
   user: SidebarUser | null;
 }
 

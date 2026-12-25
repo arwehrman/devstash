@@ -86,13 +86,17 @@ describe("getCollection", () => {
 });
 
 describe("getCollectionOptions", () => {
-  it("returns all of the user's collections by name", async () => {
-    vi.mocked(prisma.collection.findMany).mockResolvedValue([{ id: "col-1", name: "React" }] as never);
-    expect(await getCollectionOptions("user-1")).toEqual([{ id: "col-1", name: "React" }]);
+  it("returns all of the user's collections by name, with item counts", async () => {
+    vi.mocked(prisma.collection.findMany).mockResolvedValue([
+      { id: "col-1", name: "React", _count: { items: 3 } },
+    ] as never);
+    expect(await getCollectionOptions("user-1")).toEqual([
+      { id: "col-1", name: "React", itemCount: 3 },
+    ]);
     expect(prisma.collection.findMany).toHaveBeenCalledWith({
       where: { userId: "user-1" },
       orderBy: { name: "asc" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, _count: { select: { items: true } } },
     });
   });
 });
