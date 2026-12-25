@@ -45,11 +45,12 @@ export function DashboardShell({ sidebar, children }: DashboardShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           itemTypes={sidebar.itemTypes}
+          collections={sidebar.collectionOptions}
           onToggleSidebar={() => setCollapsed((prev) => !prev)}
           onOpenMobileSidebar={() => setMobileOpen(true)}
         />
         <main className="flex-1 overflow-y-auto p-6">
-          <ItemDrawerProvider>{children}</ItemDrawerProvider>
+          <ItemDrawerProvider collections={sidebar.collectionOptions}>{children}</ItemDrawerProvider>
         </main>
       </div>
     </div>

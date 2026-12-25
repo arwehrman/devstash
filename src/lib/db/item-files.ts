@@ -1,3 +1,4 @@
+import { requireUserCollections } from "@/lib/db/collections";
 import { requireSystemItemType } from "@/lib/db/item-types";
 import { toTagLinks } from "@/lib/db/tags";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,7 @@ export async function createFileItem(
   file: StoredFile
 ): Promise<{ id: string }> {
   const type = await requireSystemItemType(data.typeName);
+  await requireUserCollections(userId, data.collectionIds);
 
   return prisma.item.create({
     data: {
@@ -28,6 +30,7 @@ export async function createFileItem(
       userId,
       typeId: type.id,
       tags: { create: toTagLinks(userId, data.tags) },
+      collections: { create: data.collectionIds.map((collectionId) => ({ collectionId })) },
     },
     select: { id: true },
   });

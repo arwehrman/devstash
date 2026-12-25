@@ -31,6 +31,7 @@ export async function createItem(data: unknown): Promise<CreateItemResult> {
     const item = await createItemQuery(userId, parsed.data);
     return { success: true, data: item, error: null };
   } catch (error) {
+    if (error instanceof ItemFieldError) return actionError(error.message);
     console.error("Create item failed:", error);
     return actionError(GENERIC_ERROR);
   }

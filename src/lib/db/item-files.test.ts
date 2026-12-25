@@ -5,19 +5,28 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     item: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
     itemType: { findFirst: vi.fn() },
+    collection: { count: vi.fn() },
   },
 }));
 
 const { prisma } = await import("@/lib/prisma");
+const { ItemFieldError } = await import("@/lib/items");
 const { createFileItem, getItemFile, getUserFileKeys } = await import("./item-files");
 
 describe("createFileItem", () => {
-  const data = { typeName: "image" as const, title: "Diagram", description: null, tags: ["arch"] };
+  const data = {
+    typeName: "image" as const,
+    title: "Diagram",
+    description: null,
+    tags: ["arch"],
+    collectionIds: ["col-1"],
+  };
   const file = { key: "users/user-1/abc.png", name: "diagram.png", size: 1234 };
 
   beforeEach(() => {
     vi.mocked(prisma.itemType.findFirst).mockResolvedValue({ id: "type-image" } as never);
     vi.mocked(prisma.item.create).mockResolvedValue({ id: "item-1" } as never);
+    vi.mocked(prisma.collection.count).mockResolvedValue(1);
   });
 
   it("creates a file item with the stored file's key, name and size", async () => {
@@ -31,8 +40,15 @@ describe("createFileItem", () => {
       fileSize: 1234,
       userId: "user-1",
       typeId: "type-image",
+      collections: { create: [{ collectionId: "col-1" }] },
     });
     expect(result).toEqual({ id: "item-1" });
+  });
+
+  it("rejects a collection that isn't the user's", async () => {
+    vi.mocked(prisma.collection.count).mockResolvedValue(0);
+    await expect(createFileItem("user-1", data, file)).rejects.toThrow(ItemFieldError);
+    expect(prisma.item.create).not.toHaveBeenCalled();
   });
 
   it("throws when the system type is missing", async () => {

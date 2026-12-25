@@ -12,7 +12,7 @@ function errorResponse(error: string, status: number) {
 }
 
 // Creates a file or image item: multipart form data with typeName, title, description,
-// tags (repeated) and file.
+// tags and collectionIds (both repeated) and file.
 export async function POST(request: NextRequest) {
   const userId = await getSessionUserId();
   if (!userId) return errorResponse("Your session has ended. Please sign in again.", 401);

@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { requireUserCollections } from "@/lib/db/collections";
 import { requireSystemItemType } from "@/lib/db/item-types";
 import { toTagLinks, toTagNames } from "@/lib/db/tags";
 import {
@@ -133,6 +134,7 @@ export async function getItemDetail(
 // to the type are saved as null.
 export async function createItem(userId: string, data: CreateItemData): Promise<{ id: string }> {
   const type = await requireSystemItemType(data.typeName);
+  await requireUserCollections(userId, data.collectionIds);
 
   const editable = getEditableItemFields(data.typeName);
 
@@ -147,6 +149,7 @@ export async function createItem(userId: string, data: CreateItemData): Promise<
       userId,
       typeId: type.id,
       tags: { create: toTagLinks(userId, data.tags) },
+      collections: { create: data.collectionIds.map((collectionId) => ({ collectionId })) },
     },
     select: { id: true },
   });
@@ -169,6 +172,7 @@ export async function updateItem(
   const editable = getEditableItemFields(existing.type.name);
   // The update schema doesn't know the item's type, so the link URL rule is checked here.
   if (editable.url && !data.url) throw new ItemFieldError("URL is required");
+  await requireUserCollections(userId, data.collectionIds);
 
   await prisma.item.update({
     where: { id: itemId },
@@ -182,6 +186,14 @@ export async function updateItem(
         // Replace the item's tags: drop the old links, then link (or create) each new tag.
         deleteMany: {},
         create: toTagLinks(userId, data.tags),
+      },
+      collections: {
+        // Only drop deselected links and add new ones, so the rest keep their addedAt date.
+        deleteMany: { collectionId: { notIn: data.collectionIds } },
+        createMany: {
+          data: data.collectionIds.map((collectionId) => ({ collectionId })),
+          skipDuplicates: true,
+        },
       },
     },
   });

@@ -8,34 +8,36 @@ import { toast } from "sonner";
 import { updateItem } from "@/actions/items";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { ItemFormFields } from "@/components/items/ItemFormFields";
-import { ItemCollectionsSection, ItemDatesSection } from "@/components/items/ItemSections";
+import { ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
 import { settleAction } from "@/lib/action-result";
 import {
   getItemFormPayload,
   hasRequiredItemFields,
   toItemFormValues,
+  type ItemFormChangeHandler,
   type ItemFormValues,
 } from "@/lib/items";
-import type { ItemDetail } from "@/types/items";
+import type { ItemCollectionSummary, ItemDetail } from "@/types/items";
 
 interface ItemEditFormProps {
   item: ItemDetail;
+  collections: ItemCollectionSummary[];
   onCancel: () => void;
   onSaved: (item: ItemDetail) => void;
 }
 
 // Inline edit mode for the item drawer: Save/Cancel replace the action bar and fields become inputs.
-export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
+export function ItemEditForm({ item, collections, onCancel, onSaved }: ItemEditFormProps) {
   const router = useRouter();
   const typeName = item.type.name;
   const [values, setValues] = useState<ItemFormValues>(() => toItemFormValues(item));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function handleChange(field: keyof ItemFormValues, value: string) {
+  const handleChange: ItemFormChangeHandler = (field, value) => {
     setValues((prev) => ({ ...prev, [field]: value }));
-  }
+  };
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,9 +81,14 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">
         {error && <FormMessage variant="error">{error}</FormMessage>}
 
-        <ItemFormFields typeName={typeName} values={values} onChange={handleChange} markInvalid />
+        <ItemFormFields
+          typeName={typeName}
+          values={values}
+          collections={collections}
+          onChange={handleChange}
+          markInvalid
+        />
 
-        <ItemCollectionsSection item={item} />
         <ItemDatesSection item={item} />
       </div>
     </form>

@@ -16,7 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { getCodeFallbackLanguage, isCodeItemType, isSafeHttpUrl } from "@/lib/items";
-import type { ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
+import type { ItemCollectionSummary, ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
 
 interface ItemDrawerProps {
   open: boolean;
@@ -24,6 +24,8 @@ interface ItemDrawerProps {
   summary: ItemSummary | null;
   detail: ItemDetail | null;
   status: ItemDrawerStatus;
+  // The user's collections, for the edit form's picker.
+  collections: ItemCollectionSummary[];
   editing: boolean;
   onEditingChange: (editing: boolean) => void;
   onItemSaved: (item: ItemDetail) => void;
@@ -36,6 +38,7 @@ export function ItemDrawer({
   summary,
   detail,
   status,
+  collections,
   editing,
   onEditingChange,
   onItemSaved,
@@ -71,6 +74,7 @@ export function ItemDrawer({
               <ItemEditForm
                 key={detail.id}
                 item={detail}
+                collections={collections}
                 onCancel={() => onEditingChange(false)}
                 onSaved={onItemSaved}
               />

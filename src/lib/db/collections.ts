@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { ItemFieldError } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
 import type { CreateCollectionData } from "@/lib/validations/collections";
 import type {
@@ -7,6 +8,7 @@ import type {
   DashboardCollection,
   SidebarCollections,
 } from "@/types/collections";
+import type { ItemCollectionSummary } from "@/types/items";
 
 const SIDEBAR_FAVORITES_LIMIT = 20;
 
@@ -93,6 +95,25 @@ export async function getSidebarCollections(
   ]);
 
   return { favorites, recent };
+}
+
+// All of the user's collections by name, for the item forms' collection picker.
+export async function getCollectionOptions(userId: string): Promise<ItemCollectionSummary[]> {
+  return prisma.collection.findMany({
+    where: { userId },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+}
+
+// Throws unless every collection exists and belongs to the user, so an item can't be
+// added to someone else's collection. Expects ids without duplicates.
+export async function requireUserCollections(userId: string, collectionIds: string[]): Promise<void> {
+  if (collectionIds.length === 0) return;
+  const count = await prisma.collection.count({ where: { userId, id: { in: collectionIds } } });
+  if (count !== collectionIds.length) {
+    throw new ItemFieldError("One of the selected collections no longer exists. Refresh and try again.");
+  }
 }
 
 export async function getCollectionStats(

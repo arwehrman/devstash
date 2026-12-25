@@ -29,18 +29,20 @@ import {
   getItemFormPayload,
   hasRequiredItemFields,
   type CreatableItemTypeName,
+  type ItemFormChangeHandler,
   type ItemFormValues,
 } from "@/lib/items";
 import { postUpload } from "@/lib/upload-request";
 import { isFileItemType } from "@/lib/uploads";
-import type { DashboardItemType } from "@/types/items";
+import type { DashboardItemType, ItemCollectionSummary } from "@/types/items";
 
 interface CreateItemDialogProps {
   itemTypes: DashboardItemType[];
+  collections: ItemCollectionSummary[];
 }
 
 // "New Item" button and dialog. The form unmounts on close, so each opening starts empty.
-export function CreateItemDialog({ itemTypes }: CreateItemDialogProps) {
+export function CreateItemDialog({ itemTypes, collections }: CreateItemDialogProps) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const creatableTypes = CREATABLE_ITEM_TYPE_NAMES.flatMap(
@@ -60,6 +62,7 @@ export function CreateItemDialog({ itemTypes }: CreateItemDialogProps) {
         </DialogHeader>
         <CreateItemForm
           types={creatableTypes}
+          collections={collections}
           pending={pending}
           startTransition={startTransition}
           onCreated={() => setOpen(false)}
@@ -71,12 +74,19 @@ export function CreateItemDialog({ itemTypes }: CreateItemDialogProps) {
 
 interface CreateItemFormProps {
   types: DashboardItemType[];
+  collections: ItemCollectionSummary[];
   pending: boolean;
   startTransition: TransitionStartFunction;
   onCreated: () => void;
 }
 
-function CreateItemForm({ types, pending, startTransition, onCreated }: CreateItemFormProps) {
+function CreateItemForm({
+  types,
+  collections,
+  pending,
+  startTransition,
+  onCreated,
+}: CreateItemFormProps) {
   const router = useRouter();
   const [typeName, setTypeName] = useState<CreatableItemTypeName>("snippet");
   const [values, setValues] = useState<ItemFormValues>(EMPTY_ITEM_FORM_VALUES);
@@ -86,9 +96,9 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
   const isFileType = isFileItemType(typeName);
   const canSubmit = hasRequiredItemFields(typeName, values) && (!isFileType || file);
 
-  function handleChange(field: keyof ItemFormValues, value: string) {
+  const handleChange: ItemFormChangeHandler = (field, value) => {
     setValues((prev) => ({ ...prev, [field]: value }));
-  }
+  };
 
   function handleTypeChange(next: CreatableItemTypeName) {
     setTypeName(next);
@@ -106,6 +116,7 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
       formData.set("title", payload.title);
       formData.set("description", payload.description);
       payload.tags.forEach((tag) => formData.append("tags", tag));
+      payload.collectionIds.forEach((id) => formData.append("collectionIds", id));
       formData.set("file", file);
       setProgress(0);
       return postUpload("/api/items/upload", formData, setProgress);
@@ -144,6 +155,7 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
       <ItemFormFields
         typeName={typeName}
         values={values}
+        collections={collections}
         onChange={handleChange}
         autoFocusTitle
         descriptionRows={2}

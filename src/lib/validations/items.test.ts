@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA, UPLOAD_ITEM_SCHEMA } from "./items";
 
-const valid = { title: "useDebounce", tags: [] };
+const valid = { title: "useDebounce", tags: [], collectionIds: [] };
 
 describe("UPDATE_ITEM_SCHEMA", () => {
   it("trims the title and requires it", () => {
@@ -56,8 +56,28 @@ describe("UPDATE_ITEM_SCHEMA", () => {
   });
 
   it("requires tags to be an array", () => {
-    expect(UPDATE_ITEM_SCHEMA.safeParse({ title: "x" }).success).toBe(false);
-    expect(UPDATE_ITEM_SCHEMA.safeParse({ title: "x", tags: "react" }).success).toBe(false);
+    expect(UPDATE_ITEM_SCHEMA.safeParse({ title: "x", collectionIds: [] }).success).toBe(false);
+    expect(UPDATE_ITEM_SCHEMA.safeParse({ title: "x", tags: "react", collectionIds: [] }).success).toBe(false);
+  });
+
+  it("trims collection ids and removes duplicates", () => {
+    const data = UPDATE_ITEM_SCHEMA.parse({ ...valid, collectionIds: ["col-1", " col-1 ", "col-2"] });
+    expect(data.collectionIds).toEqual(["col-1", "col-2"]);
+  });
+
+  // Defaulting to an empty list would silently remove the item from its collections.
+  it.each([["missing", undefined], ["a string", "col-1"], ["blank ids", [" "]], ["non-string ids", [1]]])(
+    "rejects collection ids that are %s",
+    (_label, collectionIds) => {
+      expect(UPDATE_ITEM_SCHEMA.safeParse({ ...valid, collectionIds }).success).toBe(false);
+    }
+  );
+
+  it("limits an item to 100 collections", () => {
+    const ids = Array.from({ length: 101 }, (_, i) => `col-${i}`);
+    expect(UPDATE_ITEM_SCHEMA.safeParse({ ...valid, collectionIds: ids.slice(1) }).success).toBe(true);
+    const result = UPDATE_ITEM_SCHEMA.safeParse({ ...valid, collectionIds: ids });
+    expect(result.error?.issues[0]?.message).toBe("Use 100 collections or fewer");
   });
 });
 
@@ -118,8 +138,15 @@ describe("UPLOAD_ITEM_SCHEMA", () => {
       title: " Diagram ",
       description: "",
       tags: ["arch", " arch "],
+      collectionIds: ["col-1", "col-1"],
     });
-    expect(data).toEqual({ typeName: "image", title: "Diagram", description: null, tags: ["arch"] });
+    expect(data).toEqual({
+      typeName: "image",
+      title: "Diagram",
+      description: null,
+      tags: ["arch"],
+      collectionIds: ["col-1"],
+    });
   });
 
   it("drops content, language and URL", () => {

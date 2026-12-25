@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { CodeEditor, MarkdownEditor } from "@/components/editor/LazyEditors";
+import { CollectionPicker } from "@/components/items/CollectionPicker";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,13 +9,16 @@ import {
   getCodeFallbackLanguage,
   getEditableItemFields,
   isCodeItemType,
+  type ItemFormChangeHandler,
   type ItemFormValues,
 } from "@/lib/items";
+import type { ItemCollectionSummary } from "@/types/items";
 
 interface ItemFormFieldsProps {
   typeName: string;
   values: ItemFormValues;
-  onChange: (field: keyof ItemFormValues, value: string) => void;
+  collections: ItemCollectionSummary[];
+  onChange: ItemFormChangeHandler;
   // Marks a blank title or URL as invalid. Off for the create form, which opens blank.
   markInvalid?: boolean;
   autoFocusTitle?: boolean;
@@ -23,11 +27,12 @@ interface ItemFormFieldsProps {
   extraFields?: React.ReactNode;
 }
 
-// Title, description, type-specific fields (content, language, URL) and tags, shared by
-// the item create and edit forms. Which fields show comes from getEditableItemFields.
+// Title, description, type-specific fields (content, language, URL), tags and collections,
+// shared by the item create and edit forms. Which fields show comes from getEditableItemFields.
 export function ItemFormFields({
   typeName,
   values,
+  collections,
   onChange,
   markInvalid = false,
   autoFocusTitle = false,
@@ -115,6 +120,18 @@ export function ItemFormFields({
           value={values.tags}
           onChange={(event) => onChange("tags", event.target.value)}
           placeholder="react, hooks"
+        />
+      </ItemFormField>
+
+      <ItemFormField
+        label="Collections"
+        htmlFor={collections.length > 0 ? `${id}-collections` : undefined}
+      >
+        <CollectionPicker
+          id={`${id}-collections`}
+          collections={collections}
+          selectedIds={values.collectionIds}
+          onChange={(ids) => onChange("collectionIds", ids)}
         />
       </ItemFormField>
     </>

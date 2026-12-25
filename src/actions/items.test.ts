@@ -16,7 +16,7 @@ const { ItemFieldError } = await import("@/lib/items");
 const { createItem, updateItem, deleteItem } = await import("./items");
 
 const ITEM = { id: "item-1", title: "Updated" } as never;
-const input = { title: "  Updated ", description: "", tags: ["react", " react "] };
+const input = { title: "  Updated ", description: "", tags: ["react", " react "], collectionIds: ["col-1"] };
 
 describe("updateItem", () => {
   beforeEach(() => {
@@ -42,7 +42,7 @@ describe("updateItem", () => {
   });
 
   it("returns the first validation error", async () => {
-    const result = await updateItem("item-1", { title: " ", tags: [] });
+    const result = await updateItem("item-1", { title: " ", tags: [], collectionIds: [] });
     expect(result).toEqual({ success: false, data: null, error: "Title is required" });
     expect(updateItemQuery).not.toHaveBeenCalled();
   });
@@ -56,6 +56,7 @@ describe("updateItem", () => {
       language: null,
       url: null,
       tags: ["react"],
+      collectionIds: ["col-1"],
     });
     expect(result).toEqual({ success: true, data: ITEM, error: null });
   });
@@ -165,6 +166,7 @@ describe("createItem", () => {
     content: "  const x = 1;",
     language: "typescript",
     tags: ["react", "react"],
+    collectionIds: ["col-1", "col-1"],
   };
 
   beforeEach(() => {
@@ -190,7 +192,7 @@ describe("createItem", () => {
   });
 
   it("requires a URL for links", async () => {
-    const result = await createItem({ typeName: "link", title: "Docs", tags: [] });
+    const result = await createItem({ typeName: "link", title: "Docs", tags: [], collectionIds: [] });
     expect(result).toEqual({ success: false, data: null, error: "URL is required" });
     expect(createItemQuery).not.toHaveBeenCalled();
   });
@@ -211,8 +213,15 @@ describe("createItem", () => {
       language: "typescript",
       url: null,
       tags: ["react"],
+      collectionIds: ["col-1"],
     });
     expect(result).toEqual({ success: true, data: { id: "item-1" }, error: null });
+  });
+
+  it("returns the message of a field error from the query", async () => {
+    vi.mocked(createItemQuery).mockRejectedValue(new ItemFieldError("Collection is gone"));
+    const result = await createItem(createInput);
+    expect(result).toEqual({ success: false, data: null, error: "Collection is gone" });
   });
 
   it("returns a generic error when the create throws", async () => {

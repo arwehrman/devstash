@@ -11,6 +11,7 @@ vi.mock("@/lib/prisma", () => ({
       update: vi.fn(),
     },
     itemType: { findFirst: vi.fn() },
+    collection: { count: vi.fn() },
   },
 }));
 
@@ -19,7 +20,7 @@ const { createItem, deleteItem, getItemDetail, getItemsByType, updateItem } = aw
 const { ItemFieldError } = await import("@/lib/items");
 
 describe("updateItem", () => {
-  const data = { title: "Docs", description: null, content: null, language: null, url: null, tags: [] };
+  const data = { title: "Docs", description: null, content: null, language: null, url: null, tags: [], collectionIds: [] as string[] };
 
   it("rejects a link without a URL and doesn't update it", async () => {
     vi.mocked(prisma.item.findFirst).mockResolvedValue({ type: { name: "link" } } as never);
@@ -37,6 +38,31 @@ describe("updateItem", () => {
     expect(prisma.item.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.not.objectContaining({ url: null }) })
     );
+  });
+
+  it("removes deselected collections and adds new ones without recreating kept links", async () => {
+    vi.mocked(prisma.item.findFirst)
+      .mockResolvedValueOnce({ type: { name: "note" } } as never)
+      .mockResolvedValueOnce(null);
+    vi.mocked(prisma.collection.count).mockResolvedValue(2);
+    await updateItem("user-1", "item-1", { ...data, collectionIds: ["col-1", "col-2"] });
+    const call = vi.mocked(prisma.item.update).mock.calls[0]![0];
+    expect(call.data.collections).toEqual({
+      deleteMany: { collectionId: { notIn: ["col-1", "col-2"] } },
+      createMany: {
+        data: [{ collectionId: "col-1" }, { collectionId: "col-2" }],
+        skipDuplicates: true,
+      },
+    });
+  });
+
+  it("rejects a collection that isn't the user's and doesn't update", async () => {
+    vi.mocked(prisma.item.findFirst).mockResolvedValue({ type: { name: "note" } } as never);
+    vi.mocked(prisma.collection.count).mockResolvedValue(1);
+    await expect(
+      updateItem("user-1", "item-1", { ...data, collectionIds: ["col-1", "someone-elses"] })
+    ).rejects.toThrow(ItemFieldError);
+    expect(prisma.item.update).not.toHaveBeenCalled();
   });
 });
 
@@ -86,11 +112,13 @@ describe("createItem", () => {
     language: "typescript",
     url: "https://example.com",
     tags: ["react"],
+    collectionIds: ["col-1", "col-2"],
   };
 
   beforeEach(() => {
     vi.mocked(prisma.itemType.findFirst).mockResolvedValue({ id: "type-1" } as never);
     vi.mocked(prisma.item.create).mockResolvedValue({ id: "item-1" } as never);
+    vi.mocked(prisma.collection.count).mockResolvedValue(2);
   });
 
   it("looks up the system type by name", async () => {
@@ -141,6 +169,20 @@ describe("createItem", () => {
         },
       ],
     });
+  });
+
+  it("adds the item to each selected collection", async () => {
+    await createItem("user-1", data);
+    const call = vi.mocked(prisma.item.create).mock.calls[0]![0];
+    expect(call.data.collections).toEqual({
+      create: [{ collectionId: "col-1" }, { collectionId: "col-2" }],
+    });
+  });
+
+  it("rejects a collection that isn't the user's and doesn't create the item", async () => {
+    vi.mocked(prisma.collection.count).mockResolvedValue(1);
+    await expect(createItem("user-1", data)).rejects.toThrow(ItemFieldError);
+    expect(prisma.item.create).not.toHaveBeenCalled();
   });
 
   it("throws when the system type is missing", async () => {

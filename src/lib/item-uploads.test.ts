@@ -6,6 +6,7 @@ vi.mock("@/lib/r2", () => ({ putR2Object: vi.fn(), deleteR2ObjectsQuietly: vi.fn
 
 const { createFileItem } = await import("@/lib/db/item-files");
 const { deleteR2ObjectsQuietly, putR2Object } = await import("@/lib/r2");
+const { ItemFieldError } = await import("@/lib/items");
 const { uploadFileItem } = await import("./item-uploads");
 
 function uploadForm(overrides: Record<string, string | File | null> = {}, tags = ["arch", " arch "]) {
@@ -21,6 +22,7 @@ function uploadForm(overrides: Record<string, string | File | null> = {}, tags =
     if (value !== null) formData.set(key, value);
   }
   tags.forEach((tag) => formData.append("tags", tag));
+  ["col-1", "col-2"].forEach((id) => formData.append("collectionIds", id));
   return formData;
 }
 
@@ -40,7 +42,13 @@ describe("uploadFileItem", () => {
     expect(contentType).toBe("image/png");
     expect(createFileItem).toHaveBeenCalledWith(
       "user-1",
-      { typeName: "image", title: "Diagram", description: null, tags: ["arch"] },
+      {
+        typeName: "image",
+        title: "Diagram",
+        description: null,
+        tags: ["arch"],
+        collectionIds: ["col-1", "col-2"],
+      },
       { key, name: "dia gram.PNG", size: 9 }
     );
   });
@@ -82,6 +90,14 @@ describe("uploadFileItem", () => {
     const result = await uploadFileItem("user-1", uploadForm());
     expect(result).toMatchObject({ success: false, status: 500 });
     expect(createFileItem).not.toHaveBeenCalled();
+  });
+
+  it("returns a field error's message and deletes the stored file", async () => {
+    vi.mocked(createFileItem).mockRejectedValue(new ItemFieldError("Collection is gone"));
+    const result = await uploadFileItem("user-1", uploadForm());
+    expect(result).toMatchObject({ success: false, error: "Collection is gone", status: 400 });
+    const key = vi.mocked(putR2Object).mock.calls[0]![0];
+    expect(deleteR2ObjectsQuietly).toHaveBeenCalledWith([key]);
   });
 
   it("deletes the stored file when the item can't be created", async () => {

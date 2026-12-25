@@ -227,6 +227,7 @@ const FORM_VALUES: ItemFormValues = {
   language: "typescript",
   url: "https://example.com",
   tags: "react, hooks, react",
+  collectionIds: ["col-1", "col-2"],
 };
 
 describe("toItemFormValues", () => {
@@ -240,6 +241,7 @@ describe("toItemFormValues", () => {
       language: "typescript",
       url: "",
       tags: "react, hooks",
+      collectionIds: ["col-1"],
     });
   });
 });
@@ -250,6 +252,7 @@ describe("getItemFormPayload", () => {
       title: "useAuth Hook",
       description: "Auth hook",
       tags: ["react", "hooks"],
+      collectionIds: ["col-1", "col-2"],
       content: "const x = 1;",
       language: "typescript",
     });
@@ -276,6 +279,7 @@ describe("getItemFormPayload", () => {
       title: "useAuth Hook",
       description: "Auth hook",
       tags: ["react", "hooks"],
+      collectionIds: ["col-1", "col-2"],
     });
   });
 });

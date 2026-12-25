@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { createFileItem } from "@/lib/db/item-files";
+import { ItemFieldError } from "@/lib/items";
 import { deleteR2ObjectsQuietly, putR2Object } from "@/lib/r2";
 import { buildFileKey, checkUpload, isFileItemType, sanitizeFileName } from "@/lib/uploads";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
@@ -30,6 +31,7 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
     title: formData.get("title"),
     description: formData.get("description"),
     tags: formData.getAll("tags"),
+    collectionIds: formData.getAll("collectionIds"),
   });
   if (!parsed.success) return fail(getFirstIssueMessage(parsed.error));
 
@@ -50,8 +52,9 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
     const item = await createFileItem(userId, parsed.data, { key, name: fileName, size: file.size });
     return { success: true, data: item, error: null, status: 201 };
   } catch (error) {
-    console.error("Create file item failed:", error);
     await deleteR2ObjectsQuietly([key]);
+    if (error instanceof ItemFieldError) return fail(error.message);
+    console.error("Create file item failed:", error);
     return fail("Something went wrong. Please try again.", 500);
   }
 }

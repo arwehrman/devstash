@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import { ItemDrawer } from "@/components/items/ItemDrawer";
 import { parseItemDetail, type ItemDetailJson } from "@/lib/items";
 import type { ActionResult } from "@/types/actions";
-import type { ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
+import type { ItemCollectionSummary, ItemDetail, ItemDrawerStatus, ItemSummary } from "@/types/items";
 
 interface ItemDrawerContextValue {
   openItem: (item: ItemSummary) => void;
@@ -19,8 +19,13 @@ export function useItemDrawer() {
   return context;
 }
 
+interface ItemDrawerProviderProps {
+  collections: ItemCollectionSummary[];
+  children: React.ReactNode;
+}
+
 // Holds the drawer state for the server-rendered pages inside the dashboard shell.
-export function ItemDrawerProvider({ children }: { children: React.ReactNode }) {
+export function ItemDrawerProvider({ collections, children }: ItemDrawerProviderProps) {
   const [open, setOpen] = useState(false);
   const [summary, setSummary] = useState<ItemSummary | null>(null);
   const [detail, setDetail] = useState<ItemDetail | null>(null);
@@ -88,6 +93,7 @@ export function ItemDrawerProvider({ children }: { children: React.ReactNode }) 
         summary={summary}
         detail={detail}
         status={status}
+        collections={collections}
         editing={editing}
         onEditingChange={setEditing}
         onItemSaved={handleItemSaved}

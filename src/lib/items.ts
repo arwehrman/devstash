@@ -1,7 +1,8 @@
 import { canServeInline, getContentTypeForKey, isFileItemType } from "@/lib/uploads";
 import type { ItemDetail, ItemSummary } from "@/types/items";
 
-// Data that passed the schema but doesn't fit the item's type, e.g. a link with no URL.
+// Data that passed the schema but can't be saved, e.g. a link with no URL or a collection
+// that isn't the user's.
 // The message is safe to show to the user.
 export class ItemFieldError extends Error {}
 
@@ -47,7 +48,7 @@ const LANGUAGE_TYPE_NAMES = new Set(["snippet", "command"]);
 const URL_TYPE_NAMES = new Set(["link"]);
 
 // Which type-specific fields the edit form shows and updateItem saves for a type.
-// Title, description and tags are editable for every type.
+// Title, description, tags and collections are editable for every type.
 export function getEditableItemFields(typeName: string): EditableItemFields {
   return {
     content: CONTENT_TYPE_NAMES.has(typeName),
@@ -105,7 +106,14 @@ export interface ItemFormValues {
   language: string;
   url: string;
   tags: string;
+  collectionIds: string[];
 }
+
+// A form's change handler: the value's type follows the field.
+export type ItemFormChangeHandler = <Field extends keyof ItemFormValues>(
+  field: Field,
+  value: ItemFormValues[Field]
+) => void;
 
 export const EMPTY_ITEM_FORM_VALUES: ItemFormValues = {
   title: "",
@@ -114,6 +122,7 @@ export const EMPTY_ITEM_FORM_VALUES: ItemFormValues = {
   language: "",
   url: "",
   tags: "",
+  collectionIds: [],
 };
 
 // Starting values for editing an existing item.
@@ -125,6 +134,7 @@ export function toItemFormValues(item: ItemDetail): ItemFormValues {
     language: item.language ?? "",
     url: item.url ?? "",
     tags: item.tags.join(", "),
+    collectionIds: item.collections.map(({ id }) => id),
   };
 }
 
@@ -132,6 +142,7 @@ export interface ItemFormPayload {
   title: string;
   description: string;
   tags: string[];
+  collectionIds: string[];
   content?: string;
   language?: string;
   url?: string;
@@ -144,6 +155,7 @@ export function getItemFormPayload(typeName: string, values: ItemFormValues): It
     title: values.title,
     description: values.description,
     tags: parseTagInput(values.tags),
+    collectionIds: values.collectionIds,
     ...(fields.content && { content: values.content }),
     ...(fields.language && { language: values.language }),
     ...(fields.url && { url: values.url }),

@@ -1,12 +1,29 @@
-# Current Feature
+# Current Feature: Add Items to Collections
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- The New Item dialog has a Collections input where the user can select none, one or several of their collections
+- The drawer's edit form has the same input, with the item's current collections already selected
+- Creating an item adds it to the selected collections, for every item type, including file and image uploads
+- Saving an edit adds the item to newly selected collections and removes it from deselected ones
+- The input lists all of the user's collections, not just the ones in the sidebar, and shows a short message when there are none
+- The server only accepts collections that belong to the signed-in user
+- After saving, the drawer's collections section, sidebar and dashboard collection cards show the change
+- Unit tests cover the new and changed schemas, actions, queries and helpers
+
 ## Notes
+
+- Collection pages are out of scope; collection links still lead to a 404
+- No migration expected: the `ItemCollection` join table already exists
+- Both forms share `ItemFormFields`, so the input belongs there
+- File and image items are created through `POST /api/items/upload` (`UPLOAD_ITEM_SCHEMA`, `uploadFileItem`, `createFileItem`), not the `createItem` action, so that path needs the collections too
+- When editing, collections the item stays in should keep their `addedAt` date
+- `getSidebarCollections` is capped (20 favorites, 5 recent), so the input needs its own query for ids and names
+- There's no multi-select component in `src/components/ui` yet
 
 ## History
 

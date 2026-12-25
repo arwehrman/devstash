@@ -4,6 +4,9 @@ import { CREATABLE_ITEM_TYPE_NAMES } from "@/lib/items";
 import { FILE_ITEM_TYPE_NAMES, isFileItemType } from "@/lib/uploads";
 import { optionalText } from "@/lib/validations/text";
 
+// Item ids are cuids; this only rejects values that can't be one.
+export const ITEM_ID_SCHEMA = z.string().trim().min(1).max(100);
+
 export const UPDATE_ITEM_SCHEMA = z.object({
   title: z.string().trim().min(1, "Title is required").max(200, "Title is too long"),
   description: optionalText(2000, "Description is too long"),
@@ -25,6 +28,11 @@ export const UPDATE_ITEM_SCHEMA = z.object({
     .array(z.string().trim().min(1, "Tags can't be empty").max(50, "Tags must be 50 characters or less"))
     .max(20, "Use 20 tags or fewer")
     .transform((tags) => [...new Set(tags)]),
+  // Whether the collections belong to the user is checked in the query.
+  collectionIds: z
+    .array(z.string().trim().min(1).max(100), { message: "Choose valid collections" })
+    .max(100, "Use 100 collections or fewer")
+    .transform((ids) => [...new Set(ids)]),
 });
 
 export type UpdateItemData = z.output<typeof UPDATE_ITEM_SCHEMA>;
@@ -48,11 +56,9 @@ export const UPLOAD_ITEM_SCHEMA = UPDATE_ITEM_SCHEMA.pick({
   title: true,
   description: true,
   tags: true,
+  collectionIds: true,
 }).extend({
   typeName: z.enum(FILE_ITEM_TYPE_NAMES, { message: "Choose a file or image type" }),
 });
 
 export type UploadItemData = z.output<typeof UPLOAD_ITEM_SCHEMA>;
-
-// Item ids are cuids; this only rejects values that can't be one.
-export const ITEM_ID_SCHEMA = z.string().trim().min(1).max(100);

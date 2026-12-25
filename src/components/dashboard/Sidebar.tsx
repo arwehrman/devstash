@@ -14,12 +14,14 @@ import {
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { Button } from "@/components/ui/button";
 import type { SidebarCollections } from "@/types/collections";
-import type { ItemTypeWithCount } from "@/types/items";
+import type { ItemCollectionSummary, ItemTypeWithCount } from "@/types/items";
 import type { SidebarUser } from "@/types/users";
 
 export interface SidebarData {
   itemTypes: ItemTypeWithCount[];
   collections: SidebarCollections;
+  // Every collection, for the item forms' picker (the sidebar's own lists are capped).
+  collectionOptions: ItemCollectionSummary[];
   user: SidebarUser | null;
 }
 

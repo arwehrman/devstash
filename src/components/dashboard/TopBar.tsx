@@ -5,15 +5,21 @@ import { CreateItemDialog } from "@/components/items/CreateItemDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
-import type { DashboardItemType } from "@/types/items";
+import type { DashboardItemType, ItemCollectionSummary } from "@/types/items";
 
 interface TopBarProps {
   itemTypes: DashboardItemType[];
+  collections: ItemCollectionSummary[];
   onToggleSidebar: () => void;
   onOpenMobileSidebar: () => void;
 }
 
-export function TopBar({ itemTypes, onToggleSidebar, onOpenMobileSidebar }: TopBarProps) {
+export function TopBar({
+  itemTypes,
+  collections,
+  onToggleSidebar,
+  onOpenMobileSidebar,
+}: TopBarProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 border-b px-4">
       <Button
@@ -46,7 +52,7 @@ export function TopBar({ itemTypes, onToggleSidebar, onOpenMobileSidebar }: TopB
       </div>
       <div className="ml-auto flex items-center gap-2">
         <CreateCollectionDialog />
-        <CreateItemDialog itemTypes={itemTypes} />
+        <CreateItemDialog itemTypes={itemTypes} collections={collections} />
       </div>
     </header>
   );
