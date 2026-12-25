@@ -1,12 +1,27 @@
-# Current Feature
+# Current Feature: Fix Failed Requests in the Account Dialogs
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Confirm in the browser what the change password and delete account dialogs on `/settings` do now with an expired session and offline
+- When the request fails, both dialogs stay open and show an inline error, such as "Couldn't change the password. Try again, or sign in again if your session has ended."
+- Trying again from the open dialog works once the session or connection is back
+- A successful account delete still signs the user out and redirects to `/sign-in?deleted=1`
+- Errors the actions return (wrong current password, too many attempts) keep their own messages
+- Update the `settleAction` unit tests
+
 ## Notes
+
+- Fix, so the branch is `fix/account-dialog-failed-requests`.
+- Cause: nothing catches the call when it throws, either because the proxy redirects a signed-out request to sign-in or because the server can't be reached. The item and collection dialogs had the same problem and now use `settleAction` (`src/lib/action-result.ts`).
+- `deleteAccount` ends in a redirect, which Next.js signals by throwing in the browser, and `settleAction` would catch it. Likely fix: call `unstable_rethrow(error)` from `next/navigation` first in its `catch`, so redirects get through. Check that an expired session still ends up as an error message and isn't rethrown too.
+- Both dialogs use `useActionState`, so wrap the action passed to it. The server actions in `src/actions/profile.ts` shouldn't need changes.
+- The password fields already clear after a failed attempt (React resets the form), and that stays as it is.
+- If the connection drops after the server has deleted the account, the dialog shows the error even though the account is gone. Trying again then reports an ended session. Accepted for this fix.
+- No migration needed.
 
 ## History
 

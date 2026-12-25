@@ -16,13 +16,18 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { settleAction } from "@/lib/action-result";
 
 const INITIAL_STATE: DeleteAccountResult = { success: false, data: null, error: null };
+
+function submitAccountDelete() {
+  return settleAction(deleteAccount(), "Couldn't delete the account.");
+}
 
 // Inside the dialog content, which unmounts on close, so an old error doesn't come back.
 function DeleteAccountForm() {
   // On success the action signs out and redirects, so only errors come back here.
-  const [state, formAction, pending] = useActionState(deleteAccount, INITIAL_STATE);
+  const [state, formAction, pending] = useActionState(submitAccountDelete, INITIAL_STATE);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">

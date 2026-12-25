@@ -16,8 +16,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { settleAction } from "@/lib/action-result";
 
 const INITIAL_STATE: ChangePasswordResult = { success: false, data: null, error: null };
+
+function submitPasswordChange(prevState: ChangePasswordResult, formData: FormData) {
+  return settleAction(changePassword(prevState, formData), "Couldn't change the password.");
+}
 
 interface ChangePasswordDialogProps {
   email: string;
@@ -25,7 +30,7 @@ interface ChangePasswordDialogProps {
 
 // Lives inside the dialog content, which unmounts on close, so each opening starts fresh.
 function ChangePasswordForm({ email }: ChangePasswordDialogProps) {
-  const [state, formAction, pending] = useActionState(changePassword, INITIAL_STATE);
+  const [state, formAction, pending] = useActionState(submitPasswordChange, INITIAL_STATE);
 
   if (state.success) {
     return (

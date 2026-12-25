@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { describe, expect, it } from "vitest";
 
 import { actionError, settleAction } from "@/lib/action-result";
@@ -26,6 +27,13 @@ describe("settleAction", () => {
       data: null,
       error:
         "Couldn't save the item. Try again, or sign in again if your session has ended.",
+    });
+  });
+
+  it("lets a redirect through to Next.js", async () => {
+    const call = (async () => redirect("/sign-in?deleted=1"))();
+    await expect(settleAction(call, "Couldn't delete the account.")).rejects.toMatchObject({
+      digest: expect.stringContaining("/sign-in?deleted=1"),
     });
   });
 });

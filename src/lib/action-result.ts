@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 import type { ActionResult } from "@/types/actions";
 
 // A failed action result with no data.
@@ -15,7 +17,9 @@ export async function settleAction<T>(
 ): Promise<ActionResult<T>> {
   try {
     return await call;
-  } catch {
+  } catch (error) {
+    // An action that ends in redirect() also throws here; Next.js has to handle that one.
+    unstable_rethrow(error);
     return actionError(`${message} Try again, or sign in again if your session has ended.`);
   }
 }
