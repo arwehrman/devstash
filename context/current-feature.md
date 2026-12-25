@@ -1,12 +1,24 @@
-# Current Feature
+# Current Feature: Settings Page
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Add a `/settings` page inside the dashboard shell
+- Protect `/settings`: signed-out users are redirected to `/sign-in` and returned to `/settings` after signing in
+- Add a Settings link to the user menu at the bottom of the sidebar
+- Link the existing sidebar gear button to `/settings`
+- Move the Account section (change password and delete account) from `/profile` to `/settings`, with the same behavior
+- Keep the avatar, user details and usage stats on `/profile`
+
 ## Notes
+
+- The request says "forgot password", but the profile page's action is Change password (`ChangePasswordDialog`). That's the one to move; the "Forgot password?" link stays on the sign-in page.
+- Change password stays hidden for GitHub-only users (`user.hasPassword`).
+- Follow the `/profile` pattern: a layout with `DashboardShell` and a user check, a user check in the page too, and `/settings/:path*` in the `src/proxy.ts` matcher.
+- No new server actions, utilities or migration expected, so no new unit tests.
 
 ## History
 

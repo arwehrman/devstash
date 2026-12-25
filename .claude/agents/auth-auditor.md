@@ -37,7 +37,7 @@ Start with Glob/Grep to find the current files, since paths may have changed. Li
 - `src/app/api/auth/**` (NextAuth handlers, `register` route)
 - `src/actions/auth.ts`, `src/actions/profile.ts`
 - `src/lib/password.ts`, `src/lib/verification-tokens.ts`, `src/lib/password-reset-tokens.ts`, `src/lib/email.ts`, `src/lib/auth-redirect.ts`, `src/lib/validations/**`, `src/lib/db/users.ts`
-- `src/app/(auth)/**`, `src/app/verify-email/**`, `src/app/profile/**`, `src/app/dashboard/layout.tsx`
+- `src/app/(auth)/**`, `src/app/verify-email/**`, `src/app/profile/**`, `src/app/settings/**`, `src/app/dashboard/layout.tsx`
 - `prisma/schema.prisma` (User, VerificationToken)
 
 ## What to check

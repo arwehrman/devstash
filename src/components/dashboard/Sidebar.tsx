@@ -12,7 +12,7 @@ import {
   TypeLink,
 } from "@/components/dashboard/SidebarLinks";
 import { UserMenu } from "@/components/dashboard/UserMenu";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { CollectionOption, SidebarCollections } from "@/types/collections";
 import type { ItemTypeWithCount } from "@/types/items";
 import type { SearchItem } from "@/types/search";
@@ -76,14 +76,14 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
 
       <div className="flex shrink-0 items-center gap-2 border-t p-2">
         {user && <UserMenu user={user} onNavigate={onNavigate} />}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="ml-auto"
+        <Link
+          href="/settings"
+          onClick={onNavigate}
           aria-label="Settings"
+          className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "ml-auto" })}
         >
           <Settings />
-        </Button>
+        </Link>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { LogOut, User } from "lucide-react";
+import { LogOut, Settings, User } from "lucide-react";
 
 import { signOutUser } from "@/actions/auth";
 import {
@@ -41,6 +41,10 @@ export function UserMenu({ user, onNavigate }: UserMenuProps) {
         <DropdownMenuLinkItem render={<Link href="/profile" onClick={onNavigate} />}>
           <User />
           Profile
+        </DropdownMenuLinkItem>
+        <DropdownMenuLinkItem render={<Link href="/settings" onClick={onNavigate} />}>
+          <Settings />
+          Settings
         </DropdownMenuLinkItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
