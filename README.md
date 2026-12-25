@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevStash
 
-## Getting Started
+A developer knowledge hub for snippets, commands, prompts, notes, files, images and links, all in one searchable place.
 
-First, run the development server:
+Built with Next.js (App Router), TypeScript, Prisma, Neon Postgres, Tailwind CSS v4, shadcn/ui, NextAuth v5 and Cloudflare R2.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Getting started
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need Node.js 22 and a PostgreSQL database on [Neon](https://neon.tech).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies (this also generates the Prisma client):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Copy the example environment file and fill it in:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   cp .env.example .env
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   | Variables | Used for |
+   | --- | --- |
+   | `DATABASE_URL` | Neon connection string (required) |
+   | `AUTH_SECRET` | Signing sessions (required; generate one with `npx auth secret`) |
+   | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub sign-in |
+   | `APP_URL` | Links in emails |
+   | `RESEND_API_KEY` | Verification and password reset emails |
+   | `EMAIL_VERIFICATION_ENABLED` | Set to `false` to skip email verification |
+   | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limiting (off when unset) |
+   | `R2_*` | File and image uploads |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Apply the migrations and seed the item types and a demo account:
 
-## Deploy on Vercel
+   ```bash
+   npx prisma migrate dev
+   npm run db:seed
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   The seed is required, because it creates the built-in item types. The demo account's sign-in details are in `prisma/seed.ts`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Start the dev server and open [http://localhost:3000](http://localhost:3000):
+
+   ```bash
+   npm run dev
+   ```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (also type-checks) |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run test` | Run the unit tests in watch mode |
+| `npm run test:run` | Run the unit tests once |
+| `npm run db:seed` | Seed the database (recreates the demo account) |
+| `npm run db:test` | Check the database connection and seeded data |
+| `npm run db:cleanup-users` | List non-demo users; add `-- --confirm` to delete them |
+
+## Deployment
+
+The app is meant for Vercel. Set the environment variables there, and run `npx prisma migrate deploy` before the new version starts.
+
+## Documentation
+
+- [Project overview](context/project-overview.md): features, data model and roadmap
+- [Coding standards](context/coding-standards.md)
+- [Item types](docs/item-types.md)

@@ -1,5 +1,7 @@
 # Item CRUD Architecture
 
+> **Historical:** this is the original design, written before item CRUD was built. The finished code differs (for example, `ItemFormDialog`, `ItemList`, `viewers/` and `ITEM_TYPE_CONFIG` were never created, and the drawer loads items from `GET /api/items/[id]`). For how it works now, see `docs/item-types.md` and the code in `src/components/items/`, `src/actions/items.ts` and `src/lib/db/`.
+
 A design for creating, reading, updating and deleting items of all 7 system types, using one dynamic route, one action file and shared components that change their behavior based on the type.
 
 Sources: `context/project-overview.md`, `docs/item-types.md`, `prisma/schema.prisma`, the existing code in `src/` and the Next.js 16 docs in `node_modules/next/dist/docs/`. (`docs/content-types.md` and `src/lib/constants.tsx`, listed in the research prompt, don't exist. `docs/item-types.md` and `src/lib/item-type-icons.ts` cover the same ground.)

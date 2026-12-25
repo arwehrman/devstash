@@ -5,7 +5,7 @@
 
 |            |                                                                         |
 | ---------- | ----------------------------------------------------------------------- |
-| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth and items CRUD done (with code/Markdown editors and file uploads), collections next |
+| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth, items CRUD (with code/Markdown editors and file uploads), collections and global search done; favorites, tags and free tier limits still to do |
 | **Type**   | SaaS (Free + Pro subscription)                                          |
 | **Stack**  | Next.js · TypeScript · Prisma · Neon Postgres · Tailwind v4 · shadcn/ui |
 
@@ -72,7 +72,7 @@ Every piece of saved knowledge is an **Item**. Each item has a **type**. The bui
 | Command | `Terminal`                                | `#f97316` 🟠 | Text            | `docker compose up -d --build`        |
 | File    | `File`                                    | `#6b7280` ⚪ | File upload     | `CLAUDE.md`, boilerplate config       |
 | Image   | `Image`                                   | `#ec4899` 🩷 | File upload     | Architecture diagram screenshot       |
-| URL     | `Link`                                    | `#10b981` 🟢 | URL             | Link to a docs page                   |
+| Link    | `Link`                                    | `#10b981` 🟢 | URL             | Link to a docs page                   |
 
 - System types are shared across all users and can't be edited.
 - **Pro** users can create **custom types** with their own name, icon and color.
@@ -195,6 +195,7 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Session {
@@ -204,6 +205,8 @@ model Session {
   expires      DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model VerificationToken {
@@ -256,6 +259,8 @@ model Item {
   @@index([userId])
   @@index([userId, typeId])
   @@index([userId, lastUsedAt])
+  @@index([userId, createdAt])
+  @@index([typeId])
 }
 
 model ItemType {
@@ -288,6 +293,7 @@ model Collection {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  @@index([userId, updatedAt])
 }
 
 model ItemCollection {
@@ -503,11 +509,11 @@ UI. It doesn't have to be exact. Use it as a guide.
 │ TYPES         │   │ useAuth  │ │ PR Review│ │ docker…  │     │
 │  </> Snippets │   └──────────┘ └──────────┘ └──────────┘     │
 │  ✨ Prompts    │   ┌──────────┐ ┌──────────┐ ┌──────────┐     │
-│  📝 Notes      │   │ Note     │ │ URL      │ │ Image    │     │
+│  📝 Notes      │   │ Note     │ │ Link     │ │ Image    │     │
 │  >_ Commands  │   │ …        │ │ …        │ │ …        │     │
 │  📄 Files      │   └──────────┘ └──────────┘ └──────────┘     │
 │  🖼️ Images     │                                              │
-│  🔗 URLs       │          Main workspace (grid / list)        │
+│  🔗 Links      │          Main workspace (grid / list)        │
 │               │                                              │
 │ COLLECTIONS   │                                              │
 │  React Patt…  │                                              │
@@ -553,8 +559,8 @@ git switch -c lesson-03-auth
 - [x] Project setup (Next.js, Tailwind, shadcn, Prisma, Neon)
 - [x] Authentication (email + GitHub)
 - [x] Items CRUD (system types)
-- [ ] Collections
-- [ ] Search
+- [x] Collections (create, edit, delete, add items; favoriting is not wired up yet)
+- [x] Search (command palette over titles, types and the first 200 characters of content; tags, filters and full content not covered yet)
 - [ ] Basic tags
 - [ ] Favorites, pinned, recently used
 - [ ] Free tier limits

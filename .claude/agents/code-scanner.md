@@ -24,8 +24,8 @@ Ignore generated and vendored code: `node_modules/`, `.next/`, `src/generated/`,
 
 - **Only report actual issues** that exist in the code right now. Verify each finding by reading the code; include the exact file path and line number.
 - **Do NOT report things that are not implemented yet.** Check the roadmap in `context/project-overview.md`. If a feature is not built yet, its absence is not an issue.
-- **No authentication exists yet.** Do not report missing auth, missing session checks, missing authorization, hardcoded/demo users (e.g. `getDemoUser`), or unprotected routes as issues.
-- **The `.env` file IS in `.gitignore`** (covered by the `.env*` pattern). Do not report `.env` as being committed or missing from `.gitignore`. If you think otherwise, run `git check-ignore .env` and `git ls-files .env` to confirm before saying anything — and only report it if `git ls-files` actually lists it.
+- **Authentication exists** (NextAuth v5, Credentials + GitHub), so do report missing session checks, queries not scoped to the signed-in user, and unprotected routes. `src/proxy.ts` protects the signed-in pages, `getCurrentUser()` (`src/lib/db/users.ts`) guards layouts and pages, and `getSessionUserId()` (`src/lib/session.ts`) guards server actions and item API routes. API routes are not covered by the proxy, so each needs its own check. The auth pages and `/api/auth/*` are public on purpose.
+- **The `.env` file IS in `.gitignore`** (`.env` and `.env.production` are listed by name; `.env.example` is committed on purpose). Do not report `.env` as being committed or missing from `.gitignore`. If you think otherwise, run `git check-ignore .env` and `git ls-files .env` to confirm before saying anything — and only report it if `git ls-files` actually lists it.
 - Do not report style nitpicks that ESLint/Prettier would handle, or speculative "could be a problem someday" items.
 - Don't pad the report. If a severity level has no findings, say "None."
 
