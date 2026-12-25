@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import { Pagination } from "@/components/dashboard/Pagination";
 import { ItemGroups } from "@/components/items/ItemGroups";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
-import { formatTypeName, getTypeNameFromSlug } from "@/lib/dashboard";
+import { formatTypeName, getItemTypeHref, getTypeNameFromSlug } from "@/lib/dashboard";
 import { getSystemItemTypeByName } from "@/lib/db/item-types";
 import { getItemsByType } from "@/lib/db/items";
 import { getCurrentUser } from "@/lib/db/users";
+import { parsePageParam } from "@/lib/pagination";
 
 export async function generateMetadata({
   params,
@@ -16,7 +18,10 @@ export async function generateMetadata({
   return { title: typeName ? `${formatTypeName(typeName)} · Devstash` : "Devstash" };
 }
 
-export default async function ItemsByTypePage({ params }: PageProps<"/items/[type]">) {
+export default async function ItemsByTypePage({
+  params,
+  searchParams,
+}: PageProps<"/items/[type]">) {
   // Pages render alongside their layout, so the page checks the user too.
   const user = await getCurrentUser();
   if (!user) redirect(SIGN_IN_PATH);
@@ -26,7 +31,12 @@ export default async function ItemsByTypePage({ params }: PageProps<"/items/[typ
   const itemType = typeName ? await getSystemItemTypeByName(typeName) : null;
   if (!itemType) notFound();
 
-  const items = await getItemsByType(user.id, itemType.id);
+  const {
+    entries: items,
+    total,
+    page,
+    pageCount,
+  } = await getItemsByType(user.id, itemType.id, parsePageParam((await searchParams).page));
   const title = formatTypeName(itemType.name);
 
   return (
@@ -34,17 +44,20 @@ export default async function ItemsByTypePage({ params }: PageProps<"/items/[typ
       <header>
         <h1 className="text-3xl font-semibold">{title}</h1>
         <p className="mt-1 text-muted-foreground">
-          {items.length} {items.length === 1 ? "item" : "items"}
+          {total} {total === 1 ? "item" : "items"}
         </p>
       </header>
 
-      {items.length === 0 ? (
+      {total === 0 ? (
         <EmptyState
           title={`No ${title.toLowerCase()} yet`}
           description={`${title} you save will show up here.`}
         />
       ) : (
-        <ItemGroups items={items} />
+        <>
+          <ItemGroups items={items} />
+          <Pagination basePath={getItemTypeHref(itemType.name)} page={page} pageCount={pageCount} />
+        </>
       )}
     </div>
   );

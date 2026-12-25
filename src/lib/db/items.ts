@@ -10,9 +10,11 @@ import {
   getItemDownloadUrl,
   ItemFieldError,
 } from "@/lib/items";
+import { getPageRange, ITEMS_PER_PAGE } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import type { CreateItemData, UpdateItemData } from "@/lib/validations/items";
 import type { DashboardItem, ItemDetail, ItemListEntry, ItemStats } from "@/types/items";
+import type { PaginatedResult } from "@/types/pagination";
 
 const DASHBOARD_ITEM_SELECT = {
   id: true,
@@ -78,33 +80,45 @@ function toFileUrls(id: string, typeName: string, fileKey: string | null) {
   };
 }
 
-async function findItemListEntries(where: Prisma.ItemWhereInput): Promise<ItemListEntry[]> {
+// One page of matching items, newest first. The id breaks ties between equal dates, so an
+// item can't repeat or go missing between pages.
+async function findItemListPage(
+  where: Prisma.ItemWhereInput,
+  requestedPage: number
+): Promise<PaginatedResult<ItemListEntry>> {
+  const total = await prisma.item.count({ where });
+  const { page, pageCount, skip, take } = getPageRange(total, requestedPage, ITEMS_PER_PAGE);
   const items = await prisma.item.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip,
+    take,
     select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true, fileName: true, fileSize: true },
   });
 
-  return items.map(({ fileUrl, fileName, fileSize, ...item }) => ({
+  const entries = items.map(({ fileUrl, fileName, fileSize, ...item }) => ({
     ...toDashboardItem(item),
     ...toFileUrls(item.id, item.type.name, fileUrl),
     fileName,
     fileSize,
   }));
+  return { entries, total, page, pageCount };
 }
 
 export async function getItemsByType(
   userId: string,
-  typeId: string
-): Promise<ItemListEntry[]> {
-  return findItemListEntries({ userId, typeId });
+  typeId: string,
+  page: number
+): Promise<PaginatedResult<ItemListEntry>> {
+  return findItemListPage({ userId, typeId }, page);
 }
 
 export async function getItemsByCollection(
   userId: string,
-  collectionId: string
-): Promise<ItemListEntry[]> {
-  return findItemListEntries({ userId, collections: { some: { collectionId } } });
+  collectionId: string,
+  page: number
+): Promise<PaginatedResult<ItemListEntry>> {
+  return findItemListPage({ userId, collections: { some: { collectionId } } }, page);
 }
 
 // Full item for the detail drawer. Null when the item doesn't exist or belongs to someone else.

@@ -1,12 +1,26 @@
-# Current Feature
+# Current Feature: Pagination
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- `/items/[type]` and `/collections/[id]` show their items in pages of 21 (`ITEMS_PER_PAGE = 21`)
+- `/collections` shows collections in pages of 21 (`COLLECTIONS_PER_PAGE = 21`)
+- Pagination controls at the bottom of the page, with numbered page links and prev/next links
+- Prev/next are disabled (greyed out) when there's no previous or next page
+- Dashboard limits come from constants: `DASHBOARD_COLLECTIONS_LIMIT = 6`, `DASHBOARD_RECENT_ITEMS_LIMIT = 10`
+- Queries only fetch the rows the current page needs, never the whole list
+
 ## Notes
+
+- Spec: `context/features/pagination-spec.md`
+- The spec's page list only names `/items/[type]` and `/collections/[id]`. `/collections` is included because the overview covers "collections listings" and `COLLECTIONS_PER_PAGE` has no other use
+- The dashboard already limits to 6 collections and 10 recent items through local constants in `src/app/dashboard/page.tsx` (`RECENT_COLLECTIONS_LIMIT`, `RECENT_ITEMS_LIMIT`), so that part is a rename/move
+- `getItemsByType`, `getItemsByCollection` and `getAllCollections` currently load everything
+- Item counts in the page headers must show the total, not the number on the current page
+- Not covered by the spec: what an invalid or out-of-range page number does, and how long page lists are shortened
 
 ## History
 

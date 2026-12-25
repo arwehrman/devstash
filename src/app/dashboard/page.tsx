@@ -11,9 +11,7 @@ import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getCollectionStats, getRecentCollections } from "@/lib/db/collections";
 import { getItemStats, getPinnedItems, getRecentItems } from "@/lib/db/items";
 import { getCurrentUser } from "@/lib/db/users";
-
-const RECENT_COLLECTIONS_LIMIT = 6;
-const RECENT_ITEMS_LIMIT = 10;
+import { DASHBOARD_COLLECTIONS_LIMIT, DASHBOARD_RECENT_ITEMS_LIMIT } from "@/lib/pagination";
 
 export default async function DashboardPage() {
   await connection();
@@ -24,10 +22,10 @@ export default async function DashboardPage() {
 
   const [recentCollections, collectionStats, pinnedItems, recentItems, itemStats] =
     await Promise.all([
-      getRecentCollections(user.id, RECENT_COLLECTIONS_LIMIT),
+      getRecentCollections(user.id, DASHBOARD_COLLECTIONS_LIMIT),
       getCollectionStats(user.id),
       getPinnedItems(user.id),
-      getRecentItems(user.id, RECENT_ITEMS_LIMIT),
+      getRecentItems(user.id, DASHBOARD_RECENT_ITEMS_LIMIT),
       getItemStats(user.id),
     ]);
 

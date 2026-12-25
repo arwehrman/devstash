@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     item: {
+      count: vi.fn(),
       deleteMany: vi.fn(),
       create: vi.fn(),
       findFirst: vi.fn(),
@@ -194,6 +195,10 @@ describe("createItem", () => {
 });
 
 describe("getItemsByType", () => {
+  beforeEach(() => {
+    vi.mocked(prisma.item.count).mockResolvedValue(2);
+  });
+
   const row = (id: string, typeName: string, fileUrl: string | null) => ({
     id,
     title: id,
@@ -214,14 +219,38 @@ describe("getItemsByType", () => {
   it("scopes the query to the user and type, newest first", async () => {
     vi.mocked(prisma.item.findMany).mockResolvedValue([] as never);
 
-    await getItemsByType("user-1", "type-image");
+    await getItemsByType("user-1", "type-image", 1);
 
     expect(prisma.item.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: "user-1", typeId: "type-image" },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       })
     );
+  });
+
+  it("only loads the requested page and returns the total", async () => {
+    vi.mocked(prisma.item.count).mockResolvedValue(50);
+    vi.mocked(prisma.item.findMany).mockResolvedValue([row("a", "note", null)] as never);
+
+    const result = await getItemsByType("user-1", "type-note", 2);
+
+    expect(prisma.item.count).toHaveBeenCalledWith({
+      where: { userId: "user-1", typeId: "type-note" },
+    });
+    expect(prisma.item.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: 21, take: 21 })
+    );
+    expect(result).toMatchObject({ total: 50, page: 2, pageCount: 3 });
+    expect(result.entries).toHaveLength(1);
+  });
+
+  it("loads the last page when the requested one is past the end", async () => {
+    vi.mocked(prisma.item.count).mockResolvedValue(22);
+    vi.mocked(prisma.item.findMany).mockResolvedValue([] as never);
+
+    expect(await getItemsByType("user-1", "type-note", 9)).toMatchObject({ page: 2, pageCount: 2 });
+    expect(prisma.item.findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 21 }));
   });
 
   it("adds a thumbnail URL for inline images only and drops the file key", async () => {
@@ -230,7 +259,7 @@ describe("getItemsByType", () => {
       row("b", "image", "users/user-1/b.svg"),
     ] as never);
 
-    const [png, svg] = await getItemsByType("user-1", "type-image");
+    const { entries: [png, svg] } = await getItemsByType("user-1", "type-image", 1);
 
     expect(png.thumbnailUrl).toBe("/api/items/a/download?inline=1");
     expect(png.tags).toEqual(["design"]);
@@ -244,7 +273,7 @@ describe("getItemsByType", () => {
       row("b", "file", null),
     ] as never);
 
-    const [withFile, withoutFile] = await getItemsByType("user-1", "type-file");
+    const { entries: [withFile, withoutFile] } = await getItemsByType("user-1", "type-file", 1);
 
     expect(withFile).toMatchObject({
       fileName: "a.file",
@@ -262,7 +291,7 @@ describe("getItemsByType", () => {
       row("b", "file", "users/user-1/b.pdf"),
     ] as never);
 
-    const [text, file] = await getItemsByType("user-1", "type-snippet");
+    const { entries: [text, file] } = await getItemsByType("user-1", "type-snippet", 1);
 
     expect(text.copyText).toBe("a content");
     expect(text).not.toHaveProperty("content");
@@ -273,14 +302,22 @@ describe("getItemsByType", () => {
 
 describe("getItemsByCollection", () => {
   it("scopes the query to the user's items in the collection, newest first", async () => {
+    vi.mocked(prisma.item.count).mockResolvedValue(30);
     vi.mocked(prisma.item.findMany).mockResolvedValue([] as never);
 
-    expect(await getItemsByCollection("user-1", "col-1")).toEqual([]);
+    expect(await getItemsByCollection("user-1", "col-1", 2)).toEqual({
+      entries: [],
+      total: 30,
+      page: 2,
+      pageCount: 2,
+    });
 
     expect(prisma.item.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: "user-1", collections: { some: { collectionId: "col-1" } } },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: 21,
+        take: 21,
       })
     );
   });

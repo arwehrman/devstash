@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { Prisma } from "@/generated/prisma/client";
 import { ItemFieldError } from "@/lib/items";
+import { COLLECTIONS_PER_PAGE, getPageRange } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import type { CreateCollectionData, UpdateCollectionData } from "@/lib/validations/collections";
 import type {
@@ -12,6 +13,7 @@ import type {
   DashboardCollection,
   SidebarCollections,
 } from "@/types/collections";
+import type { PaginatedResult } from "@/types/pagination";
 
 const SIDEBAR_FAVORITES_LIMIT = 20;
 
@@ -33,7 +35,7 @@ async function getTypeCounts(collectionIds: string[]): Promise<TypeCountRow[]> {
 }
 
 async function findCollections(
-  args: Pick<Prisma.CollectionFindManyArgs, "where" | "orderBy" | "take">
+  args: Pick<Prisma.CollectionFindManyArgs, "where" | "orderBy" | "skip" | "take">
 ): Promise<DashboardCollection[]> {
   const collections = await prisma.collection.findMany({
     ...args,
@@ -80,9 +82,21 @@ export async function getRecentCollections(
   });
 }
 
-// All of the user's collections by name, for the /collections page.
-export async function getAllCollections(userId: string): Promise<DashboardCollection[]> {
-  return findCollections({ where: { userId }, orderBy: { name: "asc" } });
+// One page of the user's collections by name, for the /collections page. The id breaks ties
+// between equal names, so a collection can't repeat or go missing between pages.
+export async function getCollectionsPage(
+  userId: string,
+  requestedPage: number
+): Promise<PaginatedResult<DashboardCollection>> {
+  const total = await prisma.collection.count({ where: { userId } });
+  const { page, pageCount, skip, take } = getPageRange(total, requestedPage, COLLECTIONS_PER_PAGE);
+  const entries = await findCollections({
+    where: { userId },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    skip,
+    take,
+  });
+  return { entries, total, page, pageCount };
 }
 
 // Null when the collection doesn't exist or belongs to someone else. Cached per request,

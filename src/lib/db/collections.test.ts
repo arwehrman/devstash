@@ -21,9 +21,9 @@ const { ItemFieldError } = await import("@/lib/items");
 const {
   createCollection,
   deleteCollection,
-  getAllCollections,
   getCollection,
   getCollectionOptions,
+  getCollectionsPage,
   requireUserCollections,
   updateCollection,
 } = await import("./collections");
@@ -40,11 +40,12 @@ describe("createCollection", () => {
   });
 });
 
-describe("getAllCollections", () => {
-  it("returns every collection of the user by name, with item counts and types", async () => {
+describe("getCollectionsPage", () => {
+  it("returns one page of the user's collections by name, with the total, item counts and types", async () => {
     const summary = { description: null, isFavorite: false };
     const snippet = { id: "type-1", name: "snippet", icon: null, color: null };
     const note = { id: "type-2", name: "note", icon: null, color: null };
+    vi.mocked(prisma.collection.count).mockResolvedValue(23);
     vi.mocked(prisma.collection.findMany).mockResolvedValue([
       { id: "col-1", name: "Empty", ...summary },
       { id: "col-2", name: "React", ...summary },
@@ -55,11 +56,17 @@ describe("getAllCollections", () => {
     ]);
     vi.mocked(prisma.itemType.findMany).mockResolvedValue([snippet, note] as never);
 
-    const [empty, react] = await getAllCollections("user-1");
+    const result = await getCollectionsPage("user-1", 2);
+    const [empty, react] = result.entries;
 
     const args = vi.mocked(prisma.collection.findMany).mock.calls[0]![0]!;
-    expect(args).toMatchObject({ where: { userId: "user-1" }, orderBy: { name: "asc" } });
-    expect(args.take).toBeUndefined();
+    expect(args).toMatchObject({
+      where: { userId: "user-1" },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip: 21,
+      take: 21,
+    });
+    expect(result).toMatchObject({ total: 23, page: 2, pageCount: 2 });
     expect(empty).toMatchObject({ id: "col-1", itemCount: 0, types: [] });
     expect(react).toMatchObject({
       id: "col-2",
