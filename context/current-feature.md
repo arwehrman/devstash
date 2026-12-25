@@ -1,12 +1,25 @@
-# Current Feature
+# Current Feature: Fix Expired Session Errors in Item Dialogs
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Creating, editing or deleting an item with an expired session shows an error toast and an inline message, instead of failing silently
+- The message suggests signing in again, matching the New Collection dialog
+- The dialog or edit form stays open and keeps what was typed
+- A dropped connection is handled the same way
+- Errors returned by the server actions (validation, item not found) still show their own message
+- Unit tests cover any new utility
+
 ## Notes
+
+- Cause: when the session has expired, the proxy redirects the server action's request to sign-in, so the call throws instead of returning `{ success, data, error }`. `CreateItemDialog.tsx`, `ItemEditForm.tsx` and `DeleteItemDialog.tsx` don't catch that. Confirmed in the New Collection dialog; reproduce it in the item dialogs before fixing
+- `CreateCollectionDialog.tsx` already has the fix inline. With four places needing it, put the catch and message in one small helper in `src/lib` and use it there too
+- File and image uploads don't need the fix: they post to `/api/items/upload`, which the proxy doesn't cover and which returns its own "session has ended" message, and `postUpload` always resolves
+- No changes to the server actions, the proxy or the database
+- Out of scope: the change password and delete account dialogs on the profile page, which may have the same problem but haven't been checked
 
 ## History
 

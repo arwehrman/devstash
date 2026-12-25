@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { settleAction } from "@/lib/action-result";
 
 // "New Collection" button and dialog. The form unmounts on close, so each opening starts empty.
 export function CreateCollectionDialog() {
@@ -66,13 +67,13 @@ function CreateCollectionForm({ pending, startTransition, onCreated }: CreateCol
     setError(null);
 
     startTransition(async () => {
-      // The call itself throws when the server can't be reached or the proxy redirects a
-      // signed-out request to sign-in, so treat that as a failed result too.
-      const result = await createCollection({ name, description }).catch(() => null);
+      const result = await settleAction(
+        createCollection({ name, description }),
+        "Couldn't create the collection."
+      );
 
-      if (!result?.success) {
-        const message =
-          result?.error ?? "Couldn't create the collection. Try again, or sign in again if your session has ended.";
+      if (!result.success) {
+        const message = result.error ?? "Couldn't create the collection.";
         setError(message);
         toast.error(message);
         return;

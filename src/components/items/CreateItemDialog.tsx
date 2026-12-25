@@ -22,6 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { settleAction } from "@/lib/action-result";
 import {
   CREATABLE_ITEM_TYPE_NAMES,
   EMPTY_ITEM_FORM_VALUES,
@@ -118,7 +119,7 @@ function CreateItemForm({ types, pending, startTransition, onCreated }: CreateIt
     setError(null);
 
     startTransition(async () => {
-      const result = await submitItem();
+      const result = await settleAction(submitItem(), "Couldn't create the item.");
       setProgress(null);
 
       if (!result.success) {

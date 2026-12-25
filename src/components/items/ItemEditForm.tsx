@@ -10,6 +10,7 @@ import { FormMessage } from "@/components/auth/FormMessage";
 import { ItemFormFields } from "@/components/items/ItemFormFields";
 import { ItemCollectionsSection, ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
+import { settleAction } from "@/lib/action-result";
 import {
   getItemFormPayload,
   hasRequiredItemFields,
@@ -41,7 +42,10 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
     setError(null);
 
     startTransition(async () => {
-      const result = await updateItem(item.id, getItemFormPayload(typeName, values));
+      const result = await settleAction(
+        updateItem(item.id, getItemFormPayload(typeName, values)),
+        "Couldn't save the item."
+      );
 
       if (!result.success || !result.data) {
         const message = result.error ?? "Couldn't save the item.";

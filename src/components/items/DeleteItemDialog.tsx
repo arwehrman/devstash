@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { settleAction } from "@/lib/action-result";
 
 interface DeleteItemDialogProps {
   itemId: string;
@@ -43,7 +44,7 @@ export function DeleteItemDialog({ itemId, itemTitle, onDeleted }: DeleteItemDia
     setError(null);
 
     startTransition(async () => {
-      const result = await deleteItem(itemId);
+      const result = await settleAction(deleteItem(itemId), "Couldn't delete the item.");
 
       if (!result.success) {
         const message = result.error ?? "Couldn't delete the item.";

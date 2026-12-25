@@ -4,3 +4,18 @@ import type { ActionResult } from "@/types/actions";
 export function actionError<T = null>(error: string): ActionResult<T> {
   return { success: false, data: null, error };
 }
+
+// Browser-side wrapper for a server action call. The call itself throws when the server can't
+// be reached, or when the proxy redirects a signed-out request to sign-in. Uncaught, that
+// replaces the whole page with an error, so turn it into a failed result.
+// `message` says what failed, e.g. "Couldn't save the item."
+export async function settleAction<T>(
+  call: Promise<ActionResult<T>>,
+  message: string
+): Promise<ActionResult<T>> {
+  try {
+    return await call;
+  } catch {
+    return actionError(`${message} Try again, or sign in again if your session has ended.`);
+  }
+}
