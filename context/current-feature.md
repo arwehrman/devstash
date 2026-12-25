@@ -1,12 +1,16 @@
-# Current Feature
+# Current Feature: Heading Gap Fix
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- After changing page on a list, the heading keeps its usual 24px gap below the top bar
+
 ## Notes
+
+- Next.js scrolls the new page's content to the top edge of `<main>`, skipping its padding. `scroll-pt-6` on `<main>` in `DashboardShell` matches the `p-6` padding
 
 ## History
 

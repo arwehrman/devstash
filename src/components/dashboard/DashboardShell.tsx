@@ -52,7 +52,8 @@ export function DashboardShell({ sidebar, children }: DashboardShellProps) {
             onToggleSidebar={() => setCollapsed((prev) => !prev)}
             onOpenMobileSidebar={() => setMobileOpen(true)}
           />
-          <main className="flex-1 overflow-y-auto p-6">{children}</main>
+          {/* The scroll padding keeps the top gap when Next.js scrolls to a new page's content. */}
+          <main className="flex-1 scroll-pt-6 overflow-y-auto p-6">{children}</main>
         </div>
       </div>
     </ItemDrawerProvider>
