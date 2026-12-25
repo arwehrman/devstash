@@ -1,27 +1,19 @@
 "use client";
 
-import { useId, useState, useTransition, type TransitionStartFunction } from "react";
-import { useRouter } from "next/navigation";
-import { FolderPlus, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { useState, useTransition } from "react";
+import { FolderPlus } from "lucide-react";
 
 import { createCollection } from "@/actions/collections";
-import { FormMessage } from "@/components/auth/FormMessage";
-import { ItemFormField } from "@/components/items/ItemFormField";
+import { CollectionForm } from "@/components/collections/CollectionForm";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { settleAction } from "@/lib/action-result";
 
 // "New Collection" button and dialog. The form unmounts on close, so each opening starts empty.
 export function CreateCollectionDialog() {
@@ -39,85 +31,17 @@ export function CreateCollectionDialog() {
           <DialogTitle>New collection</DialogTitle>
           <DialogDescription>Group related items of any type.</DialogDescription>
         </DialogHeader>
-        <CreateCollectionForm
+        <CollectionForm
+          onSubmit={createCollection}
+          onSaved={() => setOpen(false)}
+          submitLabel="Create collection"
+          pendingLabel="Creating…"
+          successMessage="Collection created"
+          errorMessage="Couldn't create the collection."
           pending={pending}
           startTransition={startTransition}
-          onCreated={() => setOpen(false)}
         />
       </DialogContent>
     </Dialog>
-  );
-}
-
-interface CreateCollectionFormProps {
-  pending: boolean;
-  startTransition: TransitionStartFunction;
-  onCreated: () => void;
-}
-
-function CreateCollectionForm({ pending, startTransition, onCreated }: CreateCollectionFormProps) {
-  const id = useId();
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-
-    startTransition(async () => {
-      const result = await settleAction(
-        createCollection({ name, description }),
-        "Couldn't create the collection."
-      );
-
-      if (!result.success) {
-        const message = result.error ?? "Couldn't create the collection.";
-        setError(message);
-        toast.error(message);
-        return;
-      }
-
-      toast.success("Collection created");
-      onCreated();
-      router.refresh();
-    });
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {error && <FormMessage variant="error">{error}</FormMessage>}
-
-      <ItemFormField label="Name" htmlFor={`${id}-name`}>
-        <Input
-          id={`${id}-name`}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="e.g. React Patterns"
-          required
-          maxLength={100}
-          autoFocus
-        />
-      </ItemFormField>
-
-      <ItemFormField label="Description" htmlFor={`${id}-description`}>
-        <Textarea
-          id={`${id}-description`}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </ItemFormField>
-
-      <DialogFooter>
-        <DialogClose render={<Button variant="outline" type="button" disabled={pending} />}>
-          Cancel
-        </DialogClose>
-        <Button type="submit" disabled={pending || !name.trim()}>
-          {pending && <Loader2 className="animate-spin" />}
-          {pending ? "Creating…" : "Create collection"}
-        </Button>
-      </DialogFooter>
-    </form>
   );
 }

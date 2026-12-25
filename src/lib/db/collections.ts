@@ -3,7 +3,7 @@ import { cache } from "react";
 import { Prisma } from "@/generated/prisma/client";
 import { ItemFieldError } from "@/lib/items";
 import { prisma } from "@/lib/prisma";
-import type { CreateCollectionData } from "@/lib/validations/collections";
+import type { CreateCollectionData, UpdateCollectionData } from "@/lib/validations/collections";
 import type {
   CollectionItemType,
   CollectionStats,
@@ -153,4 +153,24 @@ export async function createCollection(
     data: { userId, name: data.name, description: data.description },
     select: { id: true },
   });
+}
+
+// False when the collection doesn't exist or belongs to someone else.
+export async function updateCollection(
+  userId: string,
+  collectionId: string,
+  data: UpdateCollectionData
+): Promise<boolean> {
+  const { count } = await prisma.collection.updateMany({
+    where: { id: collectionId, userId },
+    data: { name: data.name, description: data.description },
+  });
+  return count > 0;
+}
+
+// Only the collection and its item links go (by cascade); the items stay.
+// False when the collection doesn't exist or belongs to someone else.
+export async function deleteCollection(userId: string, collectionId: string): Promise<boolean> {
+  const { count } = await prisma.collection.deleteMany({ where: { id: collectionId, userId } });
+  return count > 0;
 }

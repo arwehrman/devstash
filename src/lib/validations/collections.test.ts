@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CREATE_COLLECTION_SCHEMA } from "./collections";
+import { COLLECTION_ID_SCHEMA, CREATE_COLLECTION_SCHEMA } from "./collections";
 
 describe("CREATE_COLLECTION_SCHEMA", () => {
   it("trims the name and description", () => {
@@ -23,5 +23,14 @@ describe("CREATE_COLLECTION_SCHEMA", () => {
     ],
   ])("rejects %s", (_label, input, message) => {
     expect(CREATE_COLLECTION_SCHEMA.safeParse(input).error?.issues[0]?.message).toBe(message);
+  });
+});
+
+describe("COLLECTION_ID_SCHEMA", () => {
+  it("accepts an id and rejects values that can't be one", () => {
+    expect(COLLECTION_ID_SCHEMA.parse("col-1")).toBe("col-1");
+    for (const value of ["", " ", "a".repeat(101), null, { not: "" }]) {
+      expect(COLLECTION_ID_SCHEMA.safeParse(value).success).toBe(false);
+    }
   });
 });

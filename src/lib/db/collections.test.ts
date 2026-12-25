@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 // Prisma is mocked, so these tests check the query shape without touching the database.
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    collection: { create: vi.fn(), count: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+    collection: {
+      create: vi.fn(),
+      count: vi.fn(),
+      deleteMany: vi.fn(),
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      updateMany: vi.fn(),
+    },
     itemType: { findMany: vi.fn() },
     $queryRaw: vi.fn(),
   },
@@ -13,10 +20,12 @@ const { prisma } = await import("@/lib/prisma");
 const { ItemFieldError } = await import("@/lib/items");
 const {
   createCollection,
+  deleteCollection,
   getAllCollections,
   getCollection,
   getCollectionOptions,
   requireUserCollections,
+  updateCollection,
 } = await import("./collections");
 
 describe("createCollection", () => {
@@ -105,5 +114,38 @@ describe("requireUserCollections", () => {
   it("throws when a collection is missing or someone else's", async () => {
     vi.mocked(prisma.collection.count).mockResolvedValue(1);
     await expect(requireUserCollections("user-1", ["col-1", "col-2"])).rejects.toThrow(ItemFieldError);
+  });
+});
+
+describe("updateCollection", () => {
+  const data = { name: "React", description: "Hooks" };
+
+  it("updates the name and description of the user's own collection", async () => {
+    vi.mocked(prisma.collection.updateMany).mockResolvedValue({ count: 1 });
+    expect(await updateCollection("user-1", "col-1", data)).toBe(true);
+    expect(prisma.collection.updateMany).toHaveBeenCalledWith({
+      where: { id: "col-1", userId: "user-1" },
+      data,
+    });
+  });
+
+  it("returns false when the collection is missing or someone else's", async () => {
+    vi.mocked(prisma.collection.updateMany).mockResolvedValue({ count: 0 });
+    expect(await updateCollection("user-1", "col-1", data)).toBe(false);
+  });
+});
+
+describe("deleteCollection", () => {
+  it("deletes the user's own collection", async () => {
+    vi.mocked(prisma.collection.deleteMany).mockResolvedValue({ count: 1 });
+    expect(await deleteCollection("user-1", "col-1")).toBe(true);
+    expect(prisma.collection.deleteMany).toHaveBeenCalledWith({
+      where: { id: "col-1", userId: "user-1" },
+    });
+  });
+
+  it("returns false when the collection is missing or someone else's", async () => {
+    vi.mocked(prisma.collection.deleteMany).mockResolvedValue({ count: 0 });
+    expect(await deleteCollection("user-1", "col-1")).toBe(false);
   });
 });

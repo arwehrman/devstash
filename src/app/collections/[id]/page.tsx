@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Star } from "lucide-react";
 
+import { CollectionActionBar } from "@/components/collections/CollectionActionBar";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ItemGroups } from "@/components/items/ItemGroups";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
@@ -29,22 +30,25 @@ export default async function CollectionPage({ params }: PageProps<"/collections
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
-      <header>
-        <h1 className="flex items-center gap-2 text-3xl font-semibold">
-          <span className="min-w-0 wrap-break-word">{collection.name}</span>
-          {collection.isFavorite && (
-            <Star
-              className="size-5 shrink-0 fill-yellow-400 text-yellow-400"
-              aria-label="Favorite"
-            />
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-3xl font-semibold">
+            <span className="min-w-0 wrap-break-word">{collection.name}</span>
+            {collection.isFavorite && (
+              <Star
+                className="size-5 shrink-0 fill-yellow-400 text-yellow-400"
+                aria-label="Favorite"
+              />
+            )}
+          </h1>
+          {collection.description && (
+            <p className="mt-1 wrap-break-word text-muted-foreground">{collection.description}</p>
           )}
-        </h1>
-        {collection.description && (
-          <p className="mt-1 wrap-break-word text-muted-foreground">{collection.description}</p>
-        )}
-        <p className="mt-1 text-sm text-muted-foreground">
-          {items.length} {items.length === 1 ? "item" : "items"}
-        </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {items.length} {items.length === 1 ? "item" : "items"}
+          </p>
+        </div>
+        <CollectionActionBar collection={collection} />
       </header>
 
       {items.length === 0 ? (

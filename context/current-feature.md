@@ -1,12 +1,27 @@
-# Current Feature
+# Current Feature: Collection Edit, Delete and Favorite Actions
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- `/collections/[id]` has Edit, Delete and Favorite buttons
+- Edit opens a modal to change the collection's metadata (name and description)
+- Delete asks for confirmation, then deletes only the collection; its items are kept and just no longer belong to it
+- Favorite is only an icon/button for now, with no behavior behind it
+- Collection cards on `/collections` and the dashboard have a 3 dots button that opens a dropdown with Edit, Delete and Favorite
+- Clicking anywhere else on a card goes to that collection's page
+
 ## Notes
+
+- Loaded from an inline description; there's no spec file
+- Deleting a collection already cascades to `ItemCollection` rows only, so items are safe and no migration is needed
+- `CollectionCard` is currently one big `<Link>` with a decorative 3 dots icon. A button can't sit inside a link, so the card needs a full-size link overlay with the menu above it (`relative z-10`), like `OpenItemButton` on item cards
+- The 3 dots icon only appears on hover today; it must also be reachable by touch and keyboard
+- After deleting from `/collections/[id]`, go to `/collections`, since the page no longer exists. Deleting from a card stays on the current page and refreshes it
+- Follow the existing patterns: server actions with `{ success, data, error }`, Zod validation, queries scoped to the user, `settleAction` for failed calls, toasts, and unit tests for actions, schemas and queries
+- Favorite should be disabled until it's specified, as it is in the item drawer, while still showing the current state
 
 ## History
 
