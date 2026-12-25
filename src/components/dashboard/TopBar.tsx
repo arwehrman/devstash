@@ -1,5 +1,6 @@
-import { FolderPlus, PanelLeft, Search } from "lucide-react";
+import { PanelLeft, Search } from "lucide-react";
 
+import { CreateCollectionDialog } from "@/components/collections/CreateCollectionDialog";
 import { CreateItemDialog } from "@/components/items/CreateItemDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,10 +45,7 @@ export function TopBar({ itemTypes, onToggleSidebar, onOpenMobileSidebar }: TopB
         <Kbd className="absolute top-1/2 right-2 -translate-y-1/2">⌘K</Kbd>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <Button variant="outline">
-          <FolderPlus />
-          <span className="hidden sm:inline">New Collection</span>
-        </Button>
+        <CreateCollectionDialog />
         <CreateItemDialog itemTypes={itemTypes} />
       </div>
     </header>

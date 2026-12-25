@@ -2,18 +2,7 @@ import { z } from "zod";
 
 import { CREATABLE_ITEM_TYPE_NAMES } from "@/lib/items";
 import { FILE_ITEM_TYPE_NAMES, isFileItemType } from "@/lib/uploads";
-
-// Optional text: missing, null or whitespace-only all become null.
-function optionalText(max: number, message: string, { trim = true } = {}) {
-  return z
-    .string()
-    .max(max, message)
-    .nullish()
-    .transform((value) => {
-      if (!value?.trim()) return null;
-      return trim ? value.trim() : value;
-    });
-}
+import { optionalText } from "@/lib/validations/text";
 
 export const UPDATE_ITEM_SCHEMA = z.object({
   title: z.string().trim().min(1, "Title is required").max(200, "Title is too long"),

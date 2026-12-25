@@ -1,12 +1,25 @@
-# Current Feature
+# Current Feature: Collection Create
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- The New Collection button in the top bar opens a modal with a name (required) and description (optional)
+- Saving creates a collection that belongs to the signed-in user
+- A toast shows on success or failure
+- After a save, the modal closes and everything that shows collections updates: sidebar, dashboard collections grid, stats cards and profile totals
+- Unit tests cover the new server action, schema and database function
+
 ## Notes
+
+- Follow the same patterns as items: server components fetch through `src/lib/db` functions, and any client-side fetches go through API routes
+- The New Collection button already exists in `TopBar.tsx` but does nothing yet
+- Mirror item create: a `createCollection` server action in `src/actions/collections.ts` (session check, Zod schema, `{ success, data, error }`), a `createCollection` query in `src/lib/db/collections.ts`, a `CreateCollectionDialog` component, and `router.refresh()` after a save
+- Creating needs no API route, since items use a server action for this and the modal has nothing to fetch
+- The `Collection` model already has `name` and `description`, so no migration is needed
+- Out of scope: collection pages, editing or deleting collections, adding items to a collection, and the Free plan's 3-collection limit
 
 ## History
 

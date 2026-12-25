@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { CreateCollectionData } from "@/lib/validations/collections";
 import type {
   CollectionItemType,
   CollectionStats,
@@ -103,4 +104,14 @@ export async function getCollectionStats(
   ]);
 
   return { total, favorites };
+}
+
+export async function createCollection(
+  userId: string,
+  data: CreateCollectionData
+): Promise<{ id: string }> {
+  return prisma.collection.create({
+    data: { userId, name: data.name, description: data.description },
+    select: { id: true },
+  });
 }
