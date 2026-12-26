@@ -5,7 +5,7 @@
 
 |            |                                                                         |
 | ---------- | ----------------------------------------------------------------------- |
-| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth, items CRUD (with code/Markdown editors and file uploads), collections, favorites and global search done; tags and free tier limits still to do |
+| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth, items CRUD (with code/Markdown editors and file uploads), collections, favorites, pinned items, global search and free tier limits done; tags and recently used still to do. From Phase 2, file uploads are done and Stripe billing is built but untested with real keys |
 | **Type**   | SaaS (Free + Pro subscription)                                          |
 | **Stack**  | Next.js · TypeScript · Prisma · Neon Postgres · Tailwind v4 · shadcn/ui |
 
@@ -424,7 +424,7 @@ sequenceDiagram
   participant R as Cloudflare R2
   participant D as Database
   C->>S: POST file + fields (Content-Length required)
-  S->>S: Check auth, validate fields, type & size limits
+  S->>S: Check auth, validate fields, type & size, plan limits
   S->>R: Put object (users/<userId>/<uuid>.<ext>)
   S->>D: Create Item (fileUrl = R2 key, fileName, fileSize)
   S-->>C: Created item
@@ -564,15 +564,16 @@ git switch -c lesson-03-auth
 - [x] Collections (create, edit, delete, favorite, add items)
 - [x] Search (command palette over titles, types and the first 200 characters of content; tags, filters and full content not covered yet)
 - [ ] Basic tags
-- [ ] Favorites, pinned, recently used
-- [ ] Free tier limits
+- [x] Favorites and pinned items
+- [ ] Recently used
+- [x] Free tier limits (items, collections and file uploads; basic vs. full search not enforced yet)
 
 ### 🔵 Phase 2: Pro
 
-- [ ] Stripe billing and upgrade flow
+- [ ] Stripe billing and upgrade flow (built, but not tested with a real Stripe account yet)
 - [ ] AI features (auto‑tag, summary, explain code, prompt optimization)
 - [ ] Custom item types
-- [x] File uploads (R2) (built, but not gated to Pro yet)
+- [x] File uploads (R2) (files are Pro only, images are on every plan)
 - [ ] Export (JSON / ZIP)
 
 ### 🟣 Phase 3: Future
@@ -587,9 +588,9 @@ git switch -c lesson-03-auth
 
 ## ❓ Open Questions
 
-- **Free‑tier downgrade:** what happens to items over the limit when a Pro user cancels? (Suggest: read‑only, no deletion.)
-- **File size limits:** per file and total storage for each plan?
-- **Image vs. file uploads on Free:** what's the cap on image uploads?
+- **Free‑tier downgrade (decided):** users over a limit keep everything and can still edit and delete, but can't add more until they're under it or upgrade.
+- **Total storage:** should each plan have a storage limit? (Per‑file limits are decided: 10 MB for files, 5 MB for images.)
+- **Image uploads on Free (decided):** no separate cap; images count toward the 50‑item limit.
 - **AI usage limits:** rate‑limit AI calls per Pro user to control cost?
 - **Search:** is Postgres full‑text enough, or is a dedicated search service needed later?
 - **Redis:** what will it cache, if anything, at MVP? (Could be deferred entirely.)
