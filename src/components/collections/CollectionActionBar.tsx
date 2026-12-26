@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Pencil, Star, Trash2 } from "lucide-react";
 
+import { setCollectionFavorite } from "@/actions/collections";
 import { DeleteCollectionDialog } from "@/components/collections/DeleteCollectionDialog";
 import { EditCollectionDialog } from "@/components/collections/EditCollectionDialog";
 import { Button } from "@/components/ui/button";
+import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 import { cn } from "@/lib/utils";
 import type { CollectionSummary } from "@/types/collections";
 
@@ -13,20 +15,23 @@ interface CollectionActionBarProps {
   collection: CollectionSummary;
 }
 
-// Buttons on the collection's page. Favorite shows the state but isn't wired up yet.
+// Buttons on the collection's page.
 export function CollectionActionBar({ collection }: CollectionActionBarProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const { isFavorite } = collection;
+  const { isFavorite, toggleFavorite } = useFavoriteToggle({
+    isFavorite: collection.isFavorite,
+    save: (next) => setCollectionFavorite(collection.id, next),
+  });
 
   return (
     <div className="flex shrink-0 items-center gap-1">
       <Button
         variant="ghost"
         size="sm"
-        disabled
+        onClick={toggleFavorite}
         aria-pressed={isFavorite}
-        className={cn(isFavorite && "text-yellow-400 disabled:opacity-100")}
+        className={cn(isFavorite && "text-yellow-400 hover:text-yellow-400")}
       >
         <Star className={cn(isFavorite && "fill-yellow-400")} />
         Favorite

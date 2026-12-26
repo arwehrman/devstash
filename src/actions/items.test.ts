@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The action is tested with auth and the item query mocked, so no database or session is needed.
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
-vi.mock("@/lib/db/items", () => ({ createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn() }));
+vi.mock("@/lib/db/items", () => ({
+  createItem: vi.fn(),
+  updateItem: vi.fn(),
+  deleteItem: vi.fn(),
+  setItemFavorite: vi.fn(),
+}));
 vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 
 const { auth } = await import("@/auth");
@@ -10,10 +15,11 @@ const {
   createItem: createItemQuery,
   updateItem: updateItemQuery,
   deleteItem: deleteItemQuery,
+  setItemFavorite: setItemFavoriteQuery,
 } = await import("@/lib/db/items");
 const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
 const { ItemFieldError } = await import("@/lib/items");
-const { createItem, updateItem, deleteItem } = await import("./items");
+const { createItem, updateItem, deleteItem, setItemFavorite } = await import("./items");
 
 const ITEM = { id: "item-1", title: "Updated" } as never;
 const input = { title: "  Updated ", description: "", tags: ["react", " react "], collectionIds: ["col-1"] };
@@ -233,5 +239,54 @@ describe("createItem", () => {
       data: null,
       error: "Something went wrong. Please try again.",
     });
+  });
+});
+
+describe("setItemFavorite", () => {
+  const failed = (error: string) => ({ success: false, data: null, error });
+
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
+    vi.mocked(setItemFavoriteQuery).mockResolvedValue(true);
+  });
+
+  it("requires a signed-in user", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+    expect(await setItemFavorite("item-1", true)).toEqual(
+      failed("Your session has ended. Please sign in again.")
+    );
+    expect(setItemFavoriteQuery).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid id or state", async () => {
+    expect(await setItemFavorite("", true)).toEqual(failed("This item no longer exists."));
+    expect(await setItemFavorite("item-1", "true")).toEqual(
+      failed("Choose a valid favorite state")
+    );
+    expect(setItemFavoriteQuery).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("saves %s for the signed-in user", async (isFavorite) => {
+    expect(await setItemFavorite("item-1", isFavorite)).toEqual({
+      success: true,
+      data: { id: "item-1", isFavorite },
+      error: null,
+    });
+    expect(setItemFavoriteQuery).toHaveBeenCalledWith("user-1", "item-1", isFavorite);
+  });
+
+  it("reports a missing item", async () => {
+    vi.mocked(setItemFavoriteQuery).mockResolvedValue(false);
+    expect(await setItemFavorite("item-1", true)).toEqual(
+      failed("This item no longer exists.")
+    );
+  });
+
+  it("returns a generic error when the query throws", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(setItemFavoriteQuery).mockRejectedValue(new Error("db down"));
+    expect(await setItemFavorite("item-1", true)).toEqual(
+      failed("Something went wrong. Please try again.")
+    );
   });
 });

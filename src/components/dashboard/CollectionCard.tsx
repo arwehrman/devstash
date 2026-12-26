@@ -1,19 +1,26 @@
+"use client";
+
 import Link from "next/link";
 import { Star } from "lucide-react";
 
+import { setCollectionFavorite } from "@/actions/collections";
 import { CollectionMenu } from "@/components/collections/CollectionMenu";
 import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
+import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 import { getCollectionHref } from "@/lib/dashboard";
-import type { CollectionSummary, DashboardCollection } from "@/types/collections";
+import type { DashboardCollection } from "@/types/collections";
 
 interface CollectionCardProps {
   collection: DashboardCollection;
 }
 
+// A client component so its star changes as soon as Favorite is chosen in the menu.
 export function CollectionCard({ collection }: CollectionCardProps) {
-  const { id, name, description, isFavorite, types } = collection;
-  // Only the summary: everything passed to the menu is serialized into the page for each card.
-  const summary: CollectionSummary = { id, name, description, isFavorite };
+  const { id, name, description, types } = collection;
+  const { isFavorite, toggleFavorite } = useFavoriteToggle({
+    isFavorite: collection.isFavorite,
+    save: (next) => setCollectionFavorite(collection.id, next),
+  });
   const accent = types[0]?.color ?? undefined;
 
   return (
@@ -34,14 +41,19 @@ export function CollectionCard({ collection }: CollectionCardProps) {
           <h3 className="flex items-center gap-1.5 font-medium">
             <span className="truncate">{name}</span>
             {isFavorite && (
-              <Star className="size-3.5 shrink-0 fill-yellow-400 text-yellow-400" />
+              <Star className="size-3.5 shrink-0 fill-yellow-400 text-yellow-400" aria-label="Favorite" />
             )}
           </h3>
           <p className="text-sm text-muted-foreground">
             {collection.itemCount} {collection.itemCount === 1 ? "item" : "items"}
           </p>
         </div>
-        <CollectionMenu collection={summary} className="relative z-10 -mt-1.5 -mr-2 shrink-0" />
+        <CollectionMenu
+          collection={collection}
+          isFavorite={isFavorite}
+          onToggleFavorite={toggleFavorite}
+          className="relative z-10 -mt-1.5 -mr-2 shrink-0"
+        />
       </div>
 
       <p className="line-clamp-2 text-sm text-muted-foreground">

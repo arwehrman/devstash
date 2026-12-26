@@ -193,3 +193,18 @@ export async function deleteCollection(userId: string, collectionId: string): Pr
   const { count } = await prisma.collection.deleteMany({ where: { id: collectionId, userId } });
   return count > 0;
 }
+
+// Raw SQL because a Prisma update would also change updatedAt, which moves the collection to
+// the top of Recent.
+// False when the collection doesn't exist or belongs to someone else.
+export async function setCollectionFavorite(
+  userId: string,
+  collectionId: string,
+  isFavorite: boolean
+): Promise<boolean> {
+  const count = await prisma.$executeRaw`
+    UPDATE "Collection" SET "isFavorite" = ${isFavorite}
+    WHERE "id" = ${collectionId} AND "userId" = ${userId}
+  `;
+  return count > 0;
+}

@@ -1,5 +1,6 @@
-import { Pin, Star } from "lucide-react";
+import { Pin } from "lucide-react";
 
+import { FavoriteItemButton } from "@/components/items/FavoriteItemButton";
 import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
@@ -39,12 +40,12 @@ export function ImageCard({ item }: ImageCardProps) {
         {item.isPinned && (
           <Pin className="size-3.5 shrink-0 text-muted-foreground" aria-label="Pinned" />
         )}
-        {item.isFavorite && (
-          <Star
-            className="size-3.5 shrink-0 fill-yellow-400 text-yellow-400"
-            aria-label="Favorite"
-          />
-        )}
+        <FavoriteItemButton
+          itemId={item.id}
+          itemTitle={item.title}
+          isFavorite={item.isFavorite}
+          className="-my-1"
+        />
         <time
           dateTime={item.createdAt.toISOString()}
           className="shrink-0 text-xs text-muted-foreground"

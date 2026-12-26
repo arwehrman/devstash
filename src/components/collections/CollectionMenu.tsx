@@ -17,14 +17,21 @@ import type { CollectionSummary } from "@/types/collections";
 
 interface CollectionMenuProps {
   collection: CollectionSummary;
+  // Held by the card, which shows the star too.
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
   className?: string;
 }
 
-// The 3 dots menu on collection cards. Favorite shows the state but isn't wired up yet.
-export function CollectionMenu({ collection, className }: CollectionMenuProps) {
+// The 3 dots menu on collection cards.
+export function CollectionMenu({
+  collection,
+  isFavorite,
+  onToggleFavorite,
+  className,
+}: CollectionMenuProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const { isFavorite } = collection;
 
   return (
     <>
@@ -46,9 +53,9 @@ export function CollectionMenu({ collection, className }: CollectionMenuProps) {
             <Pencil />
             Edit
           </DropdownMenuItem>
-          <DropdownMenuItem disabled className={cn(isFavorite && "data-disabled:opacity-100")}>
+          <DropdownMenuItem onClick={onToggleFavorite}>
             <Star className={cn(isFavorite && "fill-yellow-400 text-yellow-400")} />
-            Favorite
+            {isFavorite ? "Unfavorite" : "Favorite"}
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
             <Trash2 />

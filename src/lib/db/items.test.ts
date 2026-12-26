@@ -13,12 +13,20 @@ vi.mock("@/lib/prisma", () => ({
     },
     itemType: { findFirst: vi.fn() },
     collection: { count: vi.fn() },
+    $executeRaw: vi.fn(),
   },
 }));
 
 const { prisma } = await import("@/lib/prisma");
-const { createItem, deleteItem, getItemDetail, getItemsByCollection, getItemsByType, updateItem } =
-  await import("./items");
+const {
+  createItem,
+  deleteItem,
+  getItemDetail,
+  getItemsByCollection,
+  getItemsByType,
+  setItemFavorite,
+  updateItem,
+} = await import("./items");
 const { ItemFieldError } = await import("@/lib/items");
 
 describe("updateItem", () => {
@@ -376,5 +384,27 @@ describe("getItemDetail", () => {
       downloadUrl: null,
       thumbnailUrl: null,
     });
+  });
+});
+
+describe("setItemFavorite", () => {
+  it("changes only the favorite state of the user's own item, not updatedAt", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(1);
+    expect(await setItemFavorite("user-1", "item-1", true)).toBe(true);
+
+    const [strings, ...values] = vi.mocked(prisma.$executeRaw).mock.calls[0]! as unknown as [
+      TemplateStringsArray,
+      ...unknown[],
+    ];
+    const sql = strings.join("?");
+    expect(sql).toContain('UPDATE "Item" SET "isFavorite" = ?');
+    expect(sql).toContain('WHERE "id" = ? AND "userId" = ?');
+    expect(sql).not.toContain("updatedAt");
+    expect(values).toEqual([true, "item-1", "user-1"]);
+  });
+
+  it("returns false when the item is missing or someone else's", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(0);
+    expect(await setItemFavorite("user-1", "item-1", false)).toBe(false);
   });
 });

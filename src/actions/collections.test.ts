@@ -5,6 +5,7 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db/collections", () => ({
   createCollection: vi.fn(),
   deleteCollection: vi.fn(),
+  setCollectionFavorite: vi.fn(),
   updateCollection: vi.fn(),
 }));
 
@@ -12,9 +13,10 @@ const { auth } = await import("@/auth");
 const {
   createCollection: createCollectionQuery,
   deleteCollection: deleteCollectionQuery,
+  setCollectionFavorite: setCollectionFavoriteQuery,
   updateCollection: updateCollectionQuery,
 } = await import("@/lib/db/collections");
-const { createCollection, deleteCollection, updateCollection } = await import("./collections");
+const { createCollection, deleteCollection, setCollectionFavorite, updateCollection } = await import("./collections");
 
 const input = { name: " React Patterns ", description: "" };
 
@@ -150,6 +152,55 @@ describe("deleteCollection", () => {
     vi.mocked(deleteCollectionQuery).mockRejectedValue(new Error("db down"));
     expect(await deleteCollection("col-1")).toEqual(
       failure("Something went wrong. Please try again.")
+    );
+  });
+});
+
+describe("setCollectionFavorite", () => {
+  const failed = (error: string) => ({ success: false, data: null, error });
+
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
+    vi.mocked(setCollectionFavoriteQuery).mockResolvedValue(true);
+  });
+
+  it("requires a signed-in user", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+    expect(await setCollectionFavorite("collection-1", true)).toEqual(
+      failed("Your session has ended. Please sign in again.")
+    );
+    expect(setCollectionFavoriteQuery).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid id or state", async () => {
+    expect(await setCollectionFavorite("", true)).toEqual(failed("This collection no longer exists."));
+    expect(await setCollectionFavorite("collection-1", "true")).toEqual(
+      failed("Choose a valid favorite state")
+    );
+    expect(setCollectionFavoriteQuery).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("saves %s for the signed-in user", async (isFavorite) => {
+    expect(await setCollectionFavorite("collection-1", isFavorite)).toEqual({
+      success: true,
+      data: { id: "collection-1", isFavorite },
+      error: null,
+    });
+    expect(setCollectionFavoriteQuery).toHaveBeenCalledWith("user-1", "collection-1", isFavorite);
+  });
+
+  it("reports a missing collection", async () => {
+    vi.mocked(setCollectionFavoriteQuery).mockResolvedValue(false);
+    expect(await setCollectionFavorite("collection-1", true)).toEqual(
+      failed("This collection no longer exists.")
+    );
+  });
+
+  it("returns a generic error when the query throws", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(setCollectionFavoriteQuery).mockRejectedValue(new Error("db down"));
+    expect(await setCollectionFavorite("collection-1", true)).toEqual(
+      failed("Something went wrong. Please try again.")
     );
   });
 });

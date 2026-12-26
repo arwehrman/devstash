@@ -253,3 +253,17 @@ export async function getItemStats(userId: string): Promise<ItemStats> {
 
   return { total, favorites };
 }
+
+// Raw SQL because a Prisma update would also change updatedAt, and favoriting isn't an edit.
+// False when the item doesn't exist or belongs to someone else.
+export async function setItemFavorite(
+  userId: string,
+  itemId: string,
+  isFavorite: boolean
+): Promise<boolean> {
+  const count = await prisma.$executeRaw`
+    UPDATE "Item" SET "isFavorite" = ${isFavorite}
+    WHERE "id" = ${itemId} AND "userId" = ${userId}
+  `;
+  return count > 0;
+}

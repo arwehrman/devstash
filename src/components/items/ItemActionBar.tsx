@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, Copy, Pencil, Pin, Star } from "lucide-react";
 
+import { setItemFavorite } from "@/actions/items";
 import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
+import { useItemDrawer } from "@/components/items/ItemDrawerProvider";
 import { Button } from "@/components/ui/button";
+import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 import { getItemCopyText } from "@/lib/items";
 import { cn } from "@/lib/utils";
 import type { ItemDetail, ItemPreview } from "@/types/items";
@@ -21,10 +24,16 @@ function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) 
   ref.current = null;
 }
 
-// Favorite and Pin show the item's state but aren't wired up yet.
+// Pin shows the item's state but isn't wired up yet.
 export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBarProps) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { syncFavorite } = useItemDrawer();
+  const { isFavorite, toggleFavorite } = useFavoriteToggle({
+    isFavorite: item.isFavorite,
+    save: (next) => setItemFavorite(item.id, next),
+    onSaved: (next) => syncFavorite(item.id, next),
+  });
   const copyText = detail ? getItemCopyText(detail) : null;
 
   useEffect(() => () => clearCopiedTimer(copiedTimerRef), []);
@@ -44,14 +53,16 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
 
   return (
     <div className="flex items-center gap-1">
+      {/* Waits for the detail fetch, which could otherwise bring back the old state. */}
       <Button
         variant="ghost"
         size="sm"
-        disabled
-        aria-pressed={item.isFavorite}
-        className={cn(item.isFavorite && "text-yellow-400 disabled:opacity-100")}
+        disabled={!detail}
+        onClick={toggleFavorite}
+        aria-pressed={isFavorite}
+        className={cn(isFavorite && "text-yellow-400 hover:text-yellow-400 disabled:opacity-100")}
       >
-        <Star className={cn(item.isFavorite && "fill-yellow-400")} />
+        <Star className={cn(isFavorite && "fill-yellow-400")} />
         Favorite
       </Button>
       <Button

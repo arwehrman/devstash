@@ -9,6 +9,8 @@ import type { ItemCollectionSummary, ItemDetail, ItemDrawerStatus, ItemPreview }
 
 interface ItemDrawerContextValue {
   openItem: (item: ItemPreview) => void;
+  // Updates the favorite state shown in the drawer, if it's showing that item.
+  syncFavorite: (itemId: string, isFavorite: boolean) => void;
 }
 
 const ItemDrawerContext = createContext<ItemDrawerContextValue | null>(null);
@@ -82,7 +84,13 @@ export function ItemDrawerProvider({ collections, children }: ItemDrawerProvider
     setOpen(false);
   }, []);
 
-  const value = useMemo(() => ({ openItem }), [openItem]);
+  const syncFavorite = useCallback((itemId: string, isFavorite: boolean) => {
+    if (openItemIdRef.current !== itemId) return;
+    setSummary((current) => current && { ...current, isFavorite });
+    setDetail((current) => current && { ...current, isFavorite });
+  }, []);
+
+  const value = useMemo(() => ({ openItem, syncFavorite }), [openItem, syncFavorite]);
 
   return (
     <ItemDrawerContext.Provider value={value}>

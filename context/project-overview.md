@@ -5,7 +5,7 @@
 
 |            |                                                                         |
 | ---------- | ----------------------------------------------------------------------- |
-| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth, items CRUD (with code/Markdown editors and file uploads), collections and global search done; favorites, tags and free tier limits still to do |
+| **Status** | 🟡 Phase 1 in progress: database, dashboard UI, auth, items CRUD (with code/Markdown editors and file uploads), collections, favorites and global search done; tags and free tier limits still to do |
 | **Type**   | SaaS (Free + Pro subscription)                                          |
 | **Stack**  | Next.js · TypeScript · Prisma · Neon Postgres · Tailwind v4 · shadcn/ui |
 
@@ -561,7 +561,7 @@ git switch -c lesson-03-auth
 - [x] Project setup (Next.js, Tailwind, shadcn, Prisma, Neon)
 - [x] Authentication (email + GitHub)
 - [x] Items CRUD (system types)
-- [x] Collections (create, edit, delete, add items; favoriting is not wired up yet)
+- [x] Collections (create, edit, delete, favorite, add items)
 - [x] Search (command palette over titles, types and the first 200 characters of content; tags, filters and full content not covered yet)
 - [ ] Basic tags
 - [ ] Favorites, pinned, recently used

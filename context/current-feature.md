@@ -1,12 +1,31 @@
-# Current Feature
+# Current Feature: Favorite Toggle
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- The Favorite button in the item drawer favorites and unfavorites the item
+- The Favorite button on the collection page (`/collections/[id]`) does the same for the collection
+- The Favorite option in the 3 dots menu on collection cards (`/collections` and the dashboard) does the same
+- Item cards (`ItemCard`, `ImageCard`, `FileRow`) get a new star button that favorites and unfavorites the item without opening the drawer
+- The star and `aria-pressed` state change right away, and change back with an error toast if the save fails (including an expired session or being offline)
+- Card stars, dashboard stats, the sidebar's Favorites list and search results update without a reload
+- Server actions check the session, validate input with Zod, only change the user's own item or collection, and return `{ success, data, error }`
+- Unit tests cover the new actions, schemas and queries
+
 ## Notes
+
+- Loaded from an inline description: "add a favorite button to the drawer, collection page and cards toggle"
+- The drawer, collection page and collection card buttons already exist but are disabled (`ItemActionBar`, `CollectionActionBar`, `CollectionMenu`). This feature wires them up
+- "Cards" means both item cards and collection cards (confirmed). The item card button replaces the current star icon and sits above the `OpenItemButton` overlay (`relative z-10`), like the copy button. It must be visible on touch screens and have an accessible name
+- `isFavorite` already exists on `Item` and `Collection`, so no migration is needed
+- Send the wanted state (`isFavorite: true/false`) rather than "flip it", so an outdated tab or a double click can't save the opposite
+- Use `settleAction` for failed calls, like the other dialogs
+- `updatedAt` changes on any Prisma update, so favoriting a collection would move it to the top of "Recent"; keep the old value
+- A favorite collection's page shows two stars (title and button); remove the title one
+- Pin stays disabled (separate feature)
 
 ## History
 

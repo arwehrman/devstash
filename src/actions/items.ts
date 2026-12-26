@@ -4,12 +4,14 @@ import { actionError } from "@/lib/action-result";
 import {
   createItem as createItemQuery,
   deleteItem as deleteItemQuery,
+  setItemFavorite as setItemFavoriteQuery,
   updateItem as updateItemQuery,
 } from "@/lib/db/items";
 import { ItemFieldError } from "@/lib/items";
 import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { getSessionUserId } from "@/lib/session";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
+import { IS_FAVORITE_SCHEMA } from "@/lib/validations/favorites";
 import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
 import type { ActionResult } from "@/types/actions";
 import type { ItemDetail } from "@/types/items";
@@ -78,6 +80,32 @@ export async function deleteItem(itemId: unknown): Promise<DeleteItemResult> {
     return { success: true, data: { id: parsed.data }, error: null };
   } catch (error) {
     console.error("Delete item failed:", error);
+    return actionError(GENERIC_ERROR);
+  }
+}
+
+export type SetItemFavoriteResult = ActionResult<{ id: string; isFavorite: boolean }>;
+
+export async function setItemFavorite(
+  itemId: unknown,
+  isFavorite: unknown
+): Promise<SetItemFavoriteResult> {
+  const userId = await getSessionUserId();
+  if (!userId) return actionError(SIGNED_OUT_ERROR);
+
+  const parsedId = ITEM_ID_SCHEMA.safeParse(itemId);
+  if (!parsedId.success) return actionError(NOT_FOUND_ERROR);
+
+  const parsed = IS_FAVORITE_SCHEMA.safeParse(isFavorite);
+  if (!parsed.success) return actionError(getFirstIssueMessage(parsed.error));
+
+  try {
+    // Scoped to the user, so someone else's item counts as not found.
+    const saved = await setItemFavoriteQuery(userId, parsedId.data, parsed.data);
+    if (!saved) return actionError(NOT_FOUND_ERROR);
+    return { success: true, data: { id: parsedId.data, isFavorite: parsed.data }, error: null };
+  } catch (error) {
+    console.error("Set item favorite failed:", error);
     return actionError(GENERIC_ERROR);
   }
 }

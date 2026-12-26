@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { Download } from "lucide-react";
 
+import { FavoriteItemButton } from "@/components/items/FavoriteItemButton";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { buttonVariants } from "@/components/ui/button";
 import { formatShortDate } from "@/lib/dashboard";
@@ -14,9 +15,9 @@ interface FileRowProps {
   item: ItemListEntry;
 }
 
-// A row in a file list: icon by extension, title and file name, size, date and Download.
-// Clicking the row opens the drawer; the Download link sits above the row's button, so its clicks
-// never reach it.
+// A row in a file list: icon by extension, title and file name, size, date, favorite and
+// Download. Clicking the row opens the drawer; the star and Download sit above the row's button, so
+// their clicks never reach it.
 export function FileRow({ item }: FileRowProps) {
   const fileName = item.fileName ?? "file";
 
@@ -54,6 +55,13 @@ export function FileRow({ item }: FileRowProps) {
           </time>
         </div>
       </div>
+
+      <FavoriteItemButton
+        itemId={item.id}
+        itemTitle={item.title}
+        isFavorite={item.isFavorite}
+        className="size-9"
+      />
 
       {item.downloadUrl && (
         <a

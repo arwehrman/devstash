@@ -13,6 +13,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     itemType: { findMany: vi.fn() },
     $queryRaw: vi.fn(),
+    $executeRaw: vi.fn(),
   },
 }));
 
@@ -25,6 +26,7 @@ const {
   getCollectionOptions,
   getCollectionsPage,
   requireUserCollections,
+  setCollectionFavorite,
   updateCollection,
 } = await import("./collections");
 
@@ -158,5 +160,27 @@ describe("deleteCollection", () => {
   it("returns false when the collection is missing or someone else's", async () => {
     vi.mocked(prisma.collection.deleteMany).mockResolvedValue({ count: 0 });
     expect(await deleteCollection("user-1", "col-1")).toBe(false);
+  });
+});
+
+describe("setCollectionFavorite", () => {
+  it("changes only the favorite state of the user's own collection, not updatedAt", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(1);
+    expect(await setCollectionFavorite("user-1", "collection-1", true)).toBe(true);
+
+    const [strings, ...values] = vi.mocked(prisma.$executeRaw).mock.calls[0]! as unknown as [
+      TemplateStringsArray,
+      ...unknown[],
+    ];
+    const sql = strings.join("?");
+    expect(sql).toContain('UPDATE "Collection" SET "isFavorite" = ?');
+    expect(sql).toContain('WHERE "id" = ? AND "userId" = ?');
+    expect(sql).not.toContain("updatedAt");
+    expect(values).toEqual([true, "collection-1", "user-1"]);
+  });
+
+  it("returns false when the collection is missing or someone else's", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(0);
+    expect(await setCollectionFavorite("user-1", "collection-1", false)).toBe(false);
   });
 });

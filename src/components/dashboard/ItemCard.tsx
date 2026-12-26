@@ -1,6 +1,7 @@
-import { Pin, Star } from "lucide-react";
+import { Pin } from "lucide-react";
 
 import { CopyButton } from "@/components/editor/CopyButton";
+import { FavoriteItemButton } from "@/components/items/FavoriteItemButton";
 import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { formatShortDate } from "@/lib/dashboard";
@@ -30,12 +31,6 @@ export function ItemCard({ item }: ItemCardProps) {
           {item.isPinned && (
             <Pin className="size-3.5 shrink-0 text-muted-foreground" aria-label="Pinned" />
           )}
-          {item.isFavorite && (
-            <Star
-              className="size-3.5 shrink-0 fill-yellow-400 text-yellow-400"
-              aria-label="Favorite"
-            />
-          )}
         </div>
         {item.description && (
           <p className="truncate text-sm text-muted-foreground">
@@ -60,14 +55,21 @@ export function ItemCard({ item }: ItemCardProps) {
         <time dateTime={item.createdAt.toISOString()} className="text-xs text-muted-foreground">
           {formatShortDate(item.createdAt)}
         </time>
-        {/* Above the card's open button, so a click copies without opening the drawer. */}
-        {item.copyText && (
-          <CopyButton
-            text={item.copyText}
-            label={`Copy ${item.title}`}
-            className="relative z-10 size-7 text-muted-foreground hover:text-foreground"
+        {/* Above the card's open button, so clicks don't open the drawer. */}
+        <div className="flex items-center gap-0.5">
+          <FavoriteItemButton
+            itemId={item.id}
+            itemTitle={item.title}
+            isFavorite={item.isFavorite}
           />
-        )}
+          {item.copyText && (
+            <CopyButton
+              text={item.copyText}
+              label={`Copy ${item.title}`}
+              className="relative z-10 size-7 text-muted-foreground hover:text-foreground"
+            />
+          )}
+        </div>
       </div>
     </article>
   );
