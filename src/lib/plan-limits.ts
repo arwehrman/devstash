@@ -1,6 +1,6 @@
 // The Free plan's rules, shared by the server checks and the UI. Pro has no limits.
 export const FREE_ITEM_LIMIT = 50;
-export const FREE_COLLECTION_LIMIT = 5;
+export const FREE_COLLECTION_LIMIT = 10;
 
 export interface PlanUsage {
   isPro: boolean;

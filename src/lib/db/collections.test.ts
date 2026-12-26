@@ -35,14 +35,14 @@ const {
 
 describe("createCollection", () => {
   beforeEach(() => {
-    vi.mocked(prisma.collection.count).mockResolvedValue(4);
+    vi.mocked(prisma.collection.count).mockResolvedValue(9);
     vi.mocked(prisma.$transaction).mockImplementation(((run: (tx: typeof prisma) => unknown) =>
       run(prisma)) as never);
     vi.mocked(prisma.$queryRaw).mockResolvedValue([{ isPro: false }]);
   });
 
   it("doesn't create a collection over the Free plan's limit", async () => {
-    vi.mocked(prisma.collection.count).mockResolvedValue(5);
+    vi.mocked(prisma.collection.count).mockResolvedValue(10);
     await expect(createCollection("user-1", { name: "React", description: null })).rejects.toThrow(
       PlanLimitError
     );

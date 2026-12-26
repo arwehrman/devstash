@@ -1,12 +1,22 @@
-# Current Feature
+# Current Feature: Allow 10 Collections on the Free Plan
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Free users can have up to 10 collections (currently 5); the 11th is refused
+- The limit message, the Billing section's plan details and usage, and the homepage's pricing all show 10
+- Pro stays unlimited, and the Free item limit stays at 50
+- Unit tests pass with the new limit
+- The pricing table in `context/project-overview.md` says 10
+
 ## Notes
+
+- The limit is `FREE_COLLECTION_LIMIT` in `src/lib/plan-limits.ts`. The server checks, the UI and the homepage all read it, so the code change should be that one value plus any tests that hardcode 5.
+- No migration needed.
+- `prototypes/homepage/` and `context/features/homepage-mockup-spec.md` still say 3 collections. They were already out of date and aren't part of this change.
 
 ## History
 

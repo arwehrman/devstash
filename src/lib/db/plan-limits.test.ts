@@ -67,10 +67,10 @@ describe("createItemWithinPlan", () => {
 
 describe("createCollectionWithinPlan", () => {
   it.each([
-    [false, 4, true],
-    [false, 5, false],
-    [false, 6, false],
-    [true, 6, true],
+    [false, 9, true],
+    [false, 10, false],
+    [false, 11, false],
+    [true, 11, true],
   ])("isPro %s with %i collections: allowed %s", async (isPro, count, allowed) => {
     mockPlan(isPro, count);
     const result = createCollectionWithinPlan("user-1", create);

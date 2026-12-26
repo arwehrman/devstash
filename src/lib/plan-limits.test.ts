@@ -22,9 +22,9 @@ describe("getItemLimitMessage", () => {
 
 describe("getCollectionLimitMessage", () => {
   it.each([
-    [4, false],
-    [5, true],
-    [6, true],
+    [9, false],
+    [10, true],
+    [11, true],
   ])("with %i collections on Free, limited: %s", (count, limited) => {
     expect(getCollectionLimitMessage(false, count) !== null).toBe(limited);
   });
