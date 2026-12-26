@@ -30,7 +30,7 @@ export function FavoriteItems({ items }: FavoriteItemsProps) {
       sortOptions={SORT_OPTIONS}
       onSortChange={setSort}
     >
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {sortFavoriteItems(items, sort).map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}

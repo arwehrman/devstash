@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Editor, { type OnMount } from "@monaco-editor/react";
+import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 
 import { CopyButton } from "@/components/editor/CopyButton";
 import { useEditorPreferences } from "@/components/editor/EditorPreferencesContext";
@@ -13,6 +13,20 @@ import { cn } from "@/lib/utils";
 const PADDING = 12;
 // Edit mode starts taller than one line so there's room to type.
 const EDIT_MIN_HEIGHT = 160;
+
+// Snippets are checked on their own, without their project or its packages, so valid imports,
+// JSX and code fragments would be marked as errors. Highlighting isn't affected.
+const DIAGNOSTICS_OFF = {
+  noSemanticValidation: true,
+  noSyntaxValidation: true,
+  noSuggestionDiagnostics: true,
+};
+
+const configureMonaco: BeforeMount = (monaco) => {
+  defineEditorThemes(monaco);
+  monaco.typescript.typescriptDefaults.setDiagnosticsOptions(DIAGNOSTICS_OFF);
+  monaco.typescript.javascriptDefaults.setDiagnosticsOptions(DIAGNOSTICS_OFF);
+};
 
 interface CodeEditorProps {
   value: string;
@@ -69,7 +83,7 @@ export function CodeEditor({
         value={value}
         language={monacoLanguage}
         theme={getMonacoThemeName(preferences.theme)}
-        beforeMount={defineEditorThemes}
+        beforeMount={configureMonaco}
         onMount={handleMount}
         onChange={(next) => onChange?.(next ?? "")}
         loading={<div className="size-full animate-pulse bg-muted/30" />}
