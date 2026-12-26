@@ -50,7 +50,7 @@ export function HomeNav() {
       )}
     >
       <Container className="flex h-16 items-center gap-3 md:gap-9">
-        <HomeLink href={TOP_HREF}>
+        <HomeLink href={TOP_HREF} className="pointer-coarse:py-1">
           <Logo />
         </HomeLink>
         <nav aria-label="Main" className="hidden gap-1 md:flex">

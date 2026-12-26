@@ -62,7 +62,8 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
   }
 
   return (
-    <div className="flex items-center gap-1">
+    // Tighter on phones, where it also uses the space under the Close button, so all five fit.
+    <div className="flex flex-wrap items-center gap-1 max-sm:-mr-9 max-sm:gap-0.5">
       {/* Favorite and Pin wait for the detail fetch, which could otherwise bring back the old state. */}
       <Button
         variant="ghost"
@@ -70,7 +71,7 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
         disabled={!detail}
         onClick={toggleFavorite}
         aria-pressed={isFavorite}
-        className={cn(isFavorite && "text-yellow-400 hover:text-yellow-400 disabled:opacity-100")}
+        className={cn("max-sm:px-1.5", isFavorite && "text-yellow-400 hover:text-yellow-400 disabled:opacity-100")}
       >
         <Star className={cn(isFavorite && "fill-yellow-400")} />
         Favorite
@@ -81,19 +82,19 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
         disabled={!detail}
         onClick={togglePin}
         aria-pressed={isPinned}
-        className={cn(isPinned && "disabled:opacity-100")}
+        className={cn("max-sm:px-1.5", isPinned && "disabled:opacity-100")}
       >
         <Pin className={cn(isPinned && "fill-current")} />
         {isPinned ? "Pinned" : "Pin"}
       </Button>
-      <Button variant="ghost" size="sm" disabled={!copyText} onClick={handleCopy}>
+      <Button variant="ghost" size="sm" className="max-sm:px-1.5" disabled={!copyText} onClick={handleCopy}>
         {copied ? <Check /> : <Copy />}
         {copied ? "Copied" : "Copy"}
       </Button>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1 max-sm:gap-0.5">
         {/* Editing needs the full item, so it waits for the detail fetch. */}
-        <Button variant="ghost" size="sm" disabled={!detail} onClick={onEdit}>
+        <Button variant="ghost" size="sm" className="max-sm:px-1.5" disabled={!detail} onClick={onEdit}>
           <Pencil />
           Edit
         </Button>

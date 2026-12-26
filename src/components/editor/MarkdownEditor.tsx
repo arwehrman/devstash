@@ -62,11 +62,11 @@ export function MarkdownEditor({
     <div
       className={cn(
         "overflow-hidden rounded-lg border bg-card",
-        !readOnly && "focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+        !readOnly && "focus-within:border-ring focus-within:ring-2 focus-within:ring-ring",
         className
       )}
     >
-      <div className="flex items-center gap-1 border-b bg-muted/40 py-1.5 pr-1.5 pl-1.5">
+      <div className="flex items-center gap-1 border-b bg-muted/40 py-1.5 pr-1.5 pl-1.5 pointer-coarse:py-2 pointer-coarse:pr-2">
         {readOnly ? (
           <span className="px-2 text-xs font-medium text-foreground">Preview</span>
         ) : (
@@ -85,7 +85,7 @@ export function MarkdownEditor({
                   onClick={() => setTab(tabValue)}
                   onKeyDown={handleTabKeyDown}
                   className={cn(
-                    "rounded-md px-2 py-0.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                    "relative rounded-md px-2 py-0.5 text-xs pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selected
                       ? "bg-background text-foreground"
                       : "text-muted-foreground hover:text-foreground"

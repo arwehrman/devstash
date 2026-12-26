@@ -54,7 +54,7 @@ export default async function DashboardPage() {
           <h2 className="text-xl font-semibold">Collections</h2>
           <Link
             href="/collections"
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="text-sm text-muted-foreground hover:text-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5"
           >
             View all
           </Link>

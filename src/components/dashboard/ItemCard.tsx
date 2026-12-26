@@ -55,18 +55,19 @@ export function ItemCard({ item }: ItemCardProps) {
         <time dateTime={item.createdAt.toISOString()} className="text-xs text-muted-foreground">
           {formatShortDate(item.createdAt)}
         </time>
-        {/* Above the card's open button, so clicks don't open the drawer. */}
+        {/* Above the card's open button, so clicks don't open the drawer. The tap areas grow outwards, so they don't overlap. */}
         <div className="flex items-center gap-0.5">
           <FavoriteItemButton
             itemId={item.id}
             itemTitle={item.title}
             isFavorite={item.isFavorite}
+            className="pointer-coarse:after:-right-px pointer-coarse:after:-left-3"
           />
           {item.copyText && (
             <CopyButton
               text={item.copyText}
               label={`Copy ${item.title}`}
-              className="relative z-10 size-7 text-muted-foreground hover:text-foreground"
+              className="relative z-10 size-7 pointer-coarse:after:-right-3 pointer-coarse:after:-left-px text-muted-foreground hover:text-foreground"
             />
           )}
         </div>

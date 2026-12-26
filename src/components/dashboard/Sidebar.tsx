@@ -71,7 +71,7 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
           <Link
             href="/collections"
             onClick={onNavigate}
-            className="mt-1 px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground"
+            className="mt-1 px-2 py-1.5 pointer-coarse:py-2.5 text-sm text-muted-foreground hover:text-foreground"
           >
             View all collections
           </Link>

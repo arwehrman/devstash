@@ -71,7 +71,7 @@ export function GlobalSearch({ items, collections }: GlobalSearchProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger className="flex h-9 w-full max-w-md min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-transparent px-3 text-sm text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30">
+      <DialogTrigger className="flex h-9 pointer-coarse:h-10 w-full max-w-md min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-transparent px-3 text-sm text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/30">
         <Search className="size-4 shrink-0" />
         <span className="truncate">Search...</span>
         <Kbd className="ml-auto">⌘K</Kbd>

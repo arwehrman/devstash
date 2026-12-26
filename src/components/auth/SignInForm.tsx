@@ -48,7 +48,7 @@ export function SignInForm({ callbackUrl }: SignInFormProps) {
         labelAction={
           <Link
             href="/forgot-password"
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
           >
             Forgot password?
           </Link>

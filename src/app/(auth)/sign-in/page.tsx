@@ -56,7 +56,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
         Don&apos;t have an account?
-        <Link href="/register" className="ml-1 text-foreground underline-offset-4 hover:underline">
+        <Link href="/register" className="ml-1 text-foreground underline-offset-4 hover:underline pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
           Register
         </Link>
       </CardFooter>

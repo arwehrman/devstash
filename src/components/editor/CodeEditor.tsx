@@ -69,7 +69,7 @@ export function CodeEditor({
 
   return (
     <div className={cn("overflow-hidden rounded-lg border bg-card", className)}>
-      <div className="flex items-center gap-3 border-b bg-muted/40 py-1.5 pr-1.5 pl-3">
+      <div className="flex items-center gap-3 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 pointer-coarse:py-2 pointer-coarse:pr-2">
         <div className="flex gap-1.5" aria-hidden="true">
           <span className="size-3 rounded-full bg-[#ff5f57]" />
           <span className="size-3 rounded-full bg-[#febc2e]" />

@@ -29,7 +29,7 @@ export function HomeFooter() {
     <footer className="pt-14 pb-8 text-[0.9375rem] text-muted-foreground">
       <Container className="grid grid-cols-2 gap-x-[clamp(3rem,8vw,7rem)] gap-y-10 sm:grid-cols-[1fr_auto_auto]">
         <div className="col-span-full sm:col-span-1">
-          <HomeLink href={TOP_HREF} className="inline-block text-foreground">
+          <HomeLink href={TOP_HREF} className="inline-block text-foreground pointer-coarse:-my-1 pointer-coarse:py-1">
             <Logo />
           </HomeLink>
           <p className="mt-3">Store Smarter. Build Faster.</p>
@@ -41,7 +41,7 @@ export function HomeFooter() {
               <HomeLink
                 key={href}
                 href={href}
-                className="block py-1.25 transition-colors hover:text-foreground"
+                className="block py-1.25 pointer-coarse:py-2.25 transition-colors hover:text-foreground"
               >
                 {label}
               </HomeLink>

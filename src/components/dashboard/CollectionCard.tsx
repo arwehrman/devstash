@@ -31,7 +31,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
       {/* Covers the card, since the menu's button can't sit inside a link. */}
       <Link
         href={getCollectionHref(id)}
-        className="absolute inset-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="absolute inset-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="sr-only">Open {name}</span>
       </Link>

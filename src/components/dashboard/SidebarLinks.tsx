@@ -31,7 +31,7 @@ function SidebarLink({ href, active, onNavigate, children }: SidebarLinkProps) {
       href={href}
       onClick={onNavigate}
       className={cn(
-        "flex items-center gap-3 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        "flex pointer-coarse:min-h-10 items-center gap-3 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         active && "bg-sidebar-accent text-sidebar-accent-foreground"
       )}
     >
@@ -55,7 +55,7 @@ export function SidebarSection({ title, children }: SidebarSectionProps) {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+        className="flex pointer-coarse:min-h-10 items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
         {title}
         <ChevronDown

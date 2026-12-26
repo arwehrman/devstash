@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
         Remembered it?
-        <Link href={SIGN_IN_PATH} className="ml-1 text-foreground underline-offset-4 hover:underline">
+        <Link href={SIGN_IN_PATH} className="ml-1 text-foreground underline-offset-4 hover:underline pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
           Sign in
         </Link>
       </CardFooter>
