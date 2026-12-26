@@ -27,6 +27,7 @@ You need Node.js 22 and a PostgreSQL database on [Neon](https://neon.tech).
    | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub sign-in |
    | `APP_URL` | Links in emails |
    | `RESEND_API_KEY` | Verification and password reset emails |
+   | `EMAIL_FROM` | Sender for those emails (optional; needs a domain verified in Resend, defaults to Resend's test sender) |
    | `EMAIL_VERIFICATION_ENABLED` | Set to `false` to skip email verification |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limiting (off when unset) |
    | `R2_*` | File and image uploads |
