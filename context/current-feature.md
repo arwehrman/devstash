@@ -1,12 +1,32 @@
-# Current Feature
+# Current Feature: Homepage Mockup
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Standalone marketing homepage prototype in `prototypes/homepage/` (`index.html`, `styles.css`, `script.js`), dark theme
+- Fixed top nav with logo, Features and Pricing links, and Sign In / Get Started buttons; gets more opaque on scroll
+- Hero text: "Stop Losing Your Developer Knowledge" headline with gradient text, a subheadline about scattered knowledge, and CTA buttons
+- Hero visual, "chaos to order", three elements side by side:
+  - "Your knowledge today..." box with 8 floating icons (Notion, GitHub, Slack, VS Code, browser tabs, terminal, text file, bookmark) that drift, bounce off the walls, rotate and pulse slightly, and move away from the mouse
+  - Pulsing arrow pointing from chaos to order
+  - "...with DevStash" box with a simplified dashboard: sidebar nav and a grid of item cards with type-colored top borders
+- Features: 6 cards (Code Snippets, AI Prompts, Instant Search, Commands, Files & Docs, Collections), each with its accent color
+- AI section: "Pro Feature" badge and a checklist of AI capabilities on the left, a code editor mockup with an "AI Generated Tags" demo on the right
+- Pricing: Free ($0, 50 items, 3 collections) and Pro ($8/mo, unlimited, AI features) with a "Most Popular" badge, plus a toggle for the $72 yearly price
+- CTA section: "Ready to Organize Your Knowledge?" with a button
+- Footer: logo, link columns, and copyright with the current year
+- Sections fade in when scrolled into view
+- Mobile: hero visual stacks vertically, the arrow points down, and grids become a single column
+
 ## Notes
+
+- Spec: `context/features/homepage-mockup-spec.md`
+- Plain HTML, CSS and JavaScript only. It's a prototype, separate from the Next.js app, so there are no server actions or utilities to unit test
+- Chaos icons use `requestAnimationFrame`; the arrow pulse is CSS
+- Accent colors: the app's item type colors from `project-overview.md`, not the spec's palette, so the preview matches the product: Snippet `#3b82f6`, Prompt `#8b5cf6`, Command `#f97316`, Note `#fde047`, File `#6b7280`, Image `#ec4899`, Link `#10b981`
 
 ## History
 
