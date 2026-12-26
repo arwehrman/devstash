@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, Copy, Pencil, Pin, Star } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,6 +7,7 @@ import { setItemFavorite, toggleItemPin } from "@/actions/items";
 import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { useItemDrawer } from "@/components/items/ItemDrawerProvider";
 import { Button } from "@/components/ui/button";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 import { useOptimisticToggle } from "@/hooks/use-optimistic-toggle";
 import { getItemCopyText } from "@/lib/items";
@@ -21,14 +21,8 @@ interface ItemActionBarProps {
   onDeleted: (itemId: string) => void;
 }
 
-function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) {
-  if (ref.current) clearTimeout(ref.current);
-  ref.current = null;
-}
-
 export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBarProps) {
-  const [copied, setCopied] = useState(false);
-  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { copied, copy } = useCopyToClipboard();
   const { syncFavorite, syncPinned } = useItemDrawer();
   const { isFavorite, toggleFavorite } = useFavoriteToggle({
     isFavorite: item.isFavorite,
@@ -45,21 +39,6 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
     },
   });
   const copyText = detail ? getItemCopyText(detail) : null;
-
-  useEffect(() => () => clearCopiedTimer(copiedTimerRef), []);
-
-  async function handleCopy() {
-    if (!copyText) return;
-    try {
-      await navigator.clipboard.writeText(copyText);
-      setCopied(true);
-      // Restart the timer so a second click keeps "Copied" for the full 2 seconds.
-      clearCopiedTimer(copiedTimerRef);
-      copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Copy failed:", error);
-    }
-  }
 
   return (
     // Tighter on phones, where it also uses the space under the Close button, so all five fit.
@@ -87,7 +66,13 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
         <Pin className={cn(isPinned && "fill-current")} />
         {isPinned ? "Pinned" : "Pin"}
       </Button>
-      <Button variant="ghost" size="sm" className="max-sm:px-1.5" disabled={!copyText} onClick={handleCopy}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="max-sm:px-1.5"
+        disabled={!copyText}
+        onClick={() => copyText && copy(copyText)}
+      >
         {copied ? <Check /> : <Copy />}
         {copied ? "Copied" : "Copy"}
       </Button>

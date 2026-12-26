@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatCount,
   formatLongDate,
   formatShortDate,
   formatTypeName,
@@ -18,6 +19,14 @@ describe("date formatting", () => {
 
   it("formats long dates in UTC", () => {
     expect(formatLongDate(date)).toBe("March 5, 2026");
+  });
+});
+
+describe("formatCount", () => {
+  it("uses the singular only for 1", () => {
+    expect(formatCount(0, "item")).toBe("0 items");
+    expect(formatCount(1, "item")).toBe("1 item");
+    expect(formatCount(2, "collection")).toBe("2 collections");
   });
 });
 

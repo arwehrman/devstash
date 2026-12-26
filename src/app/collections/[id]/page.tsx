@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Pagination } from "@/components/dashboard/Pagination";
 import { ItemGroups } from "@/components/items/ItemGroups";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
-import { getCollectionHref } from "@/lib/dashboard";
+import { formatCount, getCollectionHref } from "@/lib/dashboard";
 import { getCollection } from "@/lib/db/collections";
 import { getItemsByCollection } from "@/lib/db/items";
 import { getCurrentUser } from "@/lib/db/users";
@@ -47,7 +47,7 @@ export default async function CollectionPage({
             <p className="mt-1 wrap-break-word text-muted-foreground">{collection.description}</p>
           )}
           <p className="mt-1 text-sm text-muted-foreground">
-            {total} {total === 1 ? "item" : "items"}
+            {formatCount(total, "item")}
           </p>
         </div>
         <CollectionActionBar collection={collection} />

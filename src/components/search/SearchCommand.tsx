@@ -13,6 +13,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { formatCount } from "@/lib/dashboard";
 import { searchAll } from "@/lib/search";
 import type { CollectionOption } from "@/types/collections";
 import type { SearchItem } from "@/types/search";
@@ -78,7 +79,7 @@ export function SearchCommand({
                 <Folder className="text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{collection.name}</span>
                 <CommandShortcut className="tracking-normal">
-                  {collection.itemCount} {collection.itemCount === 1 ? "item" : "items"}
+                  {formatCount(collection.itemCount, "item")}
                 </CommandShortcut>
               </CommandItem>
             ))}

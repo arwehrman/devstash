@@ -7,7 +7,7 @@ import { setCollectionFavorite } from "@/actions/collections";
 import { CollectionMenu } from "@/components/collections/CollectionMenu";
 import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
-import { getCollectionHref } from "@/lib/dashboard";
+import { formatCount, getCollectionHref } from "@/lib/dashboard";
 import type { DashboardCollection } from "@/types/collections";
 
 interface CollectionCardProps {
@@ -45,7 +45,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
             )}
           </h3>
           <p className="text-sm text-muted-foreground">
-            {collection.itemCount} {collection.itemCount === 1 ? "item" : "items"}
+            {formatCount(collection.itemCount, "item")}
           </p>
         </div>
         <CollectionMenu

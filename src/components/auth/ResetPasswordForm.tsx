@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 
 import { resetPassword, type ResetPasswordFormResult } from "@/actions/auth";
-import { FormField } from "@/components/auth/FormField";
 import { FormMessage } from "@/components/auth/FormMessage";
+import { NewPasswordFields } from "@/components/auth/NewPasswordFields";
 import { RequestNewLinkButton } from "@/components/auth/RequestNewLinkButton";
 import { Button } from "@/components/ui/button";
 
@@ -31,21 +31,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     <form action={formAction} className="flex flex-col gap-4">
       {state.error && <FormMessage variant="error">{state.error}</FormMessage>}
       <input type="hidden" name="token" value={token} />
-      <FormField
-        id="password"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        minLength={8}
-        required
-      />
-      <FormField
-        id="confirmPassword"
-        label="Confirm new password"
-        type="password"
-        autoComplete="new-password"
-        required
-      />
+      <NewPasswordFields />
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Updating password…" : "Update password"}
       </Button>

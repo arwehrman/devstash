@@ -8,23 +8,10 @@ import { FormField } from "@/components/auth/FormField";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Button } from "@/components/ui/button";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
+import { postJson } from "@/lib/post-json";
 import { REGISTER_SCHEMA, type RegisterInput } from "@/lib/validations/auth";
-import type { ActionResult } from "@/types/actions";
 
 type FieldErrors = Partial<Record<keyof RegisterInput, string>>;
-
-async function registerUser(input: RegisterInput): Promise<ActionResult> {
-  try {
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    return (await response.json()) as ActionResult;
-  } catch {
-    return { success: false, data: null, error: "Could not reach the server. Please try again." };
-  }
-}
 
 export function RegisterForm() {
   const router = useRouter();
@@ -47,7 +34,7 @@ export function RegisterForm() {
 
     setFieldErrors({});
     setPending(true);
-    const result = await registerUser(parsed.data);
+    const result = await postJson("/api/auth/register", parsed.data);
     if (result.success) {
       router.push(`${SIGN_IN_PATH}?registered=1`);
       return;

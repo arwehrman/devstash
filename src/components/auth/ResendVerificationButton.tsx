@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Button } from "@/components/ui/button";
 import { GENERIC_ERROR } from "@/lib/action-result";
+import { postJson } from "@/lib/post-json";
 import type { ActionResult } from "@/types/actions";
 
 interface ResendVerificationButtonProps {
@@ -13,26 +14,13 @@ interface ResendVerificationButtonProps {
 
 const SENT_MESSAGE = "If that account still needs verifying, we've sent a new link. Check your inbox.";
 
-async function resendVerification(email: string): Promise<ActionResult> {
-  try {
-    const response = await fetch("/api/auth/resend-verification", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    return (await response.json()) as ActionResult;
-  } catch {
-    return { success: false, data: null, error: "Could not reach the server. Please try again." };
-  }
-}
-
 export function ResendVerificationButton({ email }: ResendVerificationButtonProps) {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<ActionResult | null>(null);
 
   async function handleClick() {
     setPending(true);
-    setResult(await resendVerification(email));
+    setResult(await postJson("/api/auth/resend-verification", { email }));
     setPending(false);
   }
 

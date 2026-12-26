@@ -5,6 +5,7 @@ import { CollectionCard } from "@/components/dashboard/CollectionCard";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Pagination } from "@/components/dashboard/Pagination";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
+import { formatCount } from "@/lib/dashboard";
 import { getCollectionsPage } from "@/lib/db/collections";
 import { getCurrentUser } from "@/lib/db/users";
 import { parsePageParam } from "@/lib/pagination";
@@ -28,7 +29,7 @@ export default async function CollectionsPage({ searchParams }: PageProps<"/coll
       <header>
         <h1 className="text-3xl font-semibold">Collections</h1>
         <p className="mt-1 text-muted-foreground">
-          {total} {total === 1 ? "collection" : "collections"}
+          {formatCount(total, "collection")}
         </p>
       </header>
 

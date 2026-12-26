@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { changePassword, type ChangePasswordResult } from "@/actions/profile";
 import { FormField } from "@/components/auth/FormField";
 import { FormMessage } from "@/components/auth/FormMessage";
+import { NewPasswordFields } from "@/components/auth/NewPasswordFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -55,21 +56,7 @@ function ChangePasswordForm({ email }: ChangePasswordDialogProps) {
         autoComplete="current-password"
         required
       />
-      <FormField
-        id="password"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        minLength={8}
-        required
-      />
-      <FormField
-        id="confirmPassword"
-        label="Confirm new password"
-        type="password"
-        autoComplete="new-password"
-        required
-      />
+      <NewPasswordFields />
       <DialogFooter>
         <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
         <Button type="submit" disabled={pending}>

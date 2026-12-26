@@ -1,12 +1,20 @@
-# Current Feature
+# Current Feature: Small Shared Helpers
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- `NewPasswordFields` for the reset password form and the change password dialog
+- `useCopyToClipboard` hook for `CopyButton` and the item drawer's Copy button
+- `formatCount` for the "1 item" / "2 items" wording
+- `postJson` for the register form and the resend verification button
+
 ## Notes
+
+- Findings 3, 6, 7 and 8 from running the `refactor-scanner` agent on `src/components`
+- No behavior changes
 
 ## History
 

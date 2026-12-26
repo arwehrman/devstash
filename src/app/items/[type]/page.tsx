@@ -5,7 +5,12 @@ import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Pagination } from "@/components/dashboard/Pagination";
 import { ItemGroups } from "@/components/items/ItemGroups";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
-import { formatTypeName, getItemTypeHref, getTypeNameFromSlug } from "@/lib/dashboard";
+import {
+  formatCount,
+  formatTypeName,
+  getItemTypeHref,
+  getTypeNameFromSlug,
+} from "@/lib/dashboard";
 import { getSystemItemTypeByName } from "@/lib/db/item-types";
 import { getItemsByType } from "@/lib/db/items";
 import { getCurrentUser } from "@/lib/db/users";
@@ -44,7 +49,7 @@ export default async function ItemsByTypePage({
       <header>
         <h1 className="text-3xl font-semibold">{title}</h1>
         <p className="mt-1 text-muted-foreground">
-          {total} {total === 1 ? "item" : "items"}
+          {formatCount(total, "item")}
         </p>
       </header>
 

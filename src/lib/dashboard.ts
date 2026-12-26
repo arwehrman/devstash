@@ -15,6 +15,11 @@ export function formatLongDate(date: Date) {
   });
 }
 
+// (1, "item") → "1 item"; (2, "item") → "2 items"
+export function formatCount(count: number, noun: string) {
+  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+}
+
 // "snippet" → "Snippets"
 export function formatTypeName(name: string) {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}s`;
