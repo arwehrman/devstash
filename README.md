@@ -2,7 +2,7 @@
 
 A developer knowledge hub for snippets, commands, prompts, notes, files, images and links, all in one searchable place.
 
-Built with Next.js (App Router), TypeScript, Prisma, Neon Postgres, Tailwind CSS v4, shadcn/ui, NextAuth v5 and Cloudflare R2.
+Built with Next.js (App Router), TypeScript, Prisma, Neon Postgres, Tailwind CSS v4, shadcn/ui, NextAuth v5, Cloudflare R2 and Stripe.
 
 ## Getting started
 
@@ -30,6 +30,8 @@ You need Node.js 22 and a PostgreSQL database on [Neon](https://neon.tech).
    | `EMAIL_VERIFICATION_ENABLED` | Set to `false` to skip email verification |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limiting (off when unset) |
    | `R2_*` | File and image uploads |
+   | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_MONTHLY`, `STRIPE_PRICE_ID_YEARLY` | Pro subscriptions (billing is off until all four are real values; setup notes are in `.env.example`) |
+   | `STRIPE_PUBLISHABLE_KEY` | Not used yet, since checkout runs on Stripe's site |
 
 3. Apply the migrations and seed the item types and a demo account:
 
