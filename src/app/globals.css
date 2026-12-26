@@ -4,6 +4,26 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Item type colors for pages that don't load types from the database. Keep in sync with prisma/seed.ts. */
+@theme static {
+    --color-item-snippet: #3b82f6;
+    --color-item-prompt: #8b5cf6;
+    --color-item-command: #f97316;
+    --color-item-note: #fde047;
+    --color-item-file: #6b7280;
+    --color-item-image: #ec4899;
+    --color-item-link: #10b981;
+}
+
+@theme {
+    --animate-arrow-pulse: arrow-pulse 2s ease-in-out infinite;
+
+    @keyframes arrow-pulse {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.14); opacity: 1; }
+    }
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-geist-sans);
@@ -126,6 +146,10 @@
     }
   html {
     @apply font-sans;
+    }
+  /* The homepage's section links scroll smoothly and stop below its fixed nav. */
+  html:has([data-homepage]) {
+    @apply scroll-pt-20 motion-safe:scroll-smooth;
     }
 }
 /* Rendered Markdown in MarkdownEditor's preview. Explicit styles, since Tailwind's preflight resets headings, lists and tables. */

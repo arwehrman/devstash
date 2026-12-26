@@ -1,6 +1,6 @@
-import { Layers } from "lucide-react";
 import { redirect } from "next/navigation";
 
+import { Logo } from "@/components/brand/Logo";
 import { DEFAULT_REDIRECT } from "@/lib/auth-redirect";
 import { getCurrentUser } from "@/lib/db/users";
 
@@ -13,12 +13,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-12">
-      <div className="flex items-center gap-2">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-violet-600 text-white">
-          <Layers className="size-4" />
-        </div>
-        <span className="text-lg font-semibold">DevStash</span>
-      </div>
+      <Logo />
       <div className="w-full max-w-sm">{children}</div>
     </main>
   );

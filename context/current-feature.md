@@ -1,12 +1,24 @@
-# Current Feature
+# Current Feature: Homepage
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Real homepage at `/` built from `prototypes/homepage/`, replacing the redirect; signed-in users still go to `/dashboard`
+- All mockup sections: nav, hero, features, AI, pricing, closing call to action, footer, with page title and description
+- Server components by default; client components only for the nav, chaos icons, pricing toggle and scroll fade
+- Every button and link goes to the right place (see the spec's table); Get Pro goes to `/register` until Stripe checkout exists
+- Tailwind v4, shadcn and the existing theme, with item type colors matching the app
+- Clean and DRY: typed arrays, shared logo and repeated pieces, animation math in `src/lib/` with unit tests
+- Responsive and accessible: mobile menu, reduced motion, skip link, keyboard support
+
 ## Notes
+
+- Spec: `context/features/homepage-spec.md`
+- Out of scope: Stripe checkout and the advertised features that don't exist yet (AI, custom types, export, plan limits)
+- The prototype files stay as they are
 
 ## History
 

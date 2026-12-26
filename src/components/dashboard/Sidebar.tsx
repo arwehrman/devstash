@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 
+import { Logo } from "@/components/brand/Logo";
 import {
   FavoriteCollectionLink,
   FavoritesPageLink,
@@ -43,11 +44,8 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex h-14 shrink-0 items-center gap-2 px-4">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-violet-600 text-white">
-          <Layers className="size-4" />
-        </div>
-        <span className="text-lg font-semibold">DevStash</span>
+      <div className="flex h-14 shrink-0 items-center px-4">
+        <Logo />
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-2 py-4">
