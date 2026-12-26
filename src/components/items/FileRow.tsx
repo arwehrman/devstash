@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { Download } from "lucide-react";
+import { Download, Pin } from "lucide-react";
 
 import { FavoriteItemButton } from "@/components/items/FavoriteItemButton";
 import { OpenItemButton } from "@/components/items/OpenItemButton";
@@ -33,7 +33,12 @@ export function FileRow({ item }: FileRowProps) {
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-medium">{item.title}</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="truncate text-sm font-medium">{item.title}</h3>
+            {item.isPinned && (
+              <Pin className="size-3.5 shrink-0 text-muted-foreground" aria-label="Pinned" />
+            )}
+          </div>
           {item.fileName && (
             <p className="truncate text-xs text-muted-foreground">{item.fileName}</p>
           )}

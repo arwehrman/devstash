@@ -1,12 +1,29 @@
-# Current Feature
+# Current Feature: Pinned Items
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Add a `toggleItemPin` server action
+- Make the Pin button in the item drawer work (it exists but is disabled with no `onClick`)
+- Update the UI optimistically for instant feedback
+- Show a toast on success and on error
+- Sort pinned items to the top of listings
+- Show pinned items in the dashboard's Pinned section
+
 ## Notes
+
+- Spec: `context/features/pinned-spec.md`
+- Follow the favorite button pattern (`useFavoriteToggle`, `setItemFavorite`, `syncFavorite` in `ItemDrawerProvider`)
+- Items only, not collections
+- The pin icon on `ItemCard` stays a static indicator
+- Differs from favorites: favorites only show a toast on error, while pinning also needs one on success
+- `setItemFavorite` takes the wanted state instead of flipping it, and uses raw SQL so `updatedAt` doesn't change; pinning should do the same
+- Listings are paginated, so pinned items must be sorted first in the database query (`findItemListPage` in `src/lib/db/items.ts`), which puts them at the top of page 1
+- The dashboard's Pinned section already exists and uses `getPinnedItems`
+- `FileRow` has no pin indicator, unlike `ItemCard` and `ImageCard`, so a pinned file would move to the top with nothing showing why
 
 ## History
 

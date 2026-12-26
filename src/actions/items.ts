@@ -5,6 +5,7 @@ import {
   createItem as createItemQuery,
   deleteItem as deleteItemQuery,
   setItemFavorite as setItemFavoriteQuery,
+  setItemPinned as setItemPinnedQuery,
   updateItem as updateItemQuery,
 } from "@/lib/db/items";
 import { ItemFieldError } from "@/lib/items";
@@ -12,7 +13,12 @@ import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { getSessionUserId } from "@/lib/session";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
 import { IS_FAVORITE_SCHEMA } from "@/lib/validations/favorites";
-import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA } from "@/lib/validations/items";
+import {
+  CREATE_ITEM_SCHEMA,
+  IS_PINNED_SCHEMA,
+  ITEM_ID_SCHEMA,
+  UPDATE_ITEM_SCHEMA,
+} from "@/lib/validations/items";
 import type { ActionResult } from "@/types/actions";
 import type { ItemDetail } from "@/types/items";
 
@@ -106,6 +112,33 @@ export async function setItemFavorite(
     return { success: true, data: { id: parsedId.data, isFavorite: parsed.data }, error: null };
   } catch (error) {
     console.error("Set item favorite failed:", error);
+    return actionError(GENERIC_ERROR);
+  }
+}
+
+export type ToggleItemPinResult = ActionResult<{ id: string; isPinned: boolean }>;
+
+// Saves the wanted state rather than flipping the stored one.
+export async function toggleItemPin(
+  itemId: unknown,
+  isPinned: unknown
+): Promise<ToggleItemPinResult> {
+  const userId = await getSessionUserId();
+  if (!userId) return actionError(SIGNED_OUT_ERROR);
+
+  const parsedId = ITEM_ID_SCHEMA.safeParse(itemId);
+  if (!parsedId.success) return actionError(NOT_FOUND_ERROR);
+
+  const parsed = IS_PINNED_SCHEMA.safeParse(isPinned);
+  if (!parsed.success) return actionError(getFirstIssueMessage(parsed.error));
+
+  try {
+    // Scoped to the user, so someone else's item counts as not found.
+    const saved = await setItemPinnedQuery(userId, parsedId.data, parsed.data);
+    if (!saved) return actionError(NOT_FOUND_ERROR);
+    return { success: true, data: { id: parsedId.data, isPinned: parsed.data }, error: null };
+  } catch (error) {
+    console.error("Toggle item pin failed:", error);
     return actionError(GENERIC_ERROR);
   }
 }

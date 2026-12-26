@@ -1,10 +1,6 @@
 "use client";
 
-import { startTransition, useOptimistic } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-
-import { settleAction } from "@/lib/action-result";
+import { useOptimisticToggle } from "@/hooks/use-optimistic-toggle";
 import type { ActionResult } from "@/types/actions";
 
 interface FavoriteToggleOptions {
@@ -15,26 +11,13 @@ interface FavoriteToggleOptions {
   onSaved?: (isFavorite: boolean) => void;
 }
 
-// Shows the new state right away and saves it. The optimistic state lasts until the refreshed
-// page arrives; if the save fails, it falls back to the saved state.
 export function useFavoriteToggle({ isFavorite, save, onSaved }: FavoriteToggleOptions) {
-  const router = useRouter();
-  const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(isFavorite);
+  const { value, toggle } = useOptimisticToggle({
+    value: isFavorite,
+    save,
+    failureMessage: "Couldn't update the favorite.",
+    onSaved,
+  });
 
-  function toggleFavorite() {
-    const next = !optimisticFavorite;
-    startTransition(async () => {
-      setOptimisticFavorite(next);
-      const result = await settleAction(save(next), "Couldn't update the favorite.");
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      onSaved?.(next);
-      // Updates the cards, stats, sidebar and search data.
-      router.refresh();
-    });
-  }
-
-  return { isFavorite: optimisticFavorite, toggleFavorite };
+  return { isFavorite: value, toggleFavorite: toggle };
 }

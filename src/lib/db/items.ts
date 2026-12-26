@@ -92,8 +92,8 @@ function toFileUrls(id: string, typeName: string, fileKey: string | null) {
   };
 }
 
-// One page of matching items, newest first. The id breaks ties between equal dates, so an
-// item can't repeat or go missing between pages.
+// One page of matching items: pinned first, then newest first. The id breaks ties between
+// equal dates, so an item can't repeat or go missing between pages.
 async function findItemListPage(
   where: Prisma.ItemWhereInput,
   requestedPage: number
@@ -102,7 +102,7 @@ async function findItemListPage(
   const { page, pageCount, skip, take } = getPageRange(total, requestedPage, ITEMS_PER_PAGE);
   const items = await prisma.item.findMany({
     where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
     skip,
     take,
     select: { ...DASHBOARD_ITEM_SELECT, fileUrl: true, fileName: true, fileSize: true },
@@ -275,6 +275,20 @@ export async function setItemFavorite(
 ): Promise<boolean> {
   const count = await prisma.$executeRaw`
     UPDATE "Item" SET "isFavorite" = ${isFavorite}
+    WHERE "id" = ${itemId} AND "userId" = ${userId}
+  `;
+  return count > 0;
+}
+
+// Raw SQL for the same reason as setItemFavorite: pinning isn't an edit.
+// False when the item doesn't exist or belongs to someone else.
+export async function setItemPinned(
+  userId: string,
+  itemId: string,
+  isPinned: boolean
+): Promise<boolean> {
+  const count = await prisma.$executeRaw`
+    UPDATE "Item" SET "isPinned" = ${isPinned}
     WHERE "id" = ${itemId} AND "userId" = ${userId}
   `;
   return count > 0;

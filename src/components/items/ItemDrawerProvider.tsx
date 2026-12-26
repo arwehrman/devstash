@@ -11,6 +11,8 @@ interface ItemDrawerContextValue {
   openItem: (item: ItemPreview) => void;
   // Updates the favorite state shown in the drawer, if it's showing that item.
   syncFavorite: (itemId: string, isFavorite: boolean) => void;
+  // The same for the pinned state.
+  syncPinned: (itemId: string, isPinned: boolean) => void;
 }
 
 const ItemDrawerContext = createContext<ItemDrawerContextValue | null>(null);
@@ -90,7 +92,16 @@ export function ItemDrawerProvider({ collections, children }: ItemDrawerProvider
     setDetail((current) => current && { ...current, isFavorite });
   }, []);
 
-  const value = useMemo(() => ({ openItem, syncFavorite }), [openItem, syncFavorite]);
+  const syncPinned = useCallback((itemId: string, isPinned: boolean) => {
+    if (openItemIdRef.current !== itemId) return;
+    setSummary((current) => current && { ...current, isPinned });
+    setDetail((current) => current && { ...current, isPinned });
+  }, []);
+
+  const value = useMemo(
+    () => ({ openItem, syncFavorite, syncPinned }),
+    [openItem, syncFavorite, syncPinned]
+  );
 
   return (
     <ItemDrawerContext.Provider value={value}>

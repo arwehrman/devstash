@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, Copy, Pencil, Pin, Star } from "lucide-react";
+import { toast } from "sonner";
 
-import { setItemFavorite } from "@/actions/items";
+import { setItemFavorite, toggleItemPin } from "@/actions/items";
 import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { useItemDrawer } from "@/components/items/ItemDrawerProvider";
 import { Button } from "@/components/ui/button";
 import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
+import { useOptimisticToggle } from "@/hooks/use-optimistic-toggle";
 import { getItemCopyText } from "@/lib/items";
 import { cn } from "@/lib/utils";
 import type { ItemDetail, ItemPreview } from "@/types/items";
@@ -24,15 +26,23 @@ function clearCopiedTimer(ref: RefObject<ReturnType<typeof setTimeout> | null>) 
   ref.current = null;
 }
 
-// Pin shows the item's state but isn't wired up yet.
 export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBarProps) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { syncFavorite } = useItemDrawer();
+  const { syncFavorite, syncPinned } = useItemDrawer();
   const { isFavorite, toggleFavorite } = useFavoriteToggle({
     isFavorite: item.isFavorite,
     save: (next) => setItemFavorite(item.id, next),
     onSaved: (next) => syncFavorite(item.id, next),
+  });
+  const { value: isPinned, toggle: togglePin } = useOptimisticToggle({
+    value: item.isPinned,
+    save: (next) => toggleItemPin(item.id, next),
+    failureMessage: "Couldn't update the pin.",
+    onSaved: (next) => {
+      syncPinned(item.id, next);
+      toast.success(next ? "Item pinned" : "Item unpinned");
+    },
   });
   const copyText = detail ? getItemCopyText(detail) : null;
 
@@ -53,7 +63,7 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
 
   return (
     <div className="flex items-center gap-1">
-      {/* Waits for the detail fetch, which could otherwise bring back the old state. */}
+      {/* Favorite and Pin wait for the detail fetch, which could otherwise bring back the old state. */}
       <Button
         variant="ghost"
         size="sm"
@@ -68,12 +78,13 @@ export function ItemActionBar({ item, detail, onEdit, onDeleted }: ItemActionBar
       <Button
         variant="ghost"
         size="sm"
-        disabled
-        aria-pressed={item.isPinned}
-        className={cn(item.isPinned && "disabled:opacity-100")}
+        disabled={!detail}
+        onClick={togglePin}
+        aria-pressed={isPinned}
+        className={cn(isPinned && "disabled:opacity-100")}
       >
-        <Pin className={cn(item.isPinned && "fill-current")} />
-        {item.isPinned ? "Pinned" : "Pin"}
+        <Pin className={cn(isPinned && "fill-current")} />
+        {isPinned ? "Pinned" : "Pin"}
       </Button>
       <Button variant="ghost" size="sm" disabled={!copyText} onClick={handleCopy}>
         {copied ? <Check /> : <Copy />}

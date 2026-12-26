@@ -26,6 +26,7 @@ const {
   getItemsByCollection,
   getItemsByType,
   setItemFavorite,
+  setItemPinned,
   updateItem,
 } = await import("./items");
 const { ItemFieldError } = await import("@/lib/items");
@@ -256,7 +257,7 @@ describe("getItemsByType", () => {
     expect(prisma.item.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: "user-1", typeId: "type-image" },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       })
     );
   });
@@ -347,7 +348,7 @@ describe("getItemsByCollection", () => {
     expect(prisma.item.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: "user-1", collections: { some: { collectionId: "col-1" } } },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         skip: 21,
         take: 21,
       })
@@ -430,5 +431,27 @@ describe("setItemFavorite", () => {
   it("returns false when the item is missing or someone else's", async () => {
     vi.mocked(prisma.$executeRaw).mockResolvedValue(0);
     expect(await setItemFavorite("user-1", "item-1", false)).toBe(false);
+  });
+});
+
+describe("setItemPinned", () => {
+  it("changes only the pinned state of the user's own item, not updatedAt", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(1);
+    expect(await setItemPinned("user-1", "item-1", true)).toBe(true);
+
+    const [strings, ...values] = vi.mocked(prisma.$executeRaw).mock.calls[0]! as unknown as [
+      TemplateStringsArray,
+      ...unknown[],
+    ];
+    const sql = strings.join("?");
+    expect(sql).toContain('UPDATE "Item" SET "isPinned" = ?');
+    expect(sql).toContain('WHERE "id" = ? AND "userId" = ?');
+    expect(sql).not.toContain("updatedAt");
+    expect(values).toEqual([true, "item-1", "user-1"]);
+  });
+
+  it("returns false when the item is missing or someone else's", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(0);
+    expect(await setItemPinned("user-1", "item-1", false)).toBe(false);
   });
 });

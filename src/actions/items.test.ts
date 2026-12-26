@@ -7,6 +7,7 @@ vi.mock("@/lib/db/items", () => ({
   updateItem: vi.fn(),
   deleteItem: vi.fn(),
   setItemFavorite: vi.fn(),
+  setItemPinned: vi.fn(),
 }));
 vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 
@@ -16,10 +17,11 @@ const {
   updateItem: updateItemQuery,
   deleteItem: deleteItemQuery,
   setItemFavorite: setItemFavoriteQuery,
+  setItemPinned: setItemPinnedQuery,
 } = await import("@/lib/db/items");
 const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
 const { ItemFieldError } = await import("@/lib/items");
-const { createItem, updateItem, deleteItem, setItemFavorite } = await import("./items");
+const { createItem, updateItem, deleteItem, setItemFavorite, toggleItemPin } = await import("./items");
 
 const ITEM = { id: "item-1", title: "Updated" } as never;
 const input = { title: "  Updated ", description: "", tags: ["react", " react "], collectionIds: ["col-1"] };
@@ -286,6 +288,55 @@ describe("setItemFavorite", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(setItemFavoriteQuery).mockRejectedValue(new Error("db down"));
     expect(await setItemFavorite("item-1", true)).toEqual(
+      failed("Something went wrong. Please try again.")
+    );
+  });
+});
+
+describe("toggleItemPin", () => {
+  const failed = (error: string) => ({ success: false, data: null, error });
+
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
+    vi.mocked(setItemPinnedQuery).mockResolvedValue(true);
+  });
+
+  it("requires a signed-in user", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+    expect(await toggleItemPin("item-1", true)).toEqual(
+      failed("Your session has ended. Please sign in again.")
+    );
+    expect(setItemPinnedQuery).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid id or state", async () => {
+    expect(await toggleItemPin("", true)).toEqual(failed("This item no longer exists."));
+    expect(await toggleItemPin("item-1", "true")).toEqual(
+      failed("Choose a valid pin state")
+    );
+    expect(setItemPinnedQuery).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("saves %s for the signed-in user", async (isPinned) => {
+    expect(await toggleItemPin("item-1", isPinned)).toEqual({
+      success: true,
+      data: { id: "item-1", isPinned },
+      error: null,
+    });
+    expect(setItemPinnedQuery).toHaveBeenCalledWith("user-1", "item-1", isPinned);
+  });
+
+  it("reports a missing item", async () => {
+    vi.mocked(setItemPinnedQuery).mockResolvedValue(false);
+    expect(await toggleItemPin("item-1", true)).toEqual(
+      failed("This item no longer exists.")
+    );
+  });
+
+  it("returns a generic error when the query throws", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(setItemPinnedQuery).mockRejectedValue(new Error("db down"));
+    expect(await toggleItemPin("item-1", true)).toEqual(
       failed("Something went wrong. Please try again.")
     );
   });

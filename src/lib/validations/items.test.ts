@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CREATE_ITEM_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA, UPLOAD_ITEM_SCHEMA } from "./items";
+import { CREATE_ITEM_SCHEMA, IS_PINNED_SCHEMA, ITEM_ID_SCHEMA, UPDATE_ITEM_SCHEMA, UPLOAD_ITEM_SCHEMA } from "./items";
 
 const valid = { title: "useDebounce", tags: [], collectionIds: [] };
 
@@ -163,5 +163,15 @@ describe("UPLOAD_ITEM_SCHEMA", () => {
 
   it("requires a title", () => {
     expect(UPLOAD_ITEM_SCHEMA.safeParse({ ...valid, typeName: "file", title: " " }).success).toBe(false);
+  });
+});
+
+describe("IS_PINNED_SCHEMA", () => {
+  it("only accepts booleans", () => {
+    expect(IS_PINNED_SCHEMA.parse(true)).toBe(true);
+    expect(IS_PINNED_SCHEMA.parse(false)).toBe(false);
+    for (const value of ["true", 1, null, undefined]) {
+      expect(IS_PINNED_SCHEMA.safeParse(value).success).toBe(false);
+    }
   });
 });

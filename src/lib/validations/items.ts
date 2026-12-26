@@ -62,3 +62,6 @@ export const UPLOAD_ITEM_SCHEMA = UPDATE_ITEM_SCHEMA.pick({
 });
 
 export type UploadItemData = z.output<typeof UPLOAD_ITEM_SCHEMA>;
+
+// The wanted state, not "flip it", so an outdated tab or a double click can't save the opposite.
+export const IS_PINNED_SCHEMA = z.boolean({ message: "Choose a valid pin state" });
