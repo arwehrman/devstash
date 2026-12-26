@@ -2,7 +2,7 @@
 
 Reference for the 7 built-in (system) item types in DevStash: what each one is for, how it's stored and how it's displayed.
 
-Sources: `context/project-overview.md`, `prisma/schema.prisma`, `prisma/seed.ts`, `src/lib/item-type-icons.ts`, `src/lib/items.ts`, `src/lib/uploads.ts`, `src/lib/db/item-types.ts` and the components that render types.
+Sources: `context/project-overview.md`, `prisma/schema.prisma`, `prisma/seed.ts`, `src/lib/item-type-icons.ts`, `src/lib/items.ts`, `src/lib/uploads.ts`, `src/lib/plan-limits.ts`, `src/lib/db/item-types.ts` and the components that render types.
 
 ## At a glance
 
@@ -13,7 +13,7 @@ Sources: `context/project-overview.md`, `prisma/schema.prisma`, `prisma/seed.ts`
 | 3 | `command` | Commands | `Terminal` | `#f97316` orange | `TEXT` | `content`, `language` | No |
 | 4 | `note` | Notes | `StickyNote` | `#fde047` yellow | `TEXT` | `content` (Markdown) | No |
 | 5 | `file` | Files | `File` | `#6b7280` gray | `FILE` | `fileUrl`, `fileName`, `fileSize` | Yes |
-| 6 | `image` | Images | `Image` | `#ec4899` pink | `FILE` | `fileUrl`, `fileName`, `fileSize` | See [note](#open-issues) |
+| 6 | `image` | Images | `Image` | `#ec4899` pink | `FILE` | `fileUrl`, `fileName`, `fileSize` | No |
 | 7 | `link` | Links | `Link` | `#10b981` green | `URL` | `url` | No |
 
 The order above is the display order. System types have no sort column, so `SYSTEM_TYPE_ORDER` in `src/lib/db/item-types.ts` fixes it. The sidebar label comes from `formatTypeName` (`src/lib/dashboard.ts`), which capitalizes the name and adds an "s".
@@ -49,14 +49,14 @@ The order above is the display order. System types have no sort column, so `SYST
 
 - **Purpose:** uploaded documents and templates, such as `CLAUDE.md` or a boilerplate config.
 - **Fields:** `fileUrl` (Cloudflare R2 key, never sent to the browser), `fileName`, `fileSize` (bytes). `content` stays empty.
-- **Plan:** Pro only (File uploads are ❌ on Free). Uploads work, but aren't gated to Pro yet. They go through `POST /api/items/upload` (up to 10 MB; see the File Upload Flow in the project overview).
+- **Plan:** Pro only (`isProItemType` in `src/lib/plan-limits.ts`). On Free, the type is disabled in the New Item dialog and the server refuses the upload. Uploads go through `POST /api/items/upload` (up to 10 MB; see the File Upload Flow in the project overview).
 - **Seed examples:** none.
 
 ### Image
 
 - **Purpose:** screenshots and diagrams, such as an architecture diagram.
 - **Fields:** same as File: `fileUrl`, `fileName`, `fileSize`.
-- **Plan:** the monetization table lists image uploads as ✅ on Free, but the sidebar shows a Pro badge (see [Open issues](#open-issues)). Uploads work for everyone, up to 5 MB.
+- **Plan:** available on Free and Pro, up to 5 MB per image. On Free, images count toward the 50-item limit.
 - **Seed examples:** none.
 
 ### Link
@@ -92,13 +92,13 @@ Every item, whatever its type, has these `Item` fields:
 | `title` | Required |
 | `description` | Optional short summary, shown under the title on cards |
 | `contentType` | `TEXT`, `FILE` or `URL` (see above) |
-| `isFavorite`, `isPinned` | Flags for favorites and the dashboard's pinned section |
+| `isFavorite`, `isPinned` | Favorites are listed on `/favorites`. Pinned items show in the dashboard's pinned section and come first on `/items/[type]` and collection pages |
 | `lastUsedAt` | Powers "Recently used" (not used by the UI yet) |
 | `userId` | Owner; cascades on user delete |
 | `typeId` | The `ItemType`; no cascade, so a type with items can't be deleted |
 | `collections` | Many-to-many through `ItemCollection` |
 | `tags` | Many-to-many through `ItemTag` |
-| `createdAt`, `updatedAt` | Timestamps; the dashboard sorts and shows `createdAt` |
+| `createdAt`, `updatedAt` | Timestamps; lists sort by and show `createdAt`, newest first |
 
 Every `ItemType` row has `name`, `icon` (Lucide icon name as a string), `color` (hex), `isSystem` and `userId`. System types have `isSystem: true` and `userId: null`, are shared by all users, and can't be edited. Custom types (Pro, planned) will have a `userId`.
 
@@ -110,16 +110,15 @@ How types appear in the UI today:
 
 - **Icon lookup:** `getItemTypeIcon(icon)` in `src/lib/item-type-icons.ts` maps the stored Lucide name to the component. It only knows the 7 system icons; any other or missing name falls back to `File`. Custom types will need this map extended (or a dynamic lookup).
 - **Color:** applied inline (`style`) because it's data-driven. Used for icon color and a 2px left border accent.
-- **Item cards** (`ItemCard`, dashboard, `/items/[type]` and collection pages): type icon in the type color on a muted square, left border in the type color, title with pin/star markers, description, tags, the created date and a copy button for text and link items.
-- **Images and files** (`ImageCard`, `FileRow`): on `/items/[type]` and collection pages, images show as a thumbnail gallery and files as a list with name, size and a Download link. The dashboard still uses `ItemCard` for both.
+- **Item cards** (`ItemCard`, dashboard, `/favorites`, `/items/[type]` and collection pages): type icon in the type color on a muted square, left border in the type color, title with a pin marker, description, tags, the created date, a favorite button and a copy button for text and link items.
+- **Images and files** (`ImageCard`, `FileRow`): on `/items/[type]` and collection pages, images show as a thumbnail gallery and files as a list with name, size and a Download link. The dashboard and `/favorites` use `ItemCard` for both.
 - **Item drawer** (`ItemDrawer`): opens from any card. Snippets and commands use the Monaco `CodeEditor`, prompts and notes a Markdown preview (`MarkdownEditor`), links a clickable URL, and files and images the name, size and a Download button, with a preview for images other than SVG.
 - **Collection cards** (`CollectionCard`): left border uses the color of the collection's most-used type, followed by one icon per type the collection contains.
-- **Sidebar** (`Sidebar`): one link per type to `/items/<plural name>` (e.g. `/items/snippets`) with the icon in the type color, the plural label, a "PRO" outline badge for `file` and `image` (`PRO_TYPE_NAMES`) and the user's item count.
+- **Sidebar** (`Sidebar`): one link per type to `/items/<plural name>` (e.g. `/items/snippets`) with the icon in the type color, the plural label, a "PRO" outline badge for `file` that only Free users see (`isProItemType`) and the user's item count.
 - **Profile** (`UsageStats`): "Items by type" list with icon, plural label and count.
 
 ## Open issues
 
-1. **Image tier mismatch.** The monetization table says image uploads are available on Free, but `PRO_TYPE_NAMES` in `SidebarLinks.tsx` marks `image` as Pro. One of them needs to change.
-2. **Order differs.** The overview lists Note before Command; the code shows Command before Note.
-3. **No seed data** for notes, files or images, so those display paths can't be checked against real rows yet.
-4. **Type to content type mapping isn't in the database.** `getItemContentType` only knows the system types, so custom types will need a `contentType` column on `ItemType` or similar.
+1. **Order differs.** The overview lists Note before Command; the code shows Command before Note.
+2. **No seed data** for notes, files or images, so those display paths can't be checked against real rows yet.
+3. **Type to content type mapping isn't in the database.** `getItemContentType` only knows the system types, so custom types will need a `contentType` column on `ItemType` or similar.
