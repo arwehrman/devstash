@@ -23,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { settleAction } from "@/lib/action-result";
+import { useActionError } from "@/hooks/use-action-error";
 import {
   CREATABLE_ITEM_TYPE_NAMES,
   EMPTY_ITEM_FORM_VALUES,
@@ -105,7 +105,7 @@ function CreateItemForm({
   const [values, setValues] = useState<ItemFormValues>(EMPTY_ITEM_FORM_VALUES);
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { error, clearError, run } = useActionError();
   const isFileType = isFileItemType(typeName);
   const canSubmit = hasRequiredItemFields(typeName, values) && (!isFileType || file);
 
@@ -140,18 +140,12 @@ function CreateItemForm({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
+    clearError();
 
     startTransition(async () => {
-      const result = await settleAction(submitItem(), "Couldn't create the item.");
+      const result = await run(submitItem(), "Couldn't create the item.");
       setProgress(null);
-
-      if (!result.success) {
-        const message = result.error ?? "Couldn't create the item.";
-        setError(message);
-        toast.error(message);
-        return;
-      }
+      if (!result) return;
 
       toast.success("Item created");
       onCreated();

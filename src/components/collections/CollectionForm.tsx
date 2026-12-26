@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { settleAction } from "@/lib/action-result";
+import { useActionError } from "@/hooks/use-action-error";
 import type { ActionResult } from "@/types/actions";
 
 interface CollectionFormValues {
@@ -48,21 +48,15 @@ export function CollectionForm({
   const router = useRouter();
   const [name, setName] = useState(initialValues.name);
   const [description, setDescription] = useState(initialValues.description);
-  const [error, setError] = useState<string | null>(null);
+  const { error, clearError, run } = useActionError();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
+    clearError();
 
     startTransition(async () => {
-      const result = await settleAction(onSubmit({ name, description }), errorMessage);
-
-      if (!result.success) {
-        const message = result.error ?? errorMessage;
-        setError(message);
-        toast.error(message);
-        return;
-      }
+      const result = await run(onSubmit({ name, description }), errorMessage);
+      if (!result) return;
 
       toast.success(successMessage);
       onSaved();

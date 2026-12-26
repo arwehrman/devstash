@@ -1,12 +1,20 @@
-# Current Feature
+# Current Feature: Shared Form Errors and Delete Dialog
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- `useActionError` hook for the clear, run, inline error and toast steps repeated in the item and collection forms
+- `ConfirmDeleteDialog` shared by the item and collection delete dialogs
+
 ## Notes
+
+- Findings 1 and 2 from running the `refactor-scanner` agent on `src/components`
+- No behavior changes, except that long item names without spaces now wrap in the delete dialog like collection names do
+- `DeleteAccountDialog` stays separate because it uses `useActionState`
+- Findings 3, 6, 7 and 8 (small helpers) go on their own branch
 
 ## History
 

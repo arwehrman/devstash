@@ -10,7 +10,7 @@ import { FormMessage } from "@/components/auth/FormMessage";
 import { ItemFormFields } from "@/components/items/ItemFormFields";
 import { ItemDatesSection } from "@/components/items/ItemSections";
 import { Button } from "@/components/ui/button";
-import { settleAction } from "@/lib/action-result";
+import { useActionError } from "@/hooks/use-action-error";
 import {
   getItemFormPayload,
   hasRequiredItemFields,
@@ -33,7 +33,7 @@ export function ItemEditForm({ item, collections, onCancel, onSaved }: ItemEditF
   const router = useRouter();
   const typeName = item.type.name;
   const [values, setValues] = useState<ItemFormValues>(() => toItemFormValues(item));
-  const [error, setError] = useState<string | null>(null);
+  const { error, clearError, run } = useActionError();
   const [pending, startTransition] = useTransition();
 
   const handleChange: ItemFormChangeHandler = (field, value) => {
@@ -42,20 +42,14 @@ export function ItemEditForm({ item, collections, onCancel, onSaved }: ItemEditF
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
+    clearError();
 
     startTransition(async () => {
-      const result = await settleAction(
+      const result = await run(
         updateItem(item.id, getItemFormPayload(typeName, values)),
         "Couldn't save the item."
       );
-
-      if (!result.success || !result.data) {
-        const message = result.error ?? "Couldn't save the item.";
-        setError(message);
-        toast.error(message);
-        return;
-      }
+      if (!result?.data) return;
 
       toast.success("Item saved");
       onSaved(result.data);
