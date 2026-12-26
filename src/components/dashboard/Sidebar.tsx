@@ -16,6 +16,7 @@ import {
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { buttonVariants } from "@/components/ui/button";
 import type { EditorPreferences } from "@/lib/editor-preferences";
+import type { PlanUsage } from "@/lib/plan-limits";
 import type { CollectionOption, SidebarCollections } from "@/types/collections";
 import type { ItemTypeWithCount } from "@/types/items";
 import type { SearchItem } from "@/types/search";
@@ -29,6 +30,8 @@ export interface SidebarData {
   searchItems: SearchItem[];
   // For the code editors in the item drawer and the New Item dialog.
   editorPreferences: EditorPreferences;
+  // For the create dialogs' limits and the Pro badge.
+  plan: PlanUsage;
   user: SidebarUser | null;
 }
 
@@ -39,7 +42,7 @@ interface SidebarProps {
 
 export function Sidebar({ data, onNavigate }: SidebarProps) {
   const pathname = usePathname();
-  const { itemTypes, collections, user } = data;
+  const { itemTypes, collections, plan, user } = data;
   const nav = { pathname, onNavigate };
 
   return (
@@ -53,7 +56,7 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
 
         <SidebarSection title="Types">
           {itemTypes.map((type) => (
-            <TypeLink key={type.id} type={type} {...nav} />
+            <TypeLink key={type.id} type={type} isPro={plan.isPro} {...nav} />
           ))}
         </SidebarSection>
 

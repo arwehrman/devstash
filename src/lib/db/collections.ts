@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { Prisma } from "@/generated/prisma/client";
+import { createCollectionWithinPlan } from "@/lib/db/plan-limits";
 import { ItemFieldError } from "@/lib/items";
 import { COLLECTIONS_PER_PAGE, getPageRange } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
@@ -177,10 +178,12 @@ export async function createCollection(
   userId: string,
   data: CreateCollectionData
 ): Promise<{ id: string }> {
-  return prisma.collection.create({
-    data: { userId, name: data.name, description: data.description },
-    select: { id: true },
-  });
+  return createCollectionWithinPlan(userId, (tx) =>
+    tx.collection.create({
+      data: { userId, name: data.name, description: data.description },
+      select: { id: true },
+    })
+  );
 }
 
 // False when the collection doesn't exist or belongs to someone else.

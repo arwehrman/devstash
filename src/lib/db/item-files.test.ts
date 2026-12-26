@@ -3,14 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Prisma is mocked, so these tests check the query shape without touching the database.
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    item: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+    item: { count: vi.fn(), create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
     itemType: { findFirst: vi.fn() },
     collection: { count: vi.fn() },
+    $queryRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }));
 
 const { prisma } = await import("@/lib/prisma");
 const { ItemFieldError } = await import("@/lib/items");
+const { PlanLimitError } = await import("@/lib/plan-limits");
 const { createFileItem, getItemFile, getUserFileKeys } = await import("./item-files");
 
 describe("createFileItem", () => {
@@ -27,6 +30,15 @@ describe("createFileItem", () => {
     vi.mocked(prisma.itemType.findFirst).mockResolvedValue({ id: "type-image" } as never);
     vi.mocked(prisma.item.create).mockResolvedValue({ id: "item-1" } as never);
     vi.mocked(prisma.collection.count).mockResolvedValue(1);
+    vi.mocked(prisma.item.count).mockResolvedValue(0);
+    vi.mocked(prisma.$transaction).mockImplementation(((run: (tx: typeof prisma) => unknown) =>
+      run(prisma)) as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([{ isPro: false }]);
+  });
+
+  it("doesn't create a file item on Free", async () => {
+    await expect(createFileItem("user-1", { ...data, typeName: "file" }, file)).rejects.toThrow(PlanLimitError);
+    expect(prisma.item.create).not.toHaveBeenCalled();
   });
 
   it("creates a file item with the stored file's key, name and size", async () => {

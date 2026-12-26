@@ -1,11 +1,14 @@
 import { FormMessage } from "@/components/auth/FormMessage";
 import { ManageBillingButton, UpgradeButtons } from "@/components/settings/BillingButtons";
 import { Badge } from "@/components/ui/badge";
+import { FREE_COLLECTION_LIMIT, FREE_ITEM_LIMIT } from "@/lib/plan-limits";
 
 interface BillingSectionProps {
   isPro: boolean;
   hasStripeCustomer: boolean;
   hasSubscription: boolean;
+  itemCount: number;
+  collectionCount: number;
   // The ?checkout= value Stripe's page returns with. It only picks a message; the webhook
   // is what changes the plan.
   checkout: string | string[] | undefined;
@@ -15,6 +18,8 @@ export function BillingSection({
   isPro,
   hasStripeCustomer,
   hasSubscription,
+  itemCount,
+  collectionCount,
   checkout,
 }: BillingSectionProps) {
   const canUpgrade = !isPro && !hasSubscription;
@@ -44,6 +49,12 @@ export function BillingSection({
             <p className="text-sm text-muted-foreground">
               {getPlanDescription(isPro, hasSubscription)}
             </p>
+            {!isPro && (
+              <p className="text-sm text-muted-foreground">
+                Used: {itemCount} of {FREE_ITEM_LIMIT} items, {collectionCount} of{" "}
+                {FREE_COLLECTION_LIMIT} collections
+              </p>
+            )}
           </div>
           {!canUpgrade && hasStripeCustomer && <ManageBillingButton />}
         </div>

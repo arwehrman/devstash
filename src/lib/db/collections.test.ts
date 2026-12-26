@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Prisma is mocked, so these tests check the query shape without touching the database.
 vi.mock("@/lib/prisma", () => ({
@@ -14,11 +14,13 @@ vi.mock("@/lib/prisma", () => ({
     itemType: { findMany: vi.fn() },
     $queryRaw: vi.fn(),
     $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }));
 
 const { prisma } = await import("@/lib/prisma");
 const { ItemFieldError } = await import("@/lib/items");
+const { PlanLimitError } = await import("@/lib/plan-limits");
 const {
   createCollection,
   deleteCollection,
@@ -32,6 +34,21 @@ const {
 } = await import("./collections");
 
 describe("createCollection", () => {
+  beforeEach(() => {
+    vi.mocked(prisma.collection.count).mockResolvedValue(4);
+    vi.mocked(prisma.$transaction).mockImplementation(((run: (tx: typeof prisma) => unknown) =>
+      run(prisma)) as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([{ isPro: false }]);
+  });
+
+  it("doesn't create a collection over the Free plan's limit", async () => {
+    vi.mocked(prisma.collection.count).mockResolvedValue(5);
+    await expect(createCollection("user-1", { name: "React", description: null })).rejects.toThrow(
+      PlanLimitError
+    );
+    expect(prisma.collection.create).not.toHaveBeenCalled();
+  });
+
   it("creates the collection for the user and returns its id", async () => {
     vi.mocked(prisma.collection.create).mockResolvedValue({ id: "col-1" } as never);
     const result = await createCollection("user-1", { name: "React", description: null });

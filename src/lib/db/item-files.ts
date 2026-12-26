@@ -1,5 +1,6 @@
 import { requireUserCollections } from "@/lib/db/collections";
 import { requireSystemItemType } from "@/lib/db/item-types";
+import { createItemWithinPlan } from "@/lib/db/plan-limits";
 import { toTagLinks } from "@/lib/db/tags";
 import { prisma } from "@/lib/prisma";
 import type { UploadItemData } from "@/lib/validations/items";
@@ -19,21 +20,23 @@ export async function createFileItem(
   const type = await requireSystemItemType(data.typeName);
   await requireUserCollections(userId, data.collectionIds);
 
-  return prisma.item.create({
-    data: {
-      title: data.title,
-      description: data.description,
-      contentType: "FILE",
-      fileUrl: file.key,
-      fileName: file.name,
-      fileSize: file.size,
-      userId,
-      typeId: type.id,
-      tags: { create: toTagLinks(userId, data.tags) },
-      collections: { create: data.collectionIds.map((collectionId) => ({ collectionId })) },
-    },
-    select: { id: true },
-  });
+  return createItemWithinPlan(userId, data.typeName, (tx) =>
+    tx.item.create({
+      data: {
+        title: data.title,
+        description: data.description,
+        contentType: "FILE",
+        fileUrl: file.key,
+        fileName: file.name,
+        fileSize: file.size,
+        userId,
+        typeId: type.id,
+        tags: { create: toTagLinks(userId, data.tags) },
+        collections: { create: data.collectionIds.map((collectionId) => ({ collectionId })) },
+      },
+      select: { id: true },
+    })
+  );
 }
 
 // The R2 key of the user's file or image item. Null when the item doesn't exist,

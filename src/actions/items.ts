@@ -9,6 +9,7 @@ import {
   updateItem as updateItemQuery,
 } from "@/lib/db/items";
 import { ItemFieldError } from "@/lib/items";
+import { PlanLimitError } from "@/lib/plan-limits";
 import { deleteR2ObjectsQuietly } from "@/lib/r2";
 import { getSessionUserId } from "@/lib/session";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
@@ -39,7 +40,9 @@ export async function createItem(data: unknown): Promise<CreateItemResult> {
     const item = await createItemQuery(userId, parsed.data);
     return { success: true, data: item, error: null };
   } catch (error) {
-    if (error instanceof ItemFieldError) return actionError(error.message);
+    if (error instanceof ItemFieldError || error instanceof PlanLimitError) {
+      return actionError(error.message);
+    }
     console.error("Create item failed:", error);
     return actionError(GENERIC_ERROR);
   }

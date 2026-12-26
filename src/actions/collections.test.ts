@@ -9,6 +9,7 @@ vi.mock("@/lib/db/collections", () => ({
   updateCollection: vi.fn(),
 }));
 
+const { PlanLimitError } = await import("@/lib/plan-limits");
 const { auth } = await import("@/auth");
 const {
   createCollection: createCollectionQuery,
@@ -21,6 +22,15 @@ const { createCollection, deleteCollection, setCollectionFavorite, updateCollect
 const input = { name: " React Patterns ", description: "" };
 
 describe("createCollection", () => {
+  it("returns the plan limit's message", async () => {
+    vi.mocked(createCollectionQuery).mockRejectedValue(new PlanLimitError("Limit reached"));
+    expect(await createCollection(input)).toEqual({
+      success: false,
+      data: null,
+      error: "Limit reached",
+    });
+  });
+
   beforeEach(() => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
     vi.mocked(createCollectionQuery).mockResolvedValue({ id: "col-1" });

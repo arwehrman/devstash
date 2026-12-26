@@ -4,6 +4,7 @@ import { CreateCollectionDialog } from "@/components/collections/CreateCollectio
 import { CreateItemDialog } from "@/components/items/CreateItemDialog";
 import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { Button } from "@/components/ui/button";
+import type { PlanUsage } from "@/lib/plan-limits";
 import type { CollectionOption } from "@/types/collections";
 import type { DashboardItemType } from "@/types/items";
 import type { SearchItem } from "@/types/search";
@@ -12,6 +13,7 @@ interface TopBarProps {
   itemTypes: DashboardItemType[];
   collections: CollectionOption[];
   searchItems: SearchItem[];
+  plan: PlanUsage;
   onToggleSidebar: () => void;
   onOpenMobileSidebar: () => void;
 }
@@ -20,6 +22,7 @@ export function TopBar({
   itemTypes,
   collections,
   searchItems,
+  plan,
   onToggleSidebar,
   onOpenMobileSidebar,
 }: TopBarProps) {
@@ -45,8 +48,8 @@ export function TopBar({
       </Button>
       <GlobalSearch items={searchItems} collections={collections} />
       <div className="ml-auto flex items-center gap-2">
-        <CreateCollectionDialog />
-        <CreateItemDialog itemTypes={itemTypes} collections={collections} />
+        <CreateCollectionDialog plan={plan} />
+        <CreateItemDialog itemTypes={itemTypes} collections={collections} plan={plan} />
       </div>
     </header>
   );

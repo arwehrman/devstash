@@ -7,6 +7,7 @@ import {
   setCollectionFavorite as setCollectionFavoriteQuery,
   updateCollection as updateCollectionQuery,
 } from "@/lib/db/collections";
+import { PlanLimitError } from "@/lib/plan-limits";
 import { getSessionUserId } from "@/lib/session";
 import {
   COLLECTION_ID_SCHEMA,
@@ -34,6 +35,7 @@ export async function createCollection(data: unknown): Promise<CreateCollectionR
     const collection = await createCollectionQuery(userId, parsed.data);
     return { success: true, data: collection, error: null };
   } catch (error) {
+    if (error instanceof PlanLimitError) return actionError(error.message);
     console.error("Create collection failed:", error);
     return actionError(GENERIC_ERROR);
   }

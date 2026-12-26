@@ -5,6 +5,7 @@ import { FolderPlus } from "lucide-react";
 
 import { createCollection } from "@/actions/collections";
 import { CollectionForm } from "@/components/collections/CollectionForm";
+import { PlanLimitNotice } from "@/components/settings/PlanLimitNotice";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,11 +15,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { getCollectionLimitMessage, type PlanUsage } from "@/lib/plan-limits";
 
 // "New Collection" button and dialog. The form unmounts on close, so each opening starts empty.
-export function CreateCollectionDialog() {
+export function CreateCollectionDialog({ plan }: { plan: PlanUsage }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const limitMessage = getCollectionLimitMessage(plan.isPro, plan.collectionCount);
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
@@ -29,18 +32,24 @@ export function CreateCollectionDialog() {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New collection</DialogTitle>
-          <DialogDescription>Group related items of any type.</DialogDescription>
+          {!limitMessage && (
+            <DialogDescription>Group related items of any type.</DialogDescription>
+          )}
         </DialogHeader>
-        <CollectionForm
-          onSubmit={createCollection}
-          onSaved={() => setOpen(false)}
-          submitLabel="Create collection"
-          pendingLabel="Creating…"
-          successMessage="Collection created"
-          errorMessage="Couldn't create the collection."
-          pending={pending}
-          startTransition={startTransition}
-        />
+        {limitMessage ? (
+          <PlanLimitNotice message={limitMessage} onNavigate={() => setOpen(false)} />
+        ) : (
+          <CollectionForm
+            onSubmit={createCollection}
+            onSaved={() => setOpen(false)}
+            submitLabel="Create collection"
+            pendingLabel="Creating…"
+            successMessage="Collection created"
+            errorMessage="Couldn't create the collection."
+            pending={pending}
+            startTransition={startTransition}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

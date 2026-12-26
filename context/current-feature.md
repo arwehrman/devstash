@@ -1,12 +1,33 @@
-# Current Feature
+# Current Feature: Free Plan Limits
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Free users can have up to 50 items (files and images count) and 5 collections; Pro users have no limit
+- Free users can't upload files; images stay available on Free
+- The server enforces every limit wherever items and collections are created: `createItem`, `createCollection` and `POST /api/items/upload`. Hiding or disabling something in the UI isn't enough
+- Two requests at the same time can't go past a limit
+- An upload that isn't allowed is refused before the file is stored in R2
+- Users over a limit keep everything: they can still view, edit, favorite, pin, download and delete, but can't add more until they're under the limit or on Pro
+- At a limit, the New Item and New Collection dialogs say which limit was reached and link to `/settings` to upgrade; the File type is marked Pro and can't be chosen on Free
+- The Billing section shows Free users how much they've used, e.g. "18 of 50 items, 2 of 5 collections"
+- The sidebar's PRO badge is only on Files, and hidden for Pro users
+- Unit tests cover the limits: under, at and over each one, Pro users, and file versus image uploads
+
 ## Notes
+
+- Loaded from an inline description: "enforce free plan limits". The numbers come from the Monetization table in `project-overview.md`; the collection limit was raised from 3 to 5 during the work
+- Read `isPro` from the database, not the session, so an upgrade or a cancellation counts right away
+- The checks have to run in the same transaction as the create, with the user's row locked (as `syncSubscription` in `src/lib/billing.ts` does), or two requests at once could both pass
+- Users over the limit after canceling Pro: the overview suggests "read-only, no deletion". This plan blocks only adding, so they can still edit
+- The demo account is Free and has 5 collections, so it's at the collection limit right away. It keeps them but can't add more. Tests of creating collections need a Pro or new account
+- Stripe keys are still placeholders, so users who reach a limit can't upgrade yet
+- The sidebar currently marks Images as Pro too, which doesn't match the Monetization table
+- No migration expected
+- Out of scope: basic versus full search, a cap on image storage, custom types, AI features and export
 
 ## History
 

@@ -5,11 +5,10 @@ import { ChevronDown, Folder, Star } from "lucide-react";
 import { ItemTypeIcon } from "@/components/items/ItemTypeIcon";
 import { Badge } from "@/components/ui/badge";
 import { formatTypeName, getCollectionHref, getItemTypeHref } from "@/lib/dashboard";
+import { isProItemType } from "@/lib/plan-limits";
 import { cn } from "@/lib/utils";
 import type { DashboardCollection } from "@/types/collections";
 import type { ItemTypeWithCount } from "@/types/items";
-
-const PRO_TYPE_NAMES = new Set(["file", "image"]);
 
 // Shared by the sidebar's links: the current path marks the active link, and onNavigate
 // closes the mobile drawer.
@@ -85,15 +84,20 @@ export function FavoritesPageLink({ pathname, onNavigate }: NavProps) {
   );
 }
 
-// An item type with its icon, a Pro badge for file and image, and the user's item count.
-export function TypeLink({ type, pathname, onNavigate }: NavProps & { type: ItemTypeWithCount }) {
+interface TypeLinkProps extends NavProps {
+  type: ItemTypeWithCount;
+  isPro: boolean;
+}
+
+// An item type with its icon, a Pro badge for types the user's plan lacks, and the user's item count.
+export function TypeLink({ type, isPro, pathname, onNavigate }: TypeLinkProps) {
   const href = getItemTypeHref(type.name);
 
   return (
     <SidebarLink href={href} active={pathname === href} onNavigate={onNavigate}>
       <ItemTypeIcon icon={type.icon} color={type.color} className="size-4 shrink-0" />
       <span className="flex-1 truncate">{formatTypeName(type.name)}</span>
-      {PRO_TYPE_NAMES.has(type.name) && (
+      {!isPro && isProItemType(type.name) && (
         <Badge
           variant="outline"
           className="h-4 px-1.5 text-[0.6rem] tracking-wider text-muted-foreground uppercase"

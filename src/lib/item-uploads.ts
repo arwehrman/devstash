@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 
 import { createFileItem } from "@/lib/db/item-files";
+import { requireItemAllowed } from "@/lib/db/plan-limits";
 import { ItemFieldError } from "@/lib/items";
+import { PlanLimitError } from "@/lib/plan-limits";
 import { deleteR2ObjectsQuietly, putR2Object } from "@/lib/r2";
 import { buildFileKey, checkUpload, isFileItemType, sanitizeFileName } from "@/lib/uploads";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
@@ -9,14 +11,14 @@ import { UPLOAD_ITEM_SCHEMA } from "@/lib/validations/items";
 
 export type UploadItemResult =
   | { success: true; data: { id: string }; error: null; status: 201 }
-  | { success: false; data: null; error: string; status: 400 | 500 };
+  | { success: false; data: null; error: string; status: 400 | 403 | 500 };
 
-function fail(error: string, status: 400 | 500 = 400): UploadItemResult {
+function fail(error: string, status: 400 | 403 | 500 = 400): UploadItemResult {
   return { success: false, data: null, error, status };
 }
 
 // Creates a file or image item from the New Item dialog's form data: checks the fields
-// and the file, stores the file in R2, then creates the item. If the item can't be
+// and the file, that the user's plan allows it, stores the file in R2, then creates the item. If the item can't be
 // saved, the stored file is deleted again.
 export async function uploadFileItem(userId: string, formData: FormData): Promise<UploadItemResult> {
   const typeName = formData.get("typeName");
@@ -39,6 +41,14 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
   const check = checkUpload(typeName, { name: fileName, size: file.size, type: file.type });
   if (!check.ok) return fail(check.error);
 
+  try {
+    await requireItemAllowed(userId, typeName);
+  } catch (error) {
+    if (error instanceof PlanLimitError) return fail(error.message, 403);
+    console.error("Upload plan check failed:", error);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+
   const key = buildFileKey(userId, check.extension, randomUUID());
   try {
     // Stored with the type that matches the extension, not the one the browser reported.
@@ -54,6 +64,7 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
   } catch (error) {
     await deleteR2ObjectsQuietly([key]);
     if (error instanceof ItemFieldError) return fail(error.message);
+    if (error instanceof PlanLimitError) return fail(error.message, 403);
     console.error("Create file item failed:", error);
     return fail("Something went wrong. Please try again.", 500);
   }

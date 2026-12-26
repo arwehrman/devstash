@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // R2 and the item query are mocked, so nothing is stored.
 vi.mock("@/lib/db/item-files", () => ({ createFileItem: vi.fn() }));
+vi.mock("@/lib/db/plan-limits", () => ({ requireItemAllowed: vi.fn() }));
 vi.mock("@/lib/r2", () => ({ putR2Object: vi.fn(), deleteR2ObjectsQuietly: vi.fn() }));
 
 const { createFileItem } = await import("@/lib/db/item-files");
+const { requireItemAllowed } = await import("@/lib/db/plan-limits");
+const { PlanLimitError } = await import("@/lib/plan-limits");
 const { deleteR2ObjectsQuietly, putR2Object } = await import("@/lib/r2");
 const { ItemFieldError } = await import("@/lib/items");
 const { uploadFileItem } = await import("./item-uploads");
@@ -28,6 +31,7 @@ function uploadForm(overrides: Record<string, string | File | null> = {}, tags =
 
 describe("uploadFileItem", () => {
   beforeEach(() => {
+    vi.mocked(requireItemAllowed).mockResolvedValue(undefined);
     vi.mocked(putR2Object).mockResolvedValue(undefined);
     vi.mocked(createFileItem).mockResolvedValue({ id: "item-1" });
   });
@@ -82,6 +86,21 @@ describe("uploadFileItem", () => {
     expect(result.success).toBe(false);
     expect(result.error).toMatch(/^Unsupported file type/);
     expect(putR2Object).not.toHaveBeenCalled();
+  });
+
+  it("refuses an upload the plan doesn't allow before storing it", async () => {
+    vi.mocked(requireItemAllowed).mockRejectedValue(new PlanLimitError("Pro only"));
+    const result = await uploadFileItem("user-1", uploadForm());
+    expect(requireItemAllowed).toHaveBeenCalledWith("user-1", "image");
+    expect(result).toMatchObject({ success: false, error: "Pro only", status: 403 });
+    expect(putR2Object).not.toHaveBeenCalled();
+  });
+
+  it("deletes the stored file when the limit was reached during the upload", async () => {
+    vi.mocked(createFileItem).mockRejectedValue(new PlanLimitError("Limit reached"));
+    const result = await uploadFileItem("user-1", uploadForm());
+    expect(result).toMatchObject({ success: false, error: "Limit reached", status: 403 });
+    expect(deleteR2ObjectsQuietly).toHaveBeenCalledOnce();
   });
 
   it("returns a 500 without creating the item when R2 fails", async () => {

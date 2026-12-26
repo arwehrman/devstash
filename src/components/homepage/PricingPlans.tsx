@@ -7,6 +7,7 @@ import { FadeIn } from "@/components/homepage/FadeIn";
 import { HomeButtonLink } from "@/components/homepage/HomeLink";
 import { REGISTER_PATH } from "@/components/homepage/links";
 import { CheckList, CheckListItem, HighlightBadge } from "@/components/homepage/Section";
+import { FREE_COLLECTION_LIMIT, FREE_ITEM_LIMIT } from "@/lib/plan-limits";
 
 type BillingPeriod = "monthly" | "yearly";
 
@@ -35,7 +36,12 @@ const PLANS: Plan[] = [
   {
     name: "Free",
     prices: { monthly: FREE_PRICE, yearly: FREE_PRICE },
-    features: ["50 items", "3 collections", "Basic search", "Image uploads"],
+    features: [
+      `${FREE_ITEM_LIMIT} items`,
+      `${FREE_COLLECTION_LIMIT} collections`,
+      "Basic search",
+      "Image uploads",
+    ],
     action: "Get Started",
   },
   {

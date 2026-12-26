@@ -14,6 +14,8 @@ vi.mock("@/lib/prisma", () => ({
     itemType: { findFirst: vi.fn() },
     collection: { count: vi.fn() },
     $executeRaw: vi.fn(),
+    $queryRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }));
 
@@ -30,6 +32,7 @@ const {
   updateItem,
 } = await import("./items");
 const { ItemFieldError } = await import("@/lib/items");
+const { PlanLimitError } = await import("@/lib/plan-limits");
 
 describe("updateItem", () => {
   const data = { title: "Docs", description: null, content: null, language: null, url: null, tags: [], collectionIds: [] as string[] };
@@ -131,6 +134,16 @@ describe("createItem", () => {
     vi.mocked(prisma.itemType.findFirst).mockResolvedValue({ id: "type-1" } as never);
     vi.mocked(prisma.item.create).mockResolvedValue({ id: "item-1" } as never);
     vi.mocked(prisma.collection.count).mockResolvedValue(2);
+    vi.mocked(prisma.item.count).mockResolvedValue(0);
+    vi.mocked(prisma.$transaction).mockImplementation(((run: (tx: typeof prisma) => unknown) =>
+      run(prisma)) as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([{ isPro: false }]);
+  });
+
+  it("doesn't create an item over the Free plan's limit", async () => {
+    vi.mocked(prisma.item.count).mockResolvedValue(50);
+    await expect(createItem("user-1", data)).rejects.toThrow(PlanLimitError);
+    expect(prisma.item.create).not.toHaveBeenCalled();
   });
 
   it("looks up the system type by name", async () => {

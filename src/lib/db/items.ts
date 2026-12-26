@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { requireUserCollections } from "@/lib/db/collections";
 import { requireSystemItemType } from "@/lib/db/item-types";
+import { createItemWithinPlan } from "@/lib/db/plan-limits";
 import { toTagLinks, toTagNames } from "@/lib/db/tags";
 import {
   getEditableItemFields,
@@ -175,21 +176,23 @@ export async function createItem(userId: string, data: CreateItemData): Promise<
 
   const editable = getEditableItemFields(data.typeName);
 
-  return prisma.item.create({
-    data: {
-      title: data.title,
-      description: data.description,
-      contentType: getItemContentType(data.typeName),
-      content: editable.content ? data.content : null,
-      language: editable.language ? data.language : null,
-      url: editable.url ? data.url : null,
-      userId,
-      typeId: type.id,
-      tags: { create: toTagLinks(userId, data.tags) },
-      collections: { create: data.collectionIds.map((collectionId) => ({ collectionId })) },
-    },
-    select: { id: true },
-  });
+  return createItemWithinPlan(userId, data.typeName, (tx) =>
+    tx.item.create({
+      data: {
+        title: data.title,
+        description: data.description,
+        contentType: getItemContentType(data.typeName),
+        content: editable.content ? data.content : null,
+        language: editable.language ? data.language : null,
+        url: editable.url ? data.url : null,
+        userId,
+        typeId: type.id,
+        tags: { create: toTagLinks(userId, data.tags) },
+        collections: { create: data.collectionIds.map((collectionId) => ({ collectionId })) },
+      },
+      select: { id: true },
+    })
+  );
 }
 
 // Updates the user's item and returns the refreshed detail. Null when the item doesn't

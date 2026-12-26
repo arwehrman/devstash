@@ -11,6 +11,7 @@ import { FileUpload } from "@/components/items/FileUpload";
 import { ItemFormField } from "@/components/items/ItemFormField";
 import { ItemFormFields } from "@/components/items/ItemFormFields";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";
+import { PlanLimitNotice } from "@/components/settings/PlanLimitNotice";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,6 +33,7 @@ import {
   type ItemFormChangeHandler,
   type ItemFormValues,
 } from "@/lib/items";
+import { getItemLimitMessage, type PlanUsage } from "@/lib/plan-limits";
 import { postUpload } from "@/lib/upload-request";
 import { isFileItemType } from "@/lib/uploads";
 import type { DashboardItemType, ItemCollectionSummary } from "@/types/items";
@@ -39,12 +41,14 @@ import type { DashboardItemType, ItemCollectionSummary } from "@/types/items";
 interface CreateItemDialogProps {
   itemTypes: DashboardItemType[];
   collections: ItemCollectionSummary[];
+  plan: PlanUsage;
 }
 
 // "New Item" button and dialog. The form unmounts on close, so each opening starts empty.
-export function CreateItemDialog({ itemTypes, collections }: CreateItemDialogProps) {
+export function CreateItemDialog({ itemTypes, collections, plan }: CreateItemDialogProps) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const limitMessage = getItemLimitMessage(plan.isPro, plan.itemCount);
   const creatableTypes = CREATABLE_ITEM_TYPE_NAMES.flatMap(
     (name) => itemTypes.find((type) => type.name === name) ?? []
   );
@@ -58,15 +62,22 @@ export function CreateItemDialog({ itemTypes, collections }: CreateItemDialogPro
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>New item</DialogTitle>
-          <DialogDescription>Choose a type, then fill in the details.</DialogDescription>
+          {!limitMessage && (
+            <DialogDescription>Choose a type, then fill in the details.</DialogDescription>
+          )}
         </DialogHeader>
-        <CreateItemForm
-          types={creatableTypes}
-          collections={collections}
-          pending={pending}
-          startTransition={startTransition}
-          onCreated={() => setOpen(false)}
-        />
+        {limitMessage ? (
+          <PlanLimitNotice message={limitMessage} onNavigate={() => setOpen(false)} />
+        ) : (
+          <CreateItemForm
+            types={creatableTypes}
+            collections={collections}
+            isPro={plan.isPro}
+            pending={pending}
+            startTransition={startTransition}
+            onCreated={() => setOpen(false)}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -75,6 +86,7 @@ export function CreateItemDialog({ itemTypes, collections }: CreateItemDialogPro
 interface CreateItemFormProps {
   types: DashboardItemType[];
   collections: ItemCollectionSummary[];
+  isPro: boolean;
   pending: boolean;
   startTransition: TransitionStartFunction;
   onCreated: () => void;
@@ -83,6 +95,7 @@ interface CreateItemFormProps {
 function CreateItemForm({
   types,
   collections,
+  isPro,
   pending,
   startTransition,
   onCreated,
@@ -150,7 +163,13 @@ function CreateItemForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {error && <FormMessage variant="error">{error}</FormMessage>}
 
-      <ItemTypePicker types={types} value={typeName} onChange={handleTypeChange} disabled={pending} />
+      <ItemTypePicker
+        types={types}
+        value={typeName}
+        onChange={handleTypeChange}
+        isPro={isPro}
+        disabled={pending}
+      />
 
       <ItemFormFields
         typeName={typeName}

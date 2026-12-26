@@ -460,7 +460,7 @@ sequenceDiagram
 | ----------------------- | ----------- | ---------------------------------- |
 | **Price**               | $0          | **$8/mo** or **$72/yr** (save 25%) |
 | **Items**               | 50          | Unlimited                          |
-| **Collections**         | 3           | Unlimited                          |
+| **Collections**         | 5           | Unlimited                          |
 | **Search**              | Basic       | Full                               |
 | **Image uploads**       | ✅          | ✅                                 |
 | **File uploads**        | ❌          | ✅                                 |

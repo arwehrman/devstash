@@ -11,6 +11,7 @@ vi.mock("@/lib/db/items", () => ({
 }));
 vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 
+const { PlanLimitError } = await import("@/lib/plan-limits");
 const { auth } = await import("@/auth");
 const {
   createItem: createItemQuery,
@@ -180,6 +181,12 @@ describe("createItem", () => {
   beforeEach(() => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
     vi.mocked(createItemQuery).mockResolvedValue({ id: "item-1" });
+  });
+
+  it("returns the plan limit's message", async () => {
+    vi.mocked(createItemQuery).mockRejectedValue(new PlanLimitError("Limit reached"));
+    const result = await createItem({ ...input, typeName: "note" });
+    expect(result).toEqual({ success: false, data: null, error: "Limit reached" });
   });
 
   it("requires a signed-in user", async () => {

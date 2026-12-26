@@ -51,6 +51,7 @@ export function DashboardShell({ sidebar, children }: DashboardShellProps) {
               itemTypes={sidebar.itemTypes}
               collections={sidebar.collectionOptions}
               searchItems={sidebar.searchItems}
+              plan={sidebar.plan}
               onToggleSidebar={() => setCollapsed((prev) => !prev)}
               onOpenMobileSidebar={() => setMobileOpen(true)}
             />
