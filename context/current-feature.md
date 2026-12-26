@@ -1,20 +1,12 @@
-# Current Feature: Small Shared Helpers
+# Current Feature
 
 ## Status
 
-In Progress
+Completed
 
 ## Goals
 
-- `NewPasswordFields` for the reset password form and the change password dialog
-- `useCopyToClipboard` hook for `CopyButton` and the item drawer's Copy button
-- `formatCount` for the "1 item" / "2 items" wording
-- `postJson` for the register form and the resend verification button
-
 ## Notes
-
-- Findings 3, 6, 7 and 8 from running the `refactor-scanner` agent on `src/components`
-- No behavior changes
 
 ## History
 
@@ -81,3 +73,4 @@ In Progress
 - 2026-12-26: Pro test user completed. `npm run db:pro-user` (`scripts/create-pro-user.ts`) creates `pro@devstash.io`, a verified email/password account with `isPro` set directly, so Pro features can be tried without Stripe. Running it again resets the password and Pro status and keeps the user's items and collections. It isn't part of the seed, because the seed recreates the demo account, which stays on Free. `npm run db:cleanup-users` now keeps both accounts, and the README lists the new command. No migration needed and no new unit tests (no actions or utilities changed; 435 total). Verified on the development database: running the script twice, a cleanup dry run, and in the browser signing in, the Pro plan on `/settings`, the File type unlocked in the New Item dialog and no console errors. Not done yet: keeping existing content on a re-run was only tried with an empty account; a file upload and going past the Free limits weren't checked with this user; and it has no Stripe customer, so there's no "Manage billing" button, and checkout, the portal and webhooks still need Stripe test keys.
 - 2026-12-26: Shared action error messages completed. Refactor from the first run of the new `refactor-scanner` agent (`.claude/agents/refactor-scanner.md`, read-only), which takes a folder (`actions`, `components`, `lib`, `api`, `hooks`, `app`, a subfolder or `all`) and reports duplicate code worth extracting, with a checklist per folder type. `GENERIC_ERROR` and `SIGNED_OUT_ERROR` are now exported from `src/lib/action-result.ts` and replace 17 copies in the actions, the register and upload routes, `item-uploads.ts` and `ResendVerificationButton`; the text is unchanged. `updateItem` in `src/actions/items.ts` now checks the item id with `ITEM_ID_SCHEMA` like the other item actions, so it trims the id and rejects blank ids and ids over 100 characters. No migration needed. Expanded the invalid id test (435 total). Not done yet: nothing was checked in the browser, and the agent has only been run on `actions`.
 - 2026-12-26: Shared form errors and delete dialog completed. Refactor from findings 1 and 2 of the `refactor-scanner` agent's run on `src/components`. A new `useActionError` hook (`src/hooks/use-action-error.ts`) wraps `settleAction` and shows a failure inline and as a toast; it replaces five copies in the New Item, item edit and collection forms and the two delete dialogs. `DeleteItemDialog` and `DeleteCollectionDialog` are now thin wrappers around a new `ConfirmDeleteDialog` in `src/components/shared/`, a new folder for components that don't belong to one feature. This also fixed long item names without spaces overflowing the delete dialog (`wrap-anywhere` instead of `break-words`). `DeleteAccountDialog` stays separate because it uses `useActionState`. No migration needed and no new unit tests (no actions or utilities changed; 435 total). Verified in the browser with the Pro test user (test data deleted afterwards): creating, editing and deleting an item and a collection, each failing offline first and then working on retry, Escape closing only the delete dialog and not the drawer, old errors gone when the collection dialog is reopened, deleting a collection from its page and its card, a 152-character name wrapping, and no unexpected console errors. Not done yet: an expired session and a file upload weren't checked in the browser; and the scan's smaller findings (new password fields, copy to clipboard, item count wording, JSON POST helper) are still open.
+- 2026-12-26: Small shared helpers completed. Refactor from findings 3, 6, 7 and 8 of the `refactor-scanner` agent's run on `src/components`, no behavior changes. `NewPasswordFields` (`src/components/auth/`) holds the new password and confirm fields of the reset password form and the change password dialog. `useCopyToClipboard` (`src/hooks/use-copy-to-clipboard.ts`) has the copy and 2-second "Copied" state used by `CopyButton` and the item drawer. `formatCount` in `src/lib/dashboard.ts` replaces five copies of the "1 item" / "2 items" wording. `postJson` (`src/lib/post-json.ts`) replaces the same request code in the register form and the resend verification button. No migration needed. Tests cover `formatCount` and `postJson` (440 total). Verified in the browser with a throwaway account (deleted afterwards): registering, the offline and existing email messages, changing and resetting the password, mismatched passwords in the settings dialog, counts of 0, 1 and 2 items on cards, page headers and in search, copying from a card and the drawer, and no unexpected console errors. Not done yet: the resend verification button wasn't checked in the browser, since email verification is off locally; and the scan's optional findings (input limits typed in both forms and schemas, Pro prices in two places, a shared Pro badge, auth page paths) are still open.
