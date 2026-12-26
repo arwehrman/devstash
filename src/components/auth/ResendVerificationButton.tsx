@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Button } from "@/components/ui/button";
+import { GENERIC_ERROR } from "@/lib/action-result";
 import type { ActionResult } from "@/types/actions";
 
 interface ResendVerificationButtonProps {
@@ -39,7 +40,7 @@ export function ResendVerificationButton({ email }: ResendVerificationButtonProp
     <div className="flex flex-col gap-2">
       {result && (
         <FormMessage variant={result.success ? "success" : "error"}>
-          {result.success ? SENT_MESSAGE : (result.error ?? "Something went wrong. Please try again.")}
+          {result.success ? SENT_MESSAGE : (result.error ?? GENERIC_ERROR)}
         </FormMessage>
       )}
       <Button type="button" variant="outline" disabled={pending} onClick={handleClick} className="w-full">

@@ -1,12 +1,19 @@
-# Current Feature
+# Current Feature: Shared Action Error Messages
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Export the generic and signed-out error messages once from `src/lib/action-result.ts` and use them everywhere they're repeated
+- Check the item id in `updateItem` with `ITEM_ID_SCHEMA`, like the other item actions
+
 ## Notes
+
+- Found by the `refactor-scanner` agent on `src/actions`
+- The message text doesn't change
+- `updateItem` now trims the id and rejects blank ids and ids over 100 characters
 
 ## History
 

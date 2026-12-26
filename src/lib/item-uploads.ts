@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { GENERIC_ERROR } from "@/lib/action-result";
 import { createFileItem } from "@/lib/db/item-files";
 import { requireItemAllowed } from "@/lib/db/plan-limits";
 import { ItemFieldError } from "@/lib/items";
@@ -46,7 +47,7 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
   } catch (error) {
     if (error instanceof PlanLimitError) return fail(error.message, 403);
     console.error("Upload plan check failed:", error);
-    return fail("Something went wrong. Please try again.", 500);
+    return fail(GENERIC_ERROR, 500);
   }
 
   const key = buildFileKey(userId, check.extension, randomUUID());
@@ -66,6 +67,6 @@ export async function uploadFileItem(userId: string, formData: FormData): Promis
     if (error instanceof ItemFieldError) return fail(error.message);
     if (error instanceof PlanLimitError) return fail(error.message, 403);
     console.error("Create file item failed:", error);
-    return fail("Something went wrong. Please try again.", 500);
+    return fail(GENERIC_ERROR, 500);
   }
 }

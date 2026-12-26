@@ -44,9 +44,11 @@ describe("updateItem", () => {
     expect(updateItemQuery).not.toHaveBeenCalled();
   });
 
-  it("rejects a missing item id", async () => {
-    const result = await updateItem("", input);
-    expect(result.success).toBe(false);
+  it("rejects an invalid item id", async () => {
+    for (const id of ["", "   ", "a".repeat(101), 42]) {
+      const result = await updateItem(id, input);
+      expect(result).toEqual({ success: false, data: null, error: "This item no longer exists." });
+    }
     expect(updateItemQuery).not.toHaveBeenCalled();
   });
 

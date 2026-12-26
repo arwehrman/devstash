@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
+import { GENERIC_ERROR } from "@/lib/action-result";
 import { sendVerificationEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
@@ -90,6 +91,6 @@ export async function POST(request: Request) {
       return errorResponse(EMAIL_TAKEN, 409);
     }
     console.error("Registration failed:", error);
-    return errorResponse("Something went wrong. Please try again.", 500);
+    return errorResponse(GENERIC_ERROR, 500);
   }
 }

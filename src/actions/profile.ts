@@ -1,7 +1,7 @@
 "use server";
 
 import { signOut } from "@/auth";
-import { actionError } from "@/lib/action-result";
+import { actionError, GENERIC_ERROR, SIGNED_OUT_ERROR } from "@/lib/action-result";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { cancelBilling } from "@/lib/billing";
 import { getUserFileKeys } from "@/lib/db/item-files";
@@ -15,8 +15,6 @@ import { getFirstIssueMessage } from "@/lib/validations/errors";
 import { PASSWORD_RESET_PREFIX } from "@/lib/verification-tokens";
 import type { ActionResult } from "@/types/actions";
 
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
 const CANCEL_SUBSCRIPTION_ERROR =
   "Couldn't cancel your subscription, so your account wasn't deleted. Please try again.";
 

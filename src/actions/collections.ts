@@ -1,6 +1,6 @@
 "use server";
 
-import { actionError } from "@/lib/action-result";
+import { actionError, GENERIC_ERROR, SIGNED_OUT_ERROR } from "@/lib/action-result";
 import {
   createCollection as createCollectionQuery,
   deleteCollection as deleteCollectionQuery,
@@ -18,8 +18,6 @@ import { getFirstIssueMessage } from "@/lib/validations/errors";
 import { IS_FAVORITE_SCHEMA } from "@/lib/validations/favorites";
 import type { ActionResult } from "@/types/actions";
 
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
 const NOT_FOUND_ERROR = "This collection no longer exists.";
 
 export type CreateCollectionResult = ActionResult<{ id: string }>;

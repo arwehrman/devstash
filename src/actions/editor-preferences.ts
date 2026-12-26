@@ -1,15 +1,12 @@
 "use server";
 
-import { actionError } from "@/lib/action-result";
+import { actionError, GENERIC_ERROR, SIGNED_OUT_ERROR } from "@/lib/action-result";
 import { updateEditorPreferences as updateEditorPreferencesQuery } from "@/lib/db/users";
 import type { EditorPreferences } from "@/lib/editor-preferences";
 import { getSessionUserId } from "@/lib/session";
 import { UPDATE_EDITOR_PREFERENCES_SCHEMA } from "@/lib/validations/editor-preferences";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
 import type { ActionResult } from "@/types/actions";
-
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
 
 // Takes only the settings that changed and returns all of them as saved.
 export async function updateEditorPreferences(

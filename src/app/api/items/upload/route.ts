@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { SIGNED_OUT_ERROR } from "@/lib/action-result";
 import { uploadFileItem } from "@/lib/item-uploads";
 import { UPLOAD_RULES } from "@/lib/uploads";
 import { getSessionUserId } from "@/lib/session";
@@ -15,7 +16,7 @@ function errorResponse(error: string, status: number) {
 // tags and collectionIds (both repeated) and file.
 export async function POST(request: NextRequest) {
   const userId = await getSessionUserId();
-  if (!userId) return errorResponse("Your session has ended. Please sign in again.", 401);
+  if (!userId) return errorResponse(SIGNED_OUT_ERROR, 401);
 
   // Reject oversized uploads before reading the body. formData() buffers the whole body,
   // so a request without a size (e.g. chunked) is refused rather than read unchecked.

@@ -1,6 +1,6 @@
 "use server";
 
-import { actionError } from "@/lib/action-result";
+import { actionError, GENERIC_ERROR, SIGNED_OUT_ERROR } from "@/lib/action-result";
 import {
   createItem as createItemQuery,
   deleteItem as deleteItemQuery,
@@ -23,8 +23,6 @@ import {
 import type { ActionResult } from "@/types/actions";
 import type { ItemDetail } from "@/types/items";
 
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
 const NOT_FOUND_ERROR = "This item no longer exists.";
 
 export type CreateItemResult = ActionResult<{ id: string }>;
@@ -54,14 +52,15 @@ export async function updateItem(itemId: unknown, data: unknown): Promise<Update
   const userId = await getSessionUserId();
   if (!userId) return actionError(SIGNED_OUT_ERROR);
 
-  if (typeof itemId !== "string" || !itemId) return actionError(NOT_FOUND_ERROR);
+  const parsedId = ITEM_ID_SCHEMA.safeParse(itemId);
+  if (!parsedId.success) return actionError(NOT_FOUND_ERROR);
 
   const parsed = UPDATE_ITEM_SCHEMA.safeParse(data);
   if (!parsed.success) return actionError(getFirstIssueMessage(parsed.error));
 
   try {
     // Scoped to the user, so someone else's item comes back as null.
-    const item = await updateItemQuery(userId, itemId, parsed.data);
+    const item = await updateItemQuery(userId, parsedId.data, parsed.data);
     if (!item) return actionError(NOT_FOUND_ERROR);
     return { success: true, data: item, error: null };
   } catch (error) {

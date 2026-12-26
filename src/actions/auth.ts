@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { signIn, signOut } from "@/auth";
 import { EMAIL_NOT_VERIFIED_CODE, RATE_LIMITED_CODE } from "@/auth.config";
-import { actionError } from "@/lib/action-result";
+import { actionError, GENERIC_ERROR } from "@/lib/action-result";
 import { getSafeCallbackUrl, SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/password";
@@ -44,7 +44,7 @@ function getCredentialsErrorMessage(error: AuthError): string {
     if (error.code === RATE_LIMITED_CODE) return "Too many attempts. Please try again later.";
     return "Invalid email or password";
   }
-  return "Something went wrong. Please try again.";
+  return GENERIC_ERROR;
 }
 
 // Returns an error message when the caller's IP (plus `suffix`, e.g. an email) is over the limit.
@@ -146,7 +146,7 @@ export async function resetPassword(
     result = await resetPasswordWithToken(parsed.data.token, await hashPassword(parsed.data.password));
   } catch (error) {
     console.error("Password reset failed:", error);
-    return actionError("Something went wrong. Please try again.");
+    return actionError(GENERIC_ERROR);
   }
 
   if (result !== "reset") {

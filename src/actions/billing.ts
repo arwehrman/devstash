@@ -1,14 +1,11 @@
 "use server";
 
-import { actionError } from "@/lib/action-result";
+import { actionError, GENERIC_ERROR, SIGNED_OUT_ERROR } from "@/lib/action-result";
 import { BillingError, createCheckoutUrl, createPortalUrl } from "@/lib/billing";
 import { getSessionUserId } from "@/lib/session";
 import { BILLING_INTERVAL_SCHEMA } from "@/lib/validations/billing";
 import { getFirstIssueMessage } from "@/lib/validations/errors";
 import type { ActionResult } from "@/types/actions";
-
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
 
 // Both return the Stripe URL to send the browser to.
 

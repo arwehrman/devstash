@@ -2,6 +2,10 @@ import { unstable_rethrow } from "next/navigation";
 
 import type { ActionResult } from "@/types/actions";
 
+// Messages shared by server actions, API routes and forms.
+export const GENERIC_ERROR = "Something went wrong. Please try again.";
+export const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
+
 // A failed action result with no data.
 export function actionError<T = null>(error: string): ActionResult<T> {
   return { success: false, data: null, error };
