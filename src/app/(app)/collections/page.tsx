@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { CollectionCard } from "@/components/dashboard/CollectionCard";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Pagination } from "@/components/dashboard/Pagination";
-import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { formatCount } from "@/lib/dashboard";
 import { getCollectionsPage } from "@/lib/db/collections";
-import { getCurrentUser } from "@/lib/db/users";
 import { parsePageParam } from "@/lib/pagination";
+import { requireUser } from "@/lib/require-user";
 
 export const metadata: Metadata = { title: "Collections · Devstash" };
 
 export default async function CollectionsPage({ searchParams }: PageProps<"/collections">) {
-  // Pages render alongside their layout, so the page checks the user too.
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  // The layout doesn't run again on every navigation, so the page checks the user too.
+  const user = await requireUser();
 
   const {
     entries: collections,

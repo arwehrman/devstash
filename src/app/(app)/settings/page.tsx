@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { BillingSection } from "@/components/settings/BillingSection";
 import { ChangePasswordDialog } from "@/components/settings/ChangePasswordDialog";
 import { DeleteAccountDialog } from "@/components/settings/DeleteAccountDialog";
 import { EditorPreferencesForm } from "@/components/settings/EditorPreferencesForm";
-import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getUsageCounts } from "@/lib/db/plan-limits";
-import { getCurrentUser } from "@/lib/db/users";
+import { requireUser } from "@/lib/require-user";
 
 export const metadata: Metadata = { title: "Settings · Devstash" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
-  // Pages render alongside their layout, so the page checks the user too.
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  // The layout doesn't run again on every navigation, so the page checks the user too.
+  const user = await requireUser();
   const [{ checkout }, usage] = await Promise.all([searchParams, getUsageCounts(user.id)]);
 
   return (

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Pagination } from "@/components/dashboard/Pagination";
 import { ItemGroups } from "@/components/items/ItemGroups";
-import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import {
   formatCount,
   formatTypeName,
@@ -13,8 +12,8 @@ import {
 } from "@/lib/dashboard";
 import { getSystemItemTypeByName } from "@/lib/db/item-types";
 import { getItemsByType } from "@/lib/db/items";
-import { getCurrentUser } from "@/lib/db/users";
 import { parsePageParam } from "@/lib/pagination";
+import { requireUser } from "@/lib/require-user";
 
 export async function generateMetadata({
   params,
@@ -27,9 +26,8 @@ export default async function ItemsByTypePage({
   params,
   searchParams,
 }: PageProps<"/items/[type]">) {
-  // Pages render alongside their layout, so the page checks the user too.
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  // The layout doesn't run again on every navigation, so the page checks the user too.
+  const user = await requireUser();
 
   // URLs use the plural type name, e.g. /items/snippets.
   const typeName = getTypeNameFromSlug((await params).type);

@@ -1,12 +1,20 @@
-# Current Feature
+# Current Feature: Shared Signed-in Layout
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- One layout for all signed-in pages in a `src/app/(app)/` route group, replacing six identical ones (URLs don't change)
+- `requireUser()` for the "load the user or redirect to sign-in" lines in the layout and pages
+
 ## Notes
+
+- Findings 1 and 5 from running the `refactor-scanner` agent on `src/app`
+- The sidebar and top bar now stay in place between sections, so a collapsed sidebar stays collapsed
+- The item drawer and the mobile sidebar close when the page changes, since they're no longer rebuilt (`usePathnameChange`)
+- Each page still checks the user itself
 
 ## History
 

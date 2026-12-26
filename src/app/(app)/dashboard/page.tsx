@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Clock, Folder, FolderHeart, Layers, Pin, Star } from "lucide-react";
 
@@ -7,18 +6,16 @@ import { CollectionCard } from "@/components/dashboard/CollectionCard";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ItemCard } from "@/components/dashboard/ItemCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
-import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getCollectionStats, getRecentCollections } from "@/lib/db/collections";
 import { getItemStats, getPinnedItems, getRecentItems } from "@/lib/db/items";
-import { getCurrentUser } from "@/lib/db/users";
 import { DASHBOARD_COLLECTIONS_LIMIT, DASHBOARD_RECENT_ITEMS_LIMIT } from "@/lib/pagination";
+import { requireUser } from "@/lib/require-user";
 
 export default async function DashboardPage() {
   await connection();
 
-  // Pages render alongside their layout, so the page checks the user too.
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  // The layout doesn't run again on every navigation, so the page checks the user too.
+  const user = await requireUser();
 
   const [recentCollections, collectionStats, pinnedItems, recentItems, itemStats] =
     await Promise.all([

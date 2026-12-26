@@ -7,6 +7,7 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { EditorPreferencesProvider } from "@/components/editor/EditorPreferencesContext";
 import { ItemDrawerProvider } from "@/components/items/ItemDrawerProvider";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { usePathnameChange } from "@/hooks/use-pathname-change";
 import { cn } from "@/lib/utils";
 
 interface DashboardShellProps {
@@ -17,6 +18,8 @@ interface DashboardShellProps {
 export function DashboardShell({ sidebar, children }: DashboardShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  usePathnameChange(() => setMobileOpen(false));
 
   return (
     <EditorPreferencesProvider initialPreferences={sidebar.editorPreferences}>

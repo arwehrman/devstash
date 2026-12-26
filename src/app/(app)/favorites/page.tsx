@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FavoriteCollections } from "@/components/favorites/FavoriteCollections";
 import { FavoriteItems } from "@/components/favorites/FavoriteItems";
-import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { getFavoriteCollections } from "@/lib/db/collections";
 import { getFavoriteItems } from "@/lib/db/items";
-import { getCurrentUser } from "@/lib/db/users";
+import { requireUser } from "@/lib/require-user";
 
 export const metadata: Metadata = { title: "Favorites · Devstash" };
 
 export default async function FavoritesPage() {
-  // Pages render alongside their layout, so the page checks the user too.
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  // The layout doesn't run again on every navigation, so the page checks the user too.
+  const user = await requireUser();
 
   const [items, collections] = await Promise.all([
     getFavoriteItems(user.id),

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 import { ItemDrawer } from "@/components/items/ItemDrawer";
+import { usePathnameChange } from "@/hooks/use-pathname-change";
 import { parseItemDetail, type ItemDetailJson } from "@/lib/items";
 import type { ActionResult } from "@/types/actions";
 import type { ItemCollectionSummary, ItemDetail, ItemDrawerStatus, ItemPreview } from "@/types/items";
@@ -37,6 +38,8 @@ export function ItemDrawerProvider({ collections, children }: ItemDrawerProvider
   const [editing, setEditing] = useState(false);
   const requestRef = useRef<AbortController | null>(null);
   const openItemIdRef = useRef<string | null>(null);
+
+  usePathnameChange(() => setOpen(false));
 
   const openItem = useCallback(async (item: ItemPreview) => {
     // A newer click wins over a request still in flight.

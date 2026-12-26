@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { UsageStats } from "@/components/profile/UsageStats";
 import { UserAvatar } from "@/components/user/UserAvatar";
-import { SIGN_IN_PATH } from "@/lib/auth-redirect";
 import { formatLongDate } from "@/lib/dashboard";
 import { getCollectionStats } from "@/lib/db/collections";
 import { getSystemItemTypes } from "@/lib/db/item-types";
 import { getItemStats } from "@/lib/db/items";
-import { getCurrentUser } from "@/lib/db/users";
+import { requireUser } from "@/lib/require-user";
 
 export const metadata: Metadata = { title: "Profile · Devstash" };
 
 export default async function ProfilePage() {
-  // Pages render alongside their layout, so the page checks the user too.
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  // The layout doesn't run again on every navigation, so the page checks the user too.
+  const user = await requireUser();
 
   const [itemStats, collectionStats, itemTypes] = await Promise.all([
     getItemStats(user.id),

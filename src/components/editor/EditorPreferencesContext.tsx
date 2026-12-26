@@ -6,7 +6,7 @@ import type { EditorPreferences } from "@/lib/editor-preferences";
 
 interface EditorPreferencesContextValue {
   preferences: EditorPreferences;
-  // Only changes this page's state; the settings form saves to the database.
+  // Only changes the state in this tab; the settings form saves to the database.
   setPreferences: (preferences: EditorPreferences) => void;
 }
 
