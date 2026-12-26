@@ -1,12 +1,19 @@
-# Current Feature
+# Current Feature: Pro test user
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- `npm run db:pro-user` creates `pro@devstash.io` with Pro access, without Stripe
+- Re-running it resets the password and Pro status and keeps the user's content
+- `npm run db:cleanup-users` keeps the Pro test user
+
 ## Notes
+
+- Development database only. Checkout, the billing portal and webhooks still need Stripe test keys
+- Not part of the seed, because the seed recreates the demo account
 
 ## History
 

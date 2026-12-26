@@ -61,7 +61,8 @@ You need Node.js 22 and a PostgreSQL database on [Neon](https://neon.tech).
 | `npm run test:run` | Run the unit tests once |
 | `npm run db:seed` | Seed the database (recreates the demo account) |
 | `npm run db:test` | Check the database connection and seeded data |
-| `npm run db:cleanup-users` | List non-demo users; add `-- --confirm` to delete them |
+| `npm run db:pro-user` | Create or reset a Pro test account (no Stripe needed) |
+| `npm run db:cleanup-users` | List users other than the two test accounts; add `-- --confirm` to delete them |
 
 ## Deployment
 

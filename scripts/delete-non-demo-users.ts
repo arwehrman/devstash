@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { prisma } from "../src/lib/prisma";
 
-// Deletes every user except the demo user, along with all their content.
+// Deletes every user except the demo and Pro test users, along with all their content.
 // Items, collections, tags, custom item types, accounts and sessions are removed by
 // the schema's cascade deletes. Verification tokens aren't linked to users, so they're
 // deleted by email. System item types (no owner) are left alone.
@@ -11,6 +11,8 @@ import { prisma } from "../src/lib/prisma";
 //   npm run db:cleanup-users -- --confirm (deletes)
 
 const DEMO_EMAIL = "demo@devstash.io";
+// The Pro test user comes from scripts/create-pro-user.ts and may not exist.
+const KEPT_EMAILS = [DEMO_EMAIL, "pro@devstash.io"];
 const confirmed = process.argv.includes("--confirm");
 
 function databaseHost(): string {
@@ -32,16 +34,17 @@ async function main() {
     return;
   }
 
+  const userWhere = { email: { notIn: KEPT_EMAILS } };
   const users = await prisma.user.findMany({
-    where: { id: { not: demo.id } },
+    where: userWhere,
     select: { email: true, _count: { select: { items: true, collections: true } } },
     orderBy: { createdAt: "asc" },
   });
-  const tokenWhere = { identifier: { not: DEMO_EMAIL } };
+  const tokenWhere = { identifier: { notIn: KEPT_EMAILS } };
   const tokenCount = await prisma.verificationToken.count({ where: tokenWhere });
 
   if (users.length === 0 && tokenCount === 0) {
-    console.log(`Nothing to delete. Only ${DEMO_EMAIL} exists.`);
+    console.log(`Nothing to delete. No users other than ${KEPT_EMAILS.join(" and ")}.`);
     return;
   }
 
@@ -57,7 +60,7 @@ async function main() {
   }
 
   const [deletedUsers, deletedTokens] = await prisma.$transaction([
-    prisma.user.deleteMany({ where: { id: { not: demo.id } } }),
+    prisma.user.deleteMany({ where: userWhere }),
     prisma.verificationToken.deleteMany({ where: tokenWhere }),
   ]);
   console.log(`\n✅ Deleted ${deletedUsers.count} users and ${deletedTokens.count} verification tokens.`);
