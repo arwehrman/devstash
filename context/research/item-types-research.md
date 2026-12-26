@@ -18,5 +18,6 @@ Summaries: text vs file vs URL classification, shared properties, display differ
 
 - @context/project-overview.md
 - @prisma/schema.prisma
-- @src/lib/constants.tsx
+- @src/lib/item-type-icons.ts
+- @src/lib/items.ts
 - @prisma/seed.ts

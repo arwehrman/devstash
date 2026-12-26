@@ -21,6 +21,7 @@ Design a unified CRUD system for all 7 item types:
 ## Sources
 
 - @context/project-overview.md
-- @docs/content-types.md
+- @docs/item-types.md
 - @prisma/schema.prisma
-- @src/lib/constants.tsx
+- @src/lib/item-type-icons.ts
+- @src/lib/items.ts
