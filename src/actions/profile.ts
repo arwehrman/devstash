@@ -3,6 +3,7 @@
 import { signOut } from "@/auth";
 import { actionError } from "@/lib/action-result";
 import { SIGN_IN_PATH } from "@/lib/auth-redirect";
+import { cancelBilling } from "@/lib/billing";
 import { getUserFileKeys } from "@/lib/db/item-files";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,8 @@ import type { ActionResult } from "@/types/actions";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 const SIGNED_OUT_ERROR = "Your session has ended. Please sign in again.";
+const CANCEL_SUBSCRIPTION_ERROR =
+  "Couldn't cancel your subscription, so your account wasn't deleted. Please try again.";
 
 export type ChangePasswordResult = ActionResult;
 
@@ -71,8 +74,23 @@ export async function deleteAccount(): Promise<DeleteAccountResult> {
   if (!userId) return actionError(SIGNED_OUT_ERROR);
 
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, stripeCustomerId: true },
+    });
     if (!user) return actionError(SIGNED_OUT_ERROR);
+
+    // Before the delete, and it stops the delete when it fails: once the account is gone,
+    // nothing would link it to a subscription that's still being charged.
+    if (user.stripeCustomerId) {
+      try {
+        await cancelBilling(user.stripeCustomerId);
+      } catch (error) {
+        console.error("Cancel subscription failed:", error);
+        return actionError(CANCEL_SUBSCRIPTION_ERROR);
+      }
+    }
+
     const fileKeys = await getUserFileKeys(userId);
 
     await prisma.$transaction([

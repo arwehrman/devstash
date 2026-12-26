@@ -16,15 +16,21 @@ describe("getCurrentUser", () => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
   });
 
-  it("returns default editor preferences when none are stored, and never the password hash", async () => {
+  it("returns default editor preferences when none are stored, and never the password hash or Stripe ids", async () => {
     vi.mocked(prisma.user.findUnique).mockResolvedValue({
       id: "user-1",
       password: "hash",
+      isPro: true,
+      stripeCustomerId: "cus_1",
+      stripeSubscriptionId: null,
       editorPreferences: null,
     } as never);
     expect(await getCurrentUser()).toEqual({
       id: "user-1",
       hasPassword: true,
+      isPro: true,
+      hasStripeCustomer: true,
+      hasSubscription: false,
       editorPreferences: DEFAULT_EDITOR_PREFERENCES,
     });
   });

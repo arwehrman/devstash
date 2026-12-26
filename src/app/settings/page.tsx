@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BillingSection } from "@/components/settings/BillingSection";
 import { ChangePasswordDialog } from "@/components/settings/ChangePasswordDialog";
 import { DeleteAccountDialog } from "@/components/settings/DeleteAccountDialog";
 import { EditorPreferencesForm } from "@/components/settings/EditorPreferencesForm";
@@ -9,17 +10,25 @@ import { getCurrentUser } from "@/lib/db/users";
 
 export const metadata: Metadata = { title: "Settings · Devstash" };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   // Pages render alongside their layout, so the page checks the user too.
   const user = await getCurrentUser();
   if (!user) redirect(SIGN_IN_PATH);
+  const { checkout } = await searchParams;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header>
         <h1 className="text-3xl font-semibold">Settings</h1>
-        <p className="mt-1 text-muted-foreground">Manage your editor and account</p>
+        <p className="mt-1 text-muted-foreground">Manage your plan, editor and account</p>
       </header>
+
+      <BillingSection
+        isPro={user.isPro}
+        hasStripeCustomer={user.hasStripeCustomer}
+        hasSubscription={user.hasSubscription}
+        checkout={checkout}
+      />
 
       <section className="flex flex-col gap-4">
         <div>

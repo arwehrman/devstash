@@ -22,16 +22,22 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       image: true,
       createdAt: true,
       password: true,
+      isPro: true,
+      stripeCustomerId: true,
+      stripeSubscriptionId: true,
       editorPreferences: true,
     },
   });
   if (!user) return null;
 
-  // The password hash never leaves this function; callers only need to know whether one exists.
-  const { password, editorPreferences, ...rest } = user;
+  // The password hash and Stripe ids never leave this function; callers only need to know
+  // whether they exist.
+  const { password, stripeCustomerId, stripeSubscriptionId, editorPreferences, ...rest } = user;
   return {
     ...rest,
     hasPassword: password !== null,
+    hasStripeCustomer: stripeCustomerId !== null,
+    hasSubscription: stripeSubscriptionId !== null,
     editorPreferences: parseEditorPreferences(editorPreferences),
   };
 });

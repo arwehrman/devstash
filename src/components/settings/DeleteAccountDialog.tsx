@@ -53,7 +53,7 @@ export function DeleteAccountDialog() {
           <AlertDialogTitle>Delete your account?</AlertDialogTitle>
           <AlertDialogDescription>
             This permanently deletes your account and all of your items, collections and tags.
-            This can&apos;t be undone.
+            If you have a Pro subscription, it&apos;s canceled right away. This can&apos;t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <DeleteAccountForm />

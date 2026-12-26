@@ -12,6 +12,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/lib/password", () => ({ hashPassword: vi.fn(), verifyPassword: vi.fn() }));
 vi.mock("@/lib/db/item-files", () => ({ getUserFileKeys: vi.fn() }));
+vi.mock("@/lib/billing", () => ({ cancelBilling: vi.fn() }));
 vi.mock("@/lib/r2", () => ({ deleteR2ObjectsQuietly: vi.fn() }));
 // Only the Redis check is mocked; the message helper is the real one.
 vi.mock("@/lib/rate-limit", async (importOriginal) => ({
@@ -23,6 +24,7 @@ const { auth, signOut } = await import("@/auth");
 const { prisma } = await import("@/lib/prisma");
 const { hashPassword, verifyPassword } = await import("@/lib/password");
 const { getUserFileKeys } = await import("@/lib/db/item-files");
+const { cancelBilling } = await import("@/lib/billing");
 const { deleteR2ObjectsQuietly } = await import("@/lib/r2");
 const { checkRateLimit } = await import("@/lib/rate-limit");
 const { changePassword, deleteAccount } = await import("./profile");
@@ -132,7 +134,10 @@ describe("changePassword", () => {
 describe("deleteAccount", () => {
   beforeEach(() => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" }, expires: "" } as never);
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({ email: "a@b.co" } as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({
+      email: "a@b.co",
+      stripeCustomerId: null,
+    } as never);
     vi.mocked(getUserFileKeys).mockResolvedValue(["users/user-1/a.png"]);
     vi.mocked(prisma.$transaction).mockResolvedValue([] as never);
   });
@@ -152,6 +157,38 @@ describe("deleteAccount", () => {
       vi.mocked(deleteR2ObjectsQuietly).mock.invocationCallOrder[0]!
     );
     expect(signOut).toHaveBeenCalledWith({ redirectTo: "/sign-in?deleted=1" });
+  });
+
+  it("doesn't contact Stripe for a user who never started a checkout", async () => {
+    await deleteAccount();
+    expect(cancelBilling).not.toHaveBeenCalled();
+  });
+
+  it("cancels the subscription before deleting the account", async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({
+      email: "a@b.co",
+      stripeCustomerId: "cus_1",
+    } as never);
+    await deleteAccount();
+    expect(cancelBilling).toHaveBeenCalledWith("cus_1");
+    expect(vi.mocked(cancelBilling).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(prisma.$transaction).mock.invocationCallOrder[0]!
+    );
+  });
+
+  it("keeps the account when the subscription can't be canceled", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({
+      email: "a@b.co",
+      stripeCustomerId: "cus_1",
+    } as never);
+    vi.mocked(cancelBilling).mockRejectedValue(new Error("stripe down"));
+    const result = await deleteAccount();
+    expect(result.error).toBe(
+      "Couldn't cancel your subscription, so your account wasn't deleted. Please try again."
+    );
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it("keeps the files when the account delete fails", async () => {

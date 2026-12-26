@@ -11,5 +11,10 @@ export interface CurrentUser extends SidebarUser {
   createdAt: Date;
   // False for OAuth-only accounts, which can't change a password.
   hasPassword: boolean;
+  isPro: boolean;
+  // Has paid or started to pay before, so the Stripe customer portal can be opened.
+  hasStripeCustomer: boolean;
+  // Can be true while isPro is false, e.g. when payments have failed for good.
+  hasSubscription: boolean;
   editorPreferences: EditorPreferences;
 }

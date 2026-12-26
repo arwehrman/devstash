@@ -1,12 +1,31 @@
-# Current Feature
+# Current Feature: Stripe Billing
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- Signed-in Free users can upgrade to Pro from a Billing section on `/settings`, choosing monthly ($8) or yearly ($72), through Stripe's hosted Checkout page
+- Pro users see their plan there and can open the Stripe Customer Portal to change or cancel it
+- `POST /api/webhooks/stripe` verifies the Stripe signature and keeps `isPro`, `stripeCustomerId` and `stripeSubscriptionId` in sync when a subscription starts, changes or ends
+- Webhooks can be repeated or arrive out of order without leaving the wrong plan on an account
+- A user who is already Pro can't start a second subscription, and each user keeps one Stripe customer
+- Returning from Checkout shows a success or canceled message; only the webhook grants Pro, never the return URL
+- Deleting an account cancels its subscription, so a deleted user isn't billed again
+- With missing or placeholder keys, the app still builds and runs, and upgrading shows a friendly "Billing isn't available yet" message
+- Unit tests cover the billing actions, webhook handling and queries, with Stripe mocked
+
 ## Notes
+
+- Loaded from an inline description: "add stripe feature, I don't have Stripe account so just use the keys as placeholders"
+- There's no Stripe account, so keys and price IDs stay as placeholders. Real checkout, the portal and webhook delivery can't be tested end to end until there is one (test mode is enough). Browser checks are limited to the UI and the "not available" message
+- Env vars already in `.env` and `.env.example`: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_MONTHLY`, `STRIPE_PRICE_ID_YEARLY`. Hosted Checkout doesn't need the publishable key
+- `User` already has `isPro`, `stripeCustomerId` and `stripeSubscriptionId`, so no migration is expected
+- Read `isPro` from the database through `getCurrentUser()`, not the JWT session, which would be outdated after a webhook
+- Server actions for checkout and portal, a route handler for the webhook (per the coding standards). The webhook must stay outside the proxy matcher and read the raw request body
+- Out of scope: enforcing Free limits (50 items, 3 collections), limiting file uploads to Pro, and the other Pro features. Those are separate roadmap items
+- The homepage's "Get Pro" button keeps going to `/register`; users upgrade from settings after signing up
 
 ## History
 
