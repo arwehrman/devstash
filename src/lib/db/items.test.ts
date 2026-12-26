@@ -21,6 +21,7 @@ const { prisma } = await import("@/lib/prisma");
 const {
   createItem,
   deleteItem,
+  getFavoriteItems,
   getItemDetail,
   getItemsByCollection,
   getItemsByType,
@@ -199,6 +200,29 @@ describe("createItem", () => {
     vi.mocked(prisma.itemType.findFirst).mockResolvedValue(null);
     await expect(createItem("user-1", data)).rejects.toThrow('System item type "snippet" is missing');
     expect(prisma.item.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("getFavoriteItems", () => {
+  it("returns all of the user's favorites as card items", async () => {
+    const item = {
+      id: "item-1",
+      title: "useDebounce",
+      description: null,
+      isFavorite: true,
+      isPinned: false,
+      createdAt: new Date("2026-12-20"),
+      type: { id: "type-1", name: "snippet", icon: null, color: null },
+    };
+    vi.mocked(prisma.item.findMany).mockResolvedValue([
+      { ...item, contentType: "TEXT", content: "code", url: null, tags: [{ tag: { name: "react" } }] },
+    ] as never);
+
+    expect(await getFavoriteItems("user-1")).toEqual([{ ...item, tags: ["react"], copyText: "code" }]);
+
+    const args = vi.mocked(prisma.item.findMany).mock.calls[0]![0]!;
+    expect(args.where).toEqual({ userId: "user-1", isFavorite: true });
+    expect(args.take).toBeUndefined();
   });
 });
 

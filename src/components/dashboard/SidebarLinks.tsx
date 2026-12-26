@@ -75,6 +75,16 @@ export function SidebarSubHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
+// The page with all favorite items and collections.
+export function FavoritesPageLink({ pathname, onNavigate }: NavProps) {
+  return (
+    <SidebarLink href="/favorites" active={pathname === "/favorites"} onNavigate={onNavigate}>
+      <Star className="size-4 shrink-0 text-muted-foreground" />
+      <span className="flex-1 truncate">Favorites</span>
+    </SidebarLink>
+  );
+}
+
 // An item type with its icon, a Pro badge for file and image, and the user's item count.
 export function TypeLink({ type, pathname, onNavigate }: NavProps & { type: ItemTypeWithCount }) {
   const href = getItemTypeHref(type.name);

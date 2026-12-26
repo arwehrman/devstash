@@ -72,6 +72,18 @@ export async function getRecentItems(
   return items.map(toDashboardItem);
 }
 
+// All of the user's favorite items, newest first. Not paginated, because the favorites page
+// sorts them in the browser.
+export async function getFavoriteItems(userId: string): Promise<DashboardItem[]> {
+  const items = await prisma.item.findMany({
+    where: { userId, isFavorite: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: DASHBOARD_ITEM_SELECT,
+  });
+
+  return items.map(toDashboardItem);
+}
+
 // The browser only gets URLs built from the item id; the R2 key (fileUrl) stays on the server.
 function toFileUrls(id: string, typeName: string, fileKey: string | null) {
   return {

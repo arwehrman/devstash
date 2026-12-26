@@ -6,6 +6,7 @@ import { Layers, Settings } from "lucide-react";
 
 import {
   FavoriteCollectionLink,
+  FavoritesPageLink,
   RecentCollectionLink,
   SidebarSection,
   SidebarSubHeading,
@@ -50,6 +51,8 @@ export function Sidebar({ data, onNavigate }: SidebarProps) {
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-2 py-4">
+        <FavoritesPageLink {...nav} />
+
         <SidebarSection title="Types">
           {itemTypes.map((type) => (
             <TypeLink key={type.id} type={type} {...nav} />

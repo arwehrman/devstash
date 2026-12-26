@@ -1,12 +1,26 @@
-# Current Feature
+# Current Feature: Favorites Page with Sorting
 
 ## Status
 
-Completed
+In Progress
 
 ## Goals
 
+- A protected `/favorites` page inside the dashboard shell shows the signed-in user's favorite items and favorite collections in separate sections, with an empty state when there are none
+- The sidebar has a link to the favorites page
+- Items can be sorted by name, date and item type
+- Collections can be sorted by name and date
+- Sorting happens in the browser: changing it reorders the list right away, with no server request or page reload
+- Entries with the same name, date or type keep a consistent order
+- The sorting logic is a utility in `src/lib` with unit tests, and the new queries are tested too
+
 ## Notes
+
+- The page didn't exist when this was requested, so this feature includes building it.
+- Date means the created date (`createdAt`), which is what item cards show. There's no "favorited at" date; adding one would need a migration, so it's out of scope.
+- Collections don't sort by item type because they can hold mixed types.
+- All favorites are loaded at once, with no pagination, because browser sorting would otherwise only sort the current page.
+- Reuse the existing cards, `EmptyState` and favorite toggle. `/favorites` needs adding to the proxy matcher, plus layout and page user checks like the other protected pages.
 
 ## History
 

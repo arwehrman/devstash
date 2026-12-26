@@ -39,7 +39,7 @@ async function findCollections(
 ): Promise<DashboardCollection[]> {
   const collections = await prisma.collection.findMany({
     ...args,
-    select: { id: true, name: true, description: true, isFavorite: true },
+    select: { id: true, name: true, description: true, isFavorite: true, createdAt: true },
   });
   if (collections.length === 0) return [];
 
@@ -97,6 +97,15 @@ export async function getCollectionsPage(
     take,
   });
   return { entries, total, page, pageCount };
+}
+
+// All of the user's favorite collections, newest first. Not paginated, because the favorites
+// page sorts them in the browser.
+export async function getFavoriteCollections(userId: string): Promise<DashboardCollection[]> {
+  return findCollections({
+    where: { userId, isFavorite: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
 }
 
 // Null when the collection doesn't exist or belongs to someone else. Cached per request,

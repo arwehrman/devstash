@@ -21,6 +21,7 @@ export interface CollectionSummary {
 }
 
 export interface DashboardCollection extends CollectionSummary {
+  createdAt: Date;
   itemCount: number;
   // Sorted by count, most-used type first
   types: CollectionItemType[];

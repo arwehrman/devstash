@@ -25,6 +25,7 @@ const {
   getCollection,
   getCollectionOptions,
   getCollectionsPage,
+  getFavoriteCollections,
   requireUserCollections,
   setCollectionFavorite,
   updateCollection,
@@ -75,6 +76,25 @@ describe("getCollectionsPage", () => {
       itemCount: 4,
       types: [{ name: "note", count: 3 }, { name: "snippet", count: 1 }],
     });
+  });
+});
+
+describe("getFavoriteCollections", () => {
+  it("returns all of the user's favorites, with their created date", async () => {
+    const createdAt = new Date("2026-12-20");
+    vi.mocked(prisma.collection.findMany).mockResolvedValue([
+      { id: "col-1", name: "React", description: null, isFavorite: true, createdAt },
+    ] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
+    vi.mocked(prisma.itemType.findMany).mockResolvedValue([]);
+
+    expect(await getFavoriteCollections("user-1")).toEqual([
+      { id: "col-1", name: "React", description: null, isFavorite: true, createdAt, itemCount: 0, types: [] },
+    ]);
+
+    const args = vi.mocked(prisma.collection.findMany).mock.calls[0]![0]!;
+    expect(args.where).toEqual({ userId: "user-1", isFavorite: true });
+    expect(args.take).toBeUndefined();
   });
 });
 
