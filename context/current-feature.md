@@ -1,20 +1,12 @@
-# Current Feature: Shared Form Errors and Delete Dialog
+# Current Feature
 
 ## Status
 
-In Progress
+Completed
 
 ## Goals
 
-- `useActionError` hook for the clear, run, inline error and toast steps repeated in the item and collection forms
-- `ConfirmDeleteDialog` shared by the item and collection delete dialogs
-
 ## Notes
-
-- Findings 1 and 2 from running the `refactor-scanner` agent on `src/components`
-- No behavior changes, except that long item names without spaces now wrap in the delete dialog like collection names do
-- `DeleteAccountDialog` stays separate because it uses `useActionState`
-- Findings 3, 6, 7 and 8 (small helpers) go on their own branch
 
 ## History
 
@@ -80,3 +72,4 @@ In Progress
 - 2026-12-26: Free plan collection limit raised to 10 completed. Free users can have up to 10 collections instead of 5. Only `FREE_COLLECTION_LIMIT` in `src/lib/plan-limits.ts` changed, since the server checks, the limit message, the Billing section and the homepage's pricing all read it; the Free item limit stays at 50 and Pro has no limits. Updated the pricing table in `project-overview.md`. No migration needed. Updated the limit tests to check 9, 10 and 11 collections (435 total). Verified in the browser with a throwaway account (deleted afterwards): creating 10 collections, the limit message instead of the form on the 11th, the usage in the Billing section, the homepage's number, and no console errors. Not done yet: the server refusing an 11th collection is only covered by unit tests, since the dialog blocks it first; and `prototypes/homepage/` and its spec still say 3 collections.
 - 2026-12-26: Pro test user completed. `npm run db:pro-user` (`scripts/create-pro-user.ts`) creates `pro@devstash.io`, a verified email/password account with `isPro` set directly, so Pro features can be tried without Stripe. Running it again resets the password and Pro status and keeps the user's items and collections. It isn't part of the seed, because the seed recreates the demo account, which stays on Free. `npm run db:cleanup-users` now keeps both accounts, and the README lists the new command. No migration needed and no new unit tests (no actions or utilities changed; 435 total). Verified on the development database: running the script twice, a cleanup dry run, and in the browser signing in, the Pro plan on `/settings`, the File type unlocked in the New Item dialog and no console errors. Not done yet: keeping existing content on a re-run was only tried with an empty account; a file upload and going past the Free limits weren't checked with this user; and it has no Stripe customer, so there's no "Manage billing" button, and checkout, the portal and webhooks still need Stripe test keys.
 - 2026-12-26: Shared action error messages completed. Refactor from the first run of the new `refactor-scanner` agent (`.claude/agents/refactor-scanner.md`, read-only), which takes a folder (`actions`, `components`, `lib`, `api`, `hooks`, `app`, a subfolder or `all`) and reports duplicate code worth extracting, with a checklist per folder type. `GENERIC_ERROR` and `SIGNED_OUT_ERROR` are now exported from `src/lib/action-result.ts` and replace 17 copies in the actions, the register and upload routes, `item-uploads.ts` and `ResendVerificationButton`; the text is unchanged. `updateItem` in `src/actions/items.ts` now checks the item id with `ITEM_ID_SCHEMA` like the other item actions, so it trims the id and rejects blank ids and ids over 100 characters. No migration needed. Expanded the invalid id test (435 total). Not done yet: nothing was checked in the browser, and the agent has only been run on `actions`.
+- 2026-12-26: Shared form errors and delete dialog completed. Refactor from findings 1 and 2 of the `refactor-scanner` agent's run on `src/components`. A new `useActionError` hook (`src/hooks/use-action-error.ts`) wraps `settleAction` and shows a failure inline and as a toast; it replaces five copies in the New Item, item edit and collection forms and the two delete dialogs. `DeleteItemDialog` and `DeleteCollectionDialog` are now thin wrappers around a new `ConfirmDeleteDialog` in `src/components/shared/`, a new folder for components that don't belong to one feature. This also fixed long item names without spaces overflowing the delete dialog (`wrap-anywhere` instead of `break-words`). `DeleteAccountDialog` stays separate because it uses `useActionState`. No migration needed and no new unit tests (no actions or utilities changed; 435 total). Verified in the browser with the Pro test user (test data deleted afterwards): creating, editing and deleting an item and a collection, each failing offline first and then working on retry, Escape closing only the delete dialog and not the drawer, old errors gone when the collection dialog is reopened, deleting a collection from its page and its card, a 152-character name wrapping, and no unexpected console errors. Not done yet: an expired session and a file upload weren't checked in the browser; and the scan's smaller findings (new password fields, copy to clipboard, item count wording, JSON POST helper) are still open.
